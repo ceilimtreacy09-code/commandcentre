@@ -62,7 +62,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 <header class="nav" id="nav"><div class="wrap">
   <a class="mark" href="#top"><img src="images/brand/cc-icon.webp" width="28" height="28" alt="" style="border-radius:7px">Command Centre</a>
   <nav aria-label="Main"><a href="#residence">Residence</a><a href="#day">Product</a><a href="wellness.html">Wellness</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
-  <div class="end"><button class="themesw" id="tg" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span class="sw-t" aria-hidden="true"><svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg><svg class="moon" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg><i></i></span></button><a class="signin" href="https://the-command-centre.whop.site">Sign in</a><a class="btn" href="#pricing">Get started</a></div>
+  <div class="end"><button class="themesw" id="tg" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span class="sw-t" aria-hidden="true"><svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg><svg class="moon" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg><i></i></span></button><a class="signin" href="https://the-command-centre.whop.site">Sign in</a><a class="btn" href="paywall.html">Get started</a></div>
 </div></header>
 
 <!-- Hero -->
@@ -217,7 +217,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
       <div class="price" data-m="€4.99" data-y="€39.99"><span>€4.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
       <p class="sub">7-day free trial</p>
       <ul><li>Kitchen, gym, bedroom, office, study and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, habits and a private journal</li><li>The Wellness Centre, included</li></ul>
-      <a class="btn" href="https://the-command-centre.whop.site">Start free trial</a></div>
+      <a class="btn" href="paywall.html" id="trialBtn">Start free trial</a></div>
     <div class="plan-c"><h3>Wellness Centre</h3><p class="who">A separate, quieter space. Switch it on when you need it.</p>
       <div class="price"><span>Included</span></div>
       <p class="sub">With every membership, no extra charge</p>
@@ -225,7 +225,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
       <a class="btn ghost" href="app.html#wellness">Open the Wellness Centre</a></div>
   </div>
   <div class="terms">
-    <div><b>Payments by Whop</b>Checkout, billing and receipts are handled securely by Whop.</div>
+    <div><b>Payments by Whop</b>Checkout, billing and receipts are handled securely by Whop. <a href="paywall.html">See full terms</a>.</div>
     <div><b>Cancel from your account</b>Manage or cancel your membership any time from your Whop account.</div>
     <div><b>Private by design</b>What you log stays in your browser. Export a backup whenever you like.</div>
   </div>
@@ -294,7 +294,7 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   btns.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.b;
     btns.forEach(x => x.setAttribute('aria-pressed', x === b));
-    document.querySelectorAll('.price').forEach(p => { p.querySelector('span').textContent = p.dataset[k]; const s = p.querySelector('small'); s.textContent = s.dataset[k]; });
+    document.getElementById('trialBtn').href = 'paywall.html' + (k === 'y' ? '?plan=annual' : ''); document.querySelectorAll('.price').forEach(p => { p.querySelector('span').textContent = p.dataset[k]; const s = p.querySelector('small'); s.textContent = s.dataset[k]; });
   }));
 }
 </script>

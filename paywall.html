@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membership — Command Centre</title>
+<meta name="claude:search" content="Membership and checkout page for Command Centre, a personal operating system with six rooms and a separate Wellness Centre. Visitors pick monthly or annual billing, see what's included, the free trial and cancellation terms, read short answers to common questions, and continue to a secure checkout handled by Whop. Charcoal and ivory editorial design with a light and dark switch.">
+<link rel="icon" href="images/brand/cc-icon-64.png">
+<link rel="apple-touch-icon" href="images/brand/cc-icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
+<script>
+/* ============ CHECKOUT SETTINGS — the only part you need to edit ============
+   In Whop: Dashboard → your product → Pricing → open a plan → copy its plan ID (starts with plan_)
+   and its checkout link. Paste them below. Until you do, the buttons open your Whop page instead. */
+window.CC_CHECKOUT = {
+  monthly: { price: '€4.99', per: 'month', trial: 7, planId: '', link: '' },
+  annual:  { price: '€39.99', per: 'year', trial: 0, planId: '', link: '' },   // set trial to 7 if your annual plan has one too
+  fallback: 'https://the-command-centre.whop.site',
+  returnUrl: 'https://ceilimtreacy09-code.github.io/commandcentre/app.html'
+};
+</script>
+<style>
+:root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ivory);--bg:var(--ink);--muted:color-mix(in srgb,var(--fg) 62%,var(--bg));--faint:color-mix(in srgb,var(--fg) 38%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--surface:color-mix(in srgb,var(--bg) 94%,var(--fg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;--mono:'Geist Mono Variable',ui-monospace,monospace;color-scheme:dark}
+:root[data-theme=light]{--fg:var(--ink);--bg:var(--ivory);--surface:color-mix(in srgb,var(--bg) 60%,#fff);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+a{color:inherit}img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+h1,h2{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:-.01em}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 24px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-size:15px;font-weight:500;border:0;cursor:pointer;width:100%}
+.btn:hover{opacity:.9}
+:focus-visible{outline:1.5px solid var(--fg);outline-offset:3px}
+.themesw{display:inline-flex;align-items:center;border:0;background:none;padding:0;cursor:pointer}
+.sw-t{position:relative;width:58px;height:30px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.sw-t svg{width:13px;height:13px;fill:none;stroke:var(--muted);stroke-width:1.4;stroke-linecap:round;position:relative;z-index:1}
+.sw-t i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--fg);transition:transform .3s}
+.themesw[aria-checked="true"] .sw-t i{transform:translateX(28px)}
+.themesw[aria-checked="false"] .sun,.themesw[aria-checked="true"] .moon{stroke:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){.wrap{padding:0 18px}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.mark img{width:28px;height:28px;border-radius:7px}
+.nav .end{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:14px}
+.nav .end a{text-decoration:none;color:var(--muted)}
+.nav .end a:hover{color:var(--fg)}
+@media(max-width:600px){.nav .end a.hide-s{display:none}}
+</style>
+<header class="nav"><div class="wrap">
+  <a class="mark" href="index.html"><img src="images/brand/cc-icon.webp" alt="">Command Centre</a>
+  <div class="end"><a class="hide-s" href="index.html#residence">The house</a><a class="hide-s" href="wellness.html">Wellness Centre</a>
+    <button class="themesw" id="tg" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span class="sw-t" aria-hidden="true"><svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg><svg class="moon" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg><i></i></span></button></div>
+</div></header>
+
+<style>
+.pay{padding:72px 0 96px}
+.pay .wrap{display:grid;grid-template-columns:1fr 440px;gap:64px;align-items:start}
+.pay h1{font-size:clamp(46px,6vw,80px);line-height:.98}
+.lead{color:var(--muted);font-size:18px;max-width:40ch;margin:20px 0 36px}
+.inc{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.inc li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px}
+.inc b{font-weight:500}
+.inc span{color:var(--muted)}
+.card{position:sticky;top:24px;border:1px solid var(--line);border-radius:20px;padding:28px;background:var(--surface)}
+.bill{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:28px}
+.bill button{flex:1;border:0;background:none;color:var(--muted);height:38px;border-radius:999px;font:14px var(--sans);cursor:pointer}
+.bill button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.price{font:400 64px/1 var(--mono);letter-spacing:-.04em}
+.price small{font:15px var(--sans);color:var(--muted);letter-spacing:0;margin-left:6px}
+.per{color:var(--muted);font-size:14px;margin:10px 0 24px;min-height:22px}
+.sum{list-style:none;padding:0;margin:0 0 24px;font-size:14px;border-top:1px solid var(--line)}
+.sum li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.sum li span:last-child{font-family:var(--mono)}
+.sum li.tot{font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin:16px 0 0;line-height:1.5}
+#embed{margin-top:16px}
+#embed:empty{display:none}
+.alt{display:block;text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+@media(max-width:900px){.pay .wrap{grid-template-columns:1fr;gap:40px}.card{position:static}.inc li{grid-template-columns:1fr;gap:2px}}
+</style>
+<main class="pay"><div class="wrap">
+  <div>
+    <h1>One membership. The whole house.</h1>
+    <p class="lead">Everything in Command Centre, plus the Wellness Centre for harder days. Try it free for 7 days on the monthly plan, cancel whenever you like.</p>
+    <ul class="inc">
+      <li><b>Six rooms</b><span>Kitchen, gym, bedroom, office, study and hallway. Food, training, sleep, money, journal and habits.</span></li>
+      <li><b>The Wellness Centre</b><span>A separate, calmer space for chronic pain and fatigue. Body map, flare mode, pacing, care notes and comfort meals.</span></li>
+      <li><b>Private</b><span>What you log stays in your browser. Export or delete it any time.</span></li>
+      <li><b>Light or dark</b><span>Both centres, your choice, remembered.</span></li>
+      <li><b>Updates</b><span>New rooms and tools as they’re built, at no extra cost.</span></li>
+    </ul>
+  </div>
+
+  <aside class="card" aria-label="Checkout">
+    <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="monthly" aria-pressed="true">Monthly</button><button type="button" data-b="annual" aria-pressed="false">Annual</button></div>
+    <div class="price" id="price"></div>
+    <p class="per" id="per"></p>
+    <ul class="sum">
+      <li><span>Command Centre membership</span><span id="sPrice"></span></li>
+      <li><span>Free trial</span><span id="sTrial"></span></li>
+      <li class="tot"><span>Due today</span><span id="sToday"></span></li>
+    </ul>
+    <button class="btn" id="go">Start free trial</button>
+    <div id="embed"></div>
+    <a class="alt" id="alt" href="#">Open checkout in a new tab</a>
+    <p class="fine" id="terms"></p>
+  </aside>
+</div></main>
+
+<style>
+.faq{padding:0 0 96px}
+.faq h2{font-size:clamp(34px,4vw,52px);margin-bottom:24px}
+.faq details{border-top:1px solid var(--line);padding:18px 0}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--muted);font-family:var(--mono)}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--muted);margin:10px 0 0;max-width:64ch}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(--faint)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}
+</style>
+<section class="faq"><div class="wrap">
+  <h2>Questions.</h2>
+  <details><summary>How does the free trial work?</summary><p id="qTrial"></p></details>
+  <details><summary>How do I cancel?</summary><p>From your Whop account, under your memberships. Cancelling stops the next payment; you keep access until the end of the period you’ve paid for.</p></details>
+  <details><summary>Who handles the payment?</summary><p>Whop processes checkout, billing and receipts. Command Centre never sees your card details.</p></details>
+  <details><summary>Is the Wellness Centre extra?</summary><p>No. It’s included with every membership.</p></details>
+  <details><summary>Where is my data kept?</summary><p>In the browser on the device you use. It isn’t uploaded or shared. Use Export to keep a backup.</p></details>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 Command Centre. Made in Ireland.</span><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a> · <a href="app.html">Open the app</a></span></div></footer>
+
+<script>
+{
+  const C = window.CC_CHECKOUT, $ = s => document.querySelector(s);
+  let plan = 'monthly';
+  const urlFor = p => C[p].link || (C[p].planId ? `https://whop.com/checkout/${C[p].planId}` : C.fallback);
+  const render = () => {
+    const p = C[plan]; C.trialDays = p.trial || 0;
+    $('#price').innerHTML = `${p.price}<small>/ ${p.per}</small>`;
+    $('#per').textContent = plan === 'annual' ? `Billed once a year.` : 'Billed monthly.';
+    $('#sPrice').textContent = `${p.price} / ${p.per}`;
+    $('#sTrial').textContent = C.trialDays ? `${C.trialDays} days` : 'None';
+    $('#sToday').textContent = C.trialDays ? '€0.00' : p.price;
+    $('#go').textContent = C.trialDays ? 'Start free trial' : 'Continue to checkout';
+    $('#alt').href = urlFor(plan);
+    const t = C.trialDays ? `After your ${C.trialDays}-day free trial you’ll be charged ${p.price} every ${p.per} until you cancel. Cancel before the trial ends and you won’t be charged.` : `You’ll be charged ${p.price} every ${p.per} until you cancel.`;
+    $('#terms').textContent = t + ' Taxes may apply depending on where you live. Payments are processed securely by Whop.';
+    $('#qTrial').textContent = C.trialDays ? `You get ${C.trialDays} days free. Your first payment is taken when the trial ends, unless you cancel before then.` : 'There’s no free trial at the moment.';
+    $('#embed').innerHTML = '';
+  };
+  document.querySelectorAll('.bill button').forEach(b => b.addEventListener('click', () => {
+    plan = b.dataset.b; document.querySelectorAll('.bill button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();
+  }));
+  $('#go').addEventListener('click', () => {
+    const p = C[plan];
+    if (p.planId) {
+      /* Embedded Whop checkout, so buyers never leave this page */
+      $('#embed').innerHTML = `<div data-whop-checkout-plan-id="${p.planId}" data-whop-checkout-return-url="${C.returnUrl}" data-whop-checkout-theme="${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}"></div>`;
+      if (!document.getElementById('whop-loader')) { const s = document.createElement('script'); s.id = 'whop-loader'; s.async = true; s.src = 'https://js.whop.com/static/checkout/loader.js'; document.head.append(s); }
+      $('#go').hidden = true;
+    } else {
+      window.open(urlFor(plan), '_blank', 'noopener');
+    }
+  });
+  const root = document.documentElement, tg = $('#tg');
+  const set = t => { root.dataset.theme = t; tg.setAttribute('aria-checked', t === 'dark'); try { localStorage.setItem('cc.site.theme', t); } catch {} };
+  let th = 'dark'; try { th = localStorage.getItem('cc.site.theme') || 'dark'; } catch {}
+  set(th); tg.addEventListener('click', () => set(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+  const q = new URLSearchParams(location.search).get('plan'); if (q === 'annual') document.querySelector('[data-b="annual"]').click(); else render();
+}
+</script>
+</body>
+</html>
