@@ -277,4 +277,55 @@ body.wellmode .score{display:none}
 body.wellmode .room{padding-right:10px}
 body.wellmode .room .k{display:none}
 body.wellmode .room img{width:40px;height:40px}
-@media(max-width:900px){.corner{bottom:auto;top:66px;right:14px}.dock{padding-right:14px;margin-right:0;border-right:0}}
+@media(max-width:900px){.corner{bottom:92px;top:auto;right:14px;background:var(--bg);padding:2px 8px;border-radius:999px;border:1px solid var(--line)}.dock{padding-right:14px;margin-right:0;border-right:0}}
+
+/* ---------- Wellness retreat layout ---------- */
+.wside{display:none}
+body.retreat .wside{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:248px;z-index:12;padding:22px 14px;border-right:1px solid var(--line);background:var(--bg);overflow-y:auto}
+body.retreat .app{margin-left:248px;grid-template-rows:56px 1fr 0}
+body.retreat .dock{display:none}
+body.retreat .top .brand{display:none}
+body.retreat .corner{bottom:18px}
+.wbrand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg);padding:4px 10px 22px}
+.wbrand i{font-size:34px}
+.wbrand span{display:flex;flex-direction:column;font-size:14px;line-height:1.2}
+.wbrand b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:22px}
+.wside nav{display:flex;flex-direction:column;gap:2px}
+.wside nav button{display:flex;align-items:center;gap:12px;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--muted);font-size:14px;text-align:left}
+.wside nav button i{font-size:20px}
+.wside nav button:hover{color:var(--fg);background:var(--track)}
+.wside nav button[aria-current="true"]{color:var(--fg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.wside hr{border:0;border-top:1px solid var(--line);margin:12px 10px}
+.whome{display:none}
+body.athome .main{grid-template-columns:1fr}
+body.athome .stage,body.athome .panel{display:none}
+body.athome .whome{display:flex;flex-direction:column;gap:16px;padding:20px 24px 24px;min-height:0;overflow:auto}
+.hall{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1440/665;flex:none}
+.hall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arch{position:absolute;border:1.5px solid transparent;border-radius:999px 999px 14px 14px;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center;transition:border-color .25s,background .25s}
+.arch span{margin-bottom:10px;padding:5px 12px;border-radius:999px;background:rgba(23,23,22,.8);color:#ECE9E2;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:0;transform:translateY(4px);transition:all .25s}
+.arch:hover,.arch:focus-visible{border-color:rgba(236,233,226,.85);background:rgba(236,233,226,.06)}
+.arch:hover span,.arch:focus-visible span{opacity:1;transform:none}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:stretch}
+.welcome{border:1px solid var(--line);border-radius:16px;padding:20px 24px;background:var(--surface)}
+.welcome .wt{display:flex;align-items:center;gap:12px}
+.welcome .wt i{font-size:26px}
+.welcome h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:32px;margin:0}
+.welcome p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.welcome .st{color:var(--fg);font-size:13.5px}
+.qt{display:flex;gap:10px}
+.qt button{width:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);font-size:13px;text-align:center;padding:14px 8px;transition:border-color .2s}
+.qt button i{font-size:30px}
+.qt button:hover{border-color:var(--fg)}
+.qt button.on{background:var(--fg);color:var(--bg)}
+@media(max-width:1200px){.hbar{grid-template-columns:1fr}.qt{flex-wrap:wrap}.qt button{flex:1;min-width:110px}}
+@media(max-width:900px){
+  body.retreat .wside{display:none}
+  body.retreat .app{margin-left:0;grid-template-rows:56px auto 84px}
+  body.retreat .dock{display:flex}
+  body.retreat .top .brand{display:flex}
+  body.athome .whome{padding:14px 14px 110px}
+  .arch span{display:none}
+}
+@media(max-width:640px){.qt button{min-width:0;flex:1 1 30%}.welcome h2{font-size:26px}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.top{gap:8px}.top .brand{font-size:0;gap:0}.modeseg{margin-right:0}}

@@ -88,3 +88,5 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Light/dark: Command uses `S.theme` (default dark), Wellness uses `S.wtheme` (default light). Toggle in the top bar works in both. Site pages have their own toggle.
 - Export / Import live in a small bottom-right corner control, not the top bar.
 - The wellness brief mentions the founder's mother. Don't put her or her health on any public page unless the founder says so.
+- Wellness dashboard ("retreat" layout, default): left sidebar like the founder's mockup, Home = the Wellness hall image (images/site/wellness-hall.webp, cropped from the mockup so no fake UI remains) with six clickable arches, a Welcome card with today's status, and five quick tiles. Comfort → "Simple layout" switches back to the bottom dock. Phones always use the dock.
+- Space images: Sanctuary body map; Recovery Suite = wellbeing-suite; Movement = spa; Kitchen = wellbeing-kitchen; Consultation = entry; Garden = wellbeing-garden.

@@ -622,8 +622,36 @@ SPOTS.wellbeing = [];
 HANDLED.wellbeing = () => W.enabled && SYM.some(([k]) => wday()[k] != null);
 LIVE.wellbeing = () => !W.enabled ? 'Optional' : W.flare ? 'Flare mode on' : wday().pain != null ? `Pain ${wday().pain}/10` : 'No check-in yet';
 
-const WLIST = [['today', 'Sanctuary', 'lounge'], ['energy', 'Recovery Suite', 'spa'], ['movement', 'Movement Studio', 'entry'], ['nourish', 'Wellness Kitchen', 'lobby'], ['meds', 'Consultation Room', 'entry'], ['garden', 'Garden Retreat', 'lounge'], ['cycle', 'Cycle', 'spa'], ['journal', 'Journal', 'spa'], ['insights', 'Insights', 'plan'], ['privacy', 'Comfort', 'lounge']];
+const WLIST = [['today', 'Sanctuary', 'lounge'], ['energy', 'Recovery Suite', 'suite'], ['movement', 'Movement Studio', 'spa'], ['nourish', 'Wellness Kitchen', 'kitchen'], ['meds', 'Consultation Room', 'entry'], ['garden', 'Garden Retreat', 'garden'], ['cycle', 'Cycle', 'suite'], ['journal', 'Journal', 'lounge'], ['insights', 'Insights', 'kitchen2'], ['privacy', 'Comfort', 'lobby']];
 const WELL = () => S.mode === 'wellness';
+const RETREAT = () => WELL() && W.enabled && !W.simple;
+const ARCH = [
+  ['today', 'The Sanctuary', 5, 155, 172, 365], ['energy', 'Recovery Suite', 203, 185, 149, 310], ['movement', 'Movement Studio', 376, 200, 146, 285],
+  ['nourish', 'Wellness Kitchen', 872, 200, 158, 300], ['meds', 'Consultation Room', 1057, 185, 161, 315], ['garden', 'Garden Retreat', 1248, 150, 177, 375]
+];
+const SIDE_NAV = [
+  ['home', 'Home', 'house'], ['today', 'The Sanctuary', 'flower-lotus'], ['energy', 'Recovery Suite', 'moon'], ['movement', 'Movement Studio', 'person-simple-walk'],
+  ['nourish', 'Wellness Kitchen', 'bowl-food'], ['meds', 'Consultation Room', 'calendar-plus'], ['garden', 'Garden Retreat', 'leaf'], ['-'],
+  ['today', 'Symptom tracker', 'heartbeat', 'sym'], ['meds', 'Appointments', 'calendar-dots', 'appt'], ['meds', 'Medication', 'pill', 'med'],
+  ['energy', 'Energy & pacing', 'battery-charging', 'en'], ['journal', 'Journal', 'book-open-text'], ['cycle', 'Cycle', 'drop'], ['insights', 'Insights', 'chart-line'], ['-'],
+  ['privacy', 'Settings', 'gear-six']
+];
+function renderRetreat() {
+  const on = RETREAT(), t = TAB.well || 'home';
+  document.body.classList.toggle('retreat', on);
+  if (!on) { $('#wside').innerHTML = ''; $('#whome').innerHTML = ''; document.body.classList.remove('athome'); return; }
+  document.body.classList.toggle('athome', t === 'home');
+  $('#wside').innerHTML = `<a class="wbrand" href="wellness.html"><i class="ph-light ph-leaf"></i><span>Command Centre<b>Wellness</b></span></a><nav>` +
+    SIDE_NAV.map(n => n[0] === '-' ? '<hr>' : `<button data-wtab="${n[0]}" aria-current="${n[0] === t && !n[3]}"><i class="ph-light ph-${n[2]}"></i>${n[1]}</button>`).join('') + '</nav>';
+  if (t !== 'home') { $('#whome').innerHTML = ''; return; }
+  const meds = W.meds.filter(m => !m.end), due = meds.filter(m => m.time && !(W.taken[K] || []).includes(m.id) && m.time <= nowHM()).length;
+  const next = [...W.appts].filter(a => a.date >= K).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const status = W.flare ? 'Flare mode is on. Go gently today.' : wday().pain != null ? `You’ve checked in today. Pain ${wday().pain}/10.` : 'You haven’t checked in yet today. No rush.';
+  $('#whome').innerHTML = `<div class="hall"><img src="images/site/wellness-hall.webp" srcset="images/site/wellness-hall-900.webp 900w, images/site/wellness-hall.webp 1440w" sizes="(max-width:900px) 100vw, 1200px" width="1440" height="665" alt="The Wellness Centre hall with six arched rooms around a garden doorway">` +
+    ARCH.map(([id, name, x, y, w, h]) => `<button class="arch" data-wtab="${id}" style="left:${x / 14.4}%;top:${y / 6.65}%;width:${w / 14.4}%;height:${h / 6.65}%" aria-label="Enter ${name}"><span>Enter</span></button>`).join('') + `</div>
+    <div class="hbar"><div class="welcome"><div class="wt"><i class="ph-light ph-sun"></i><h2>Welcome</h2></div><p>Your personal wellness space. Move at your own pace, on your own terms.</p><p class="st">${status}${due ? ` · ${due} medication${due > 1 ? 's' : ''} due` : ''}${next ? ` · Next appointment ${shortDate(next.date)}` : ''}</p></div>
+    <div class="qt">${[['today', 'Symptom check-in', 'heart'], ['energy', 'Energy & pacing', 'battery-charging'], ['meds', 'Appointments', 'calendar-dots'], ['meds', 'Medication', 'pill'], ['flare', W.flare ? 'Flare mode on' : 'Flare-up support', 'leaf']].map(([id, l, ic]) => `<button ${id === 'flare' ? 'data-flarequick' : `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${l}</button>`).join('')}</div></div>`;
+}
 const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Comfort & privacy']], TAB.well || 'today');
 const WV = {
   today() {
@@ -715,6 +743,7 @@ const WV = {
     return `<div class="block"><p class="sub">Your wellbeing records are stored only in this browser on this device. They are never sent, sold or used for advertising. Command Centre does not diagnose, prescribe or treat any condition. Talk to your doctor about your health.</p></div>
       <div class="block gap">${toggle('noScoreT', 'Turn off scores and room lights everywhere', W.noScore)}
         ${toggle('calmT', 'Reduce motion across the app', W.calm)}
+        ${toggle('simpleT', 'Simple layout (no hall, rooms along the bottom)', W.simple)}
         <div><div class="sub" style="margin-bottom:10px">Screen brightness</div><div class="seg" id="softSeg">${['Normal', 'Softer', 'Softest'].map((t, i) => `<button type="button" data-soft="${i}" aria-pressed="${(W.soft || 0) === i}">${t}</button>`).join('')}</div></div></div>
       <div class="block gap"><button class="btn line" id="wExport">Copy my wellbeing data</button><textarea class="field area" id="wJson" readonly hidden></textarea></div>
       <div class="block"><button class="btn line" id="wDel" style="color:var(--fg)">Permanently delete wellbeing data</button><div id="wDelC" hidden style="margin-top:10px"><p class="sub">This can’t be undone. Export first if you want a copy.</p><button class="btn" id="wDelYes" style="margin-top:8px">Yes, delete everything in this room</button></div></div>`;
@@ -813,14 +842,14 @@ V.wellbeing = {
        <div class="block"><p class="sub">Health information is sensitive. It stays in this browser only, isn’t shared with anyone, and you can export or permanently delete it at any time. This isn’t medical advice and doesn’t replace your doctor.</p></div>
        <label class="consent"><input type="checkbox" id="wOk"> I understand and want to turn this on.</label>
        <div class="block"><button class="btn" id="wOn" disabled>Turn on Wellbeing</button></div>`;
-    const t = TAB.well || 'today';
+    const t = TAB.well && TAB.well !== 'home' ? TAB.well : 'today';
     const lab = WLIST.find(x => x[0] === t)[1];
     const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Rest and energy. Spend what you have, not what you wish you had.'], movement: ['Move gently.', 'Only what feels right today.'], garden: ['Breathe.', 'Relaxation, breathing and a quiet minute.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Consultation Room.', 'Medication, appointments and a report for your doctor.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Comfort and privacy.', 'Make the screen easier, and control your data.'] }[t];
     return head(`Command Centre Wellness · ${lab}`, H[0], H[1]) + WV[t]();
   },
   wire() {
-    if (!W.enabled) { $('#wOk').onchange = e => $('#wOn').disabled = !e.target.checked; $('#wOn').onclick = () => { W.enabled = true; W.consentAt = new Date().toISOString(); commit('Wellbeing is on'); renderPanel(); }; return; }
-    const t = TAB.well || 'today', d = wday(), on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+    if (!W.enabled) { $('#wOk').onchange = e => $('#wOn').disabled = !e.target.checked; $('#wOn').onclick = () => { W.enabled = true; W.consentAt = new Date().toISOString(); TAB.well = 'home'; commit('Welcome in'); renderStage(); renderPanel(); renderDock(); }; return; }
+    const t = TAB.well && TAB.well !== 'home' ? TAB.well : 'today', d = wday(), on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
     if (t === 'today') {
       SYM.forEach(([k]) => wirePill('w-' + k, v => `${v}<small>/10</small>`, v => { d[k] = v; save(); renderDock(); renderStage(); }));
       $('#wNote').oninput = e => { d.note = e.target.value; save(); };
@@ -874,6 +903,7 @@ V.wellbeing = {
     }
     if (t === 'privacy') {
       on('#noScoreT', () => { W.noScore = !W.noScore; commit(); renderPanel(); });
+      on('#simpleT', () => { W.simple = !W.simple; commit(); renderStage(); renderPanel(); renderDock(); });
       on('#calmT', () => { W.calm = !W.calm; applyComfort(); commit(); renderPanel(); });
       $$('[data-soft]').forEach(b => b.onclick = () => { W.soft = +b.dataset.soft; applyComfort(); commit(); renderPanel(); });
       on('#wExport', () => { const ta = $('#wJson'); ta.hidden = false; ta.value = JSON.stringify(W, null, 2); ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => {}); } catch {} });
@@ -894,7 +924,8 @@ document.addEventListener('click', e => {
   if (x = q('data-later')) { const c = W.commits.find(y => y.id === x.dataset.later); const d = new Date(); d.setDate(d.getDate() + 1); c.day = dk(d); commit('Moved to tomorrow'); renderPanel(); return; }
   if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
   if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
-  if (x = q('data-wtab')) { TAB.well = x.dataset.wtab; OPEN.meal = null; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-wtab')) { TAB.well = x.dataset.wtab; OPEN.meal = null; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-flarequick')) { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); if (W.flare) TAB.well = 'today'; renderStage(); renderPanel(); return; }
   if (x = q('data-mode')) { setMode(x.dataset.mode); return; }
   if (x = q('data-meal')) { OPEN.meal = x.dataset.meal; renderPanel(); $('#panel').scrollTop = 0; return; }
   if (x = q('data-logmeal')) { const m = MEALS.find(y => y.id === x.dataset.logmeal); W.food.push({ id: uid(), day: K, at: Date.now(), name: m.name, when: 'Dinner', feel: 'Sat well' }); OPEN.meal = null; TAB.nourish = 'log'; commit('Logged'); renderPanel(); return; }
@@ -915,7 +946,9 @@ function renderPanel() {
 
 function renderStage() {
   if (WELL()) room = 'wellbeing';
-  const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: (WLIST.find(x => x[0] === (TAB.well || 'today')) || [])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
+  if (WELL() && TAB.well === 'home' && !RETREAT()) TAB.well = 'today';
+  renderRetreat();
+  const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: TAB.well === 'home' ? 'Home' : (WLIST.find(x => x[0] === (TAB.well || 'today')) || WLIST[0])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
   $('#roomTag').textContent = wb ? `Wellness · ${r.sec}` : `${r.n} · ${r.name}`;
   $('#roomState').hidden = wb && W.enabled && (TAB.well || 'today') !== 'today' && !W.flare;
@@ -926,7 +959,7 @@ function renderStage() {
   $('#roomImg').hidden = wb;
   $('#crumb').textContent = wb ? `Wellness Centre · ${r.sec}` : `${r.n} · ${r.name} · ${r.sec}`;
   document.title = `Command Centre — ${r.name}`;
-  const wt = TAB.well || 'today', wimg = (WLIST.find(x => x[0] === wt) || WLIST[0])[2];
+  const wt = TAB.well && TAB.well !== 'home' ? TAB.well : 'today', wimg = (WLIST.find(x => x[0] === wt) || WLIST[0])[2];
   $('#spots').innerHTML = wb ? (W.enabled && wt === 'today' ? bodyMap() : `<img class="wbphoto" src="images/site/wellbeing-${W.enabled ? wimg : 'lounge'}-900.webp" alt="A calm, sunlit wellness lounge with soft chairs and plants">`) : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
   const s = SPOTS[room].find(x => x.id === spot), sc = $('#scene');
   const z = s && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.55 : 1;
@@ -939,7 +972,7 @@ function renderStage() {
 function renderDock() {
   if (WELL()) {
     const t = TAB.well || 'today';
-    $('#dock').innerHTML = '<span class="lbl lab">Wellness</span>' + (W.enabled ? WLIST : WLIST.slice(0, 1)).map(([id, name, img], i) => `<button class="room" data-wtab="${id}" aria-current="${id === t}"><img src="images/site/wellbeing-${img}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${pad(i + 1)}</span><br><span class="nm">${name}</span></span></button>`).join('');
+    $('#dock').innerHTML = '<span class="lbl lab">Wellness</span>' + (W.enabled ? (W.simple ? WLIST : [['home', 'Home', 'lobby'], ...WLIST]) : WLIST.slice(0, 1)).map(([id, name, img], i) => `<button class="room" data-wtab="${id}" aria-current="${id === t}"><img src="images/site/wellbeing-${img}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${pad(i + 1)}</span><br><span class="nm">${name}</span></span></button>`).join('');
     return;
   }
   $('#dock').innerHTML = '<span class="lbl lab">Rooms</span>' + ROOMS.map(r => {
@@ -954,7 +987,7 @@ function go(s) {
   if (window.innerWidth <= 900 && s) $('#panel').scrollIntoView({ behavior: 'smooth' });
 }
 function setMode(m) {
-  S.mode = m; save(); spot = null;
+  S.mode = m; save(); spot = null; if (m === 'wellness') TAB.well = 'home';
   applyTheme();
   document.body.classList.toggle('wellmode', m === 'wellness');
   const p = $('#plate'); p.classList.add('swap');
@@ -1060,7 +1093,7 @@ function chooser() {
 /* Boot */
 applyTheme();
 const hash = location.hash.slice(1); if (hash === 'wellness' || hash === 'wellbeing') S.mode = 'wellness'; else if (ROOMS.some(r => r.id === hash)) { room = hash; S.mode = 'command'; }
-if (WELL()) { room = 'wellbeing'; document.body.classList.add('wellmode'); }
+if (WELL()) { room = 'wellbeing'; document.body.classList.add('wellmode'); TAB.well = 'home'; }
 applyTheme();
 document.body.classList.toggle('flare', W.flare); applyComfort();
 const r0 = ROOMS.find(x => x.id === room); if (!WELL()) { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }

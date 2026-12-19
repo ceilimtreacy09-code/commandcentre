@@ -10,9 +10,11 @@
 <link rel="preload" as="image" href="images/rooms/gym.webp">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<aside class="wside" id="wside" aria-label="Wellness"></aside>
 <div class="app">
   <header class="top">
     <a class="brand" href="index.html" style="text-decoration:none;color:inherit"><i aria-hidden="true"></i>Command Centre</a>
@@ -26,7 +28,8 @@
     <input type="file" id="importFile" accept="application/json" hidden>
   </header>
 
-  <main class="main">
+  <main class="main" id="main">
+    <section class="whome" id="whome" aria-label="Wellness home"></section>
     <section class="stage" aria-label="Room">
       <div class="plate" id="plate">
         <div class="tag"><span id="roomTag"></span><span class="st" id="roomState"></span></div>
