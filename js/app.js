@@ -582,6 +582,7 @@ const WDEF = () => ({
 S.well = Object.assign(WDEF(), S.well || {});
 const W = S.well;
 const SYM = [['pain', 'Pain'], ['fatigue', 'Fatigue'], ['fog', 'Brain fog'], ['stiff', 'Muscle stiffness'], ['head', 'Headache'], ['sleepq', 'Sleep quality'], ['stress', 'Stress'], ['digest', 'Digestive symptoms'], ['sensory', 'Sensory sensitivity']];
+const SYM_GROUPS = [['Body', ['pain', 'stiff', 'head']], ['Energy and mind', ['fatigue', 'fog', 'stress', 'sensory']], ['Sleep and digestion', ['sleepq', 'digest']]];
 const wday = (k = K) => W.days[k] || (W.days[k] = {});
 const easy = () => W.flare || W.noScore;
 const cycleDay = () => { const p = [...W.cycle.periods].sort((a, b) => b.start.localeCompare(a.start))[0]; if (!p) return null; return Math.floor((new Date(K) - new Date(p.start)) / 864e5) + 1; };
@@ -630,19 +631,19 @@ const ARCH = [
   ['nourish', 'Wellness Kitchen', 872, 200, 158, 300], ['meds', 'Consultation Room', 1057, 185, 161, 315], ['garden', 'Garden Retreat', 1248, 150, 177, 375]
 ];
 const SIDE_NAV = [
-  ['home', 'Home', 'house'], ['today', 'The Sanctuary', 'flower-lotus'], ['energy', 'Recovery Suite', 'moon'], ['movement', 'Movement Studio', 'person-simple-walk'],
-  ['nourish', 'Wellness Kitchen', 'bowl-food'], ['meds', 'Consultation Room', 'calendar-plus'], ['garden', 'Garden Retreat', 'leaf'], ['-'],
-  ['today', 'Symptom tracker', 'heartbeat', 'sym'], ['meds', 'Appointments', 'calendar-dots', 'appt'], ['meds', 'Medication', 'pill', 'med'],
-  ['energy', 'Energy & pacing', 'battery-charging', 'en'], ['journal', 'Journal', 'book-open-text'], ['cycle', 'Cycle', 'drop'], ['insights', 'Insights', 'chart-line'], ['-'],
-  ['privacy', 'Settings', 'gear-six']
+  ['Spaces', [['home', 'Home', 'house'], ['today', 'The Sanctuary', 'flower-lotus'], ['energy', 'Recovery Suite', 'moon'], ['movement', 'Movement Studio', 'person-simple-walk'], ['nourish', 'Wellness Kitchen', 'bowl-food'], ['meds', 'Consultation Room', 'calendar-plus'], ['garden', 'Garden Retreat', 'leaf']]],
+  ['Your records', [['cycle', 'Cycle', 'drop'], ['journal', 'Journal', 'book-open-text'], ['insights', 'Insights', 'chart-line']]]
 ];
 function renderRetreat() {
   const on = RETREAT(), t = TAB.well || 'home';
   document.body.classList.toggle('retreat', on);
   if (!on) { $('#wside').innerHTML = ''; $('#whome').innerHTML = ''; document.body.classList.remove('athome'); return; }
   document.body.classList.toggle('athome', t === 'home');
-  $('#wside').innerHTML = `<a class="wbrand" href="wellness.html"><i class="ph-light ph-leaf"></i><span>Command Centre<b>Wellness</b></span></a><nav>` +
-    SIDE_NAV.map(n => n[0] === '-' ? '<hr>' : `<button data-wtab="${n[0]}" aria-current="${n[0] === t && !n[3]}"><i class="ph-light ph-${n[2]}"></i>${n[1]}</button>`).join('') + '</nav>';
+  $('#wside').innerHTML = `<a class="wbrand" href="wellness.html"><i class="ph-light ph-leaf"></i><span>Command Centre<b>Wellness</b></span></a>` +
+    SIDE_NAV.map(([g, items]) => `<div class="sg">${g}</div><nav>${items.map(([id, l, ic]) => `<button data-wtab="${id}" aria-current="${id === t}"><i class="ph-light ph-${ic}"></i><span>${l}</span></button>`).join('')}</nav>`).join('') +
+    `<div class="sfoot"><button data-flarequick class="${W.flare ? 'on' : ''}"><i class="ph-light ph-leaf"></i><span>${W.flare ? 'Flare mode on' : 'Flare mode'}</span></button>
+     <button data-layout><i class="ph-light ph-layout"></i><span>Simple view</span></button>
+     <button data-wtab="privacy" aria-current="${t === 'privacy'}"><i class="ph-light ph-gear-six"></i><span>Settings</span></button></div>`;
   if (t !== 'home') { $('#whome').innerHTML = ''; return; }
   const meds = W.meds.filter(m => !m.end), due = meds.filter(m => m.time && !(W.taken[K] || []).includes(m.id) && m.time <= nowHM()).length;
   const next = [...W.appts].filter(a => a.date >= K).sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -662,8 +663,9 @@ const WV = {
         <div class="two" style="margin-top:10px"><input class="field" id="cNew" placeholder="Add to your comfort plan"><button class="btn line" id="cAdd">Add</button></div></div>` : '') +
       `<div class="block">${toggle('flareT', W.flare ? 'Flare mode is on' : 'Having a difficult day? Turn on flare mode', W.flare)}</div>` +
       block('Where it hurts', `<p class="sub">${areas.length ? areas.map(areaName).join(' · ') : 'Tap the body map to mark areas.'}</p>`) +
-      `<div class="block gap">${SYM.map(([k, l]) => pill({ id: 'w-' + k, min: 0, max: 10, step: 1, value: d[k] ?? 0, fmt: v => `${v}<small>/10</small>`, label: l + (k === 'sleepq' ? ' (10 = slept well)' : ''), ticks: ['0', '5', '10'] })).join('')}</div>
-       <div class="block"><textarea class="field area" id="wNote" placeholder="Anything else about today">${esc(d.note || '')}</textarea></div>` +
+      SYM_GROUPS.map(([title, keys]) => `<div class="sgroup"><div class="lbl">${title}</div>${keys.map(k => { const l = SYM.find(x => x[0] === k)[1];
+        return pill({ id: 'w-' + k, min: 0, max: 10, step: 1, value: d[k] ?? 0, fmt: v => `${v}<small>/10</small>`, label: l + (k === 'sleepq' ? ' · 10 = slept well' : ''), ticks: ['0', '5', '10'] }); }).join('')}</div>`).join('') +
+      `<div class="block"><textarea class="field area" id="wNote" placeholder="Anything else about today">${esc(d.note || '')}</textarea></div>` +
       (W.commits.length || W.flare ? block('Commitments', `<ul>${W.commits.filter(c => c.day <= K).map(c => `<li class="row"><span>${esc(c.text)}</span><span class="r"><button class="tbtn" data-later="${c.id}">Move to tomorrow</button>${del('wcommit', c.id)}</span></li>`).join('') || empty('Nothing due.')}</ul>
         <div class="two" style="margin-top:8px"><input class="field" id="cmNew" placeholder="Add a commitment"><button class="btn line" id="cmAdd">Add</button></div>`) : '');
   },
@@ -925,6 +927,7 @@ document.addEventListener('click', e => {
   if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
   if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
   if (x = q('data-wtab')) { TAB.well = x.dataset.wtab; OPEN.meal = null; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-layout')) { W.simple = !W.simple; if (!W.simple) TAB.well = 'home'; commit(W.simple ? 'Simple view' : 'Retreat view'); renderStage(); renderPanel(); renderDock(); return; }
   if (x = q('data-flarequick')) { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); if (W.flare) TAB.well = 'today'; renderStage(); renderPanel(); return; }
   if (x = q('data-mode')) { setMode(x.dataset.mode); return; }
   if (x = q('data-meal')) { OPEN.meal = x.dataset.meal; renderPanel(); $('#panel').scrollTop = 0; return; }
@@ -950,6 +953,7 @@ function renderStage() {
   renderRetreat();
   const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: TAB.well === 'home' ? 'Home' : (WLIST.find(x => x[0] === (TAB.well || 'today')) || WLIST[0])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
+  const lb = $('#layoutBtn'); if (lb) { lb.hidden = !(WELL() && W.enabled); lb.textContent = W.simple ? 'Retreat view' : 'Simple view'; }
   $('#roomTag').textContent = wb ? `Wellness · ${r.sec}` : `${r.n} · ${r.name}`;
   $('#roomState').hidden = wb && W.enabled && (TAB.well || 'today') !== 'today' && !W.flare;
   $('#roomState').textContent = wb ? (W.flare ? 'Flare mode' : W.enabled ? 'Tap where it hurts' : 'Optional') : easy() ? (W.flare ? 'Go easy' : 'Open') : done ? 'Handled' : 'Not yet';
