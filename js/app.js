@@ -8,7 +8,7 @@ const KEY = 'cc.rooms.v1';
 
 /* ================= Data ================= */
 const fresh = () => ({
-  theme: 'dark',
+  theme: 'dark', mode: 'command', journal: {},
   targets: { kcal: 2000, prot: 180, carb: 200, fat: 60, water: 3, sleep: 7, save: 1000 },
   pantry: [], grocery: [], recipes: [], plan: {},
   savedMeals: [{ id: 'sm1', name: 'Protein shake', kcal: 130, prot: 30, carb: 3, fat: 2 }],
@@ -83,7 +83,7 @@ const ROOMS = [
   { id: 'gym', n: '02', name: 'Gym', sec: 'Training', alt: 'Home gym with pull-up bar, bench, dumbbells and running shoes' },
   { id: 'bedroom', n: '03', name: 'Bedroom', sec: 'Sleep', alt: 'Bedroom with low oak bed, bedside clock and a glass of water' },
   { id: 'office', n: '04', name: 'Office', sec: 'Money', alt: 'Office with oak desk, closed laptop, coin jar and binders' },
-  { id: 'trading', n: '05', name: 'Trading room', sec: 'Journal', alt: 'Trading desk with two monitors, an open notebook and a wall clock' },
+  { id: 'journal', n: '05', name: 'Study', sec: 'Journal', alt: 'Study desk with two monitors switched off, an open notebook and a wall clock' },
   { id: 'hallway', n: '06', name: 'Hallway', sec: 'Habits', alt: 'Hallway with coat hook, mirror, key bowl and a wall calendar' }
 ];
 
@@ -112,10 +112,10 @@ const SPOTS = {
     { id: 'jar',     x: 71, y: 49, label: 'Savings' },
     { id: 'binders', x: 52, y: 27, label: 'Month summary' }
   ],
-  trading: [
-    { id: 'monitors', x: 63, y: 40, label: 'Log a trade' },
-    { id: 'notebook', x: 55, y: 56, label: 'Trade history' },
-    { id: 'tclock',   x: 80, y: 29, label: 'No-trade day' }
+  journal: [
+    { id: 'jnote',    x: 55, y: 56, label: 'Write' },
+    { id: 'jreflect', x: 80, y: 29, label: 'Evening reflection' },
+    { id: 'jlook',    x: 63, y: 40, label: 'Look back' }
   ],
   hallway: [
     { id: 'keys',     x: 69, y: 53, label: 'Today’s habits' },
@@ -130,7 +130,7 @@ const HANDLED = {
   gym:     () => trainedMins(K) > 0 || SCHED() === 'Rest',
   bedroom: () => (sleepOn(K).h || 0) >= TARGET.sleep,
   office:  () => S.tx.some(t => t.day === K) || !!S.nospend[K],
-  trading: () => S.trades.some(t => t.day === K) || !!S.notrade[K],
+  journal: () => { const j = S.journal[K]; return !!(j && (j.text || j.well || j.hard || j.next)); },
   hallway: () => S.habits.length > 0 && S.habits.every(h => h.done.includes(K))
 };
 
@@ -140,7 +140,7 @@ const LIVE = {
   gym:     () => `${last7().filter(d => trainedMins(dk(d)) > 0).length}/7 this week`,
   bedroom: () => sleepOn(K).h != null ? `${sleepOn(K).h} h` : 'No sleep logged',
   office:  () => { const m = monthTx(); return `${eur(sumTx(m, 'in') - sumTx(m, 'out'))} this month`; },
-  trading: () => { const r = S.trades.reduce((a, t) => a + t.r, 0); return `${r > 0 ? '+' : ''}${r.toFixed(1)}R total`; },
+  journal: () => `${journalStreak()}-day streak`,
   hallway: () => `${S.habits.filter(h => h.done.includes(K)).length}/${S.habits.length} done`
 };
 
@@ -430,6 +430,12 @@ const V = {
       if (!any) return toast('Add at least one number'); S.measures.push(m); commit('Check-in saved'); renderPanel(); }; }
   },
 
+  /* ---------- 05 Study / Journal ---------- */
+  journal: { html: () => head('05 · Study · Journal', 'Write it down.', HANDLED.journal() ? 'Today’s entry is in. Study’s lit.' : 'A few lines is enough. Tap the notebook.') + stats([['Streak', `${journalStreak()}<small>d</small>`], ['Entries', Object.values(S.journal).filter(j => j.text || j.well).length], ['Today', jday().text ? `${jday().text.trim().split(/\s+/).length}<small>words</small>` : '—']]) + block('Recent', journalLook()), wire: () => wireJournal() },
+  jnote: { html: () => head('05 · Study · Notebook', 'Today.', new Date().toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long' })) + journalWrite(false), wire: () => wireJournal() },
+  jreflect: { html: () => head('05 · Study · Clock', 'Evening reflection.', 'Three questions. Short answers are fine.') + journalReflect(), wire: () => wireJournal() },
+  jlook: { html: () => head('05 · Study · Screens', 'Look back.', 'Every entry, newest first.') + journalLook(), wire: () => wireJournal() },
+
   /* ---------- 03 Bedroom ---------- */
   bedroom: {
     html() {
@@ -570,7 +576,7 @@ function wireChecklist() {}
 const WDEF = () => ({
   enabled: false, consentAt: null, noScore: false, flare: false, flareDays: [],
   days: {}, comfort: ['Heat pack on the sore spots', 'Lie down for 20 minutes', 'Warm drink and quiet', 'Text someone instead of calling'],
-  commits: [], spoons: {}, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
+  commits: [], spoons: {}, food: [], week: {}, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
   cycle: { on: false, meno: false, periods: [], days: {} }
 });
 S.well = Object.assign(WDEF(), S.well || {});
@@ -612,11 +618,12 @@ function bodyMap() {
     <text x="110" y="378" text-anchor="middle">Front</text><text x="290" y="378" text-anchor="middle">Back</text></svg>`;
 }
 
-ROOMS.push({ id: 'wellbeing', n: '07', name: 'Wellbeing', sec: 'Recovery', alt: 'Body map' });
 SPOTS.wellbeing = [];
 HANDLED.wellbeing = () => W.enabled && SYM.some(([k]) => wday()[k] != null);
 LIVE.wellbeing = () => !W.enabled ? 'Optional' : W.flare ? 'Flare mode on' : wday().pain != null ? `Pain ${wday().pain}/10` : 'No check-in yet';
 
+const WLIST = [['today', 'Check-in', 'lounge'], ['energy', 'Energy', 'spa'], ['nourish', 'Nourish', 'entry'], ['cycle', 'Cycle', 'spa'], ['meds', 'Care', 'entry'], ['calm', 'Calm', 'lounge'], ['journal', 'Journal', 'spa'], ['insights', 'Insights', 'plan'], ['privacy', 'Comfort', 'lounge']];
+const WELL = () => S.mode === 'wellness';
 const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Comfort & privacy']], TAB.well || 'today');
 const WV = {
   today() {
@@ -682,6 +689,7 @@ const WV = {
         <div class="three"><select class="field" id="mvType">${['Gentle stretching', 'Walk', 'Yoga', 'Swim', 'Meditation', 'Rest session'].map(t => `<option>${t}</option>`).join('')}</select><input class="field num" id="mvMins" type="number" min="1" max="120" placeholder="Minutes"><button class="btn line" id="mvAdd">Log</button></div>
         <ul style="margin-top:10px">${today.map(m => `<li class="row"><span>${esc(m.type)}</span><span class="r num"><span>${m.mins} min</span>${del('move', m.id)}</span></li>`).join('') || empty('Nothing logged today. That’s fine too.')}</ul>`);
   },
+  journal() { return journalWrite(true) + block('Look back', journalLook()); },
   insights() {
     const ks = Object.keys(W.days).filter(k => W.days[k].pain != null);
     if (ks.length < 7) return `<div class="block"><p class="sub">Check in on at least 7 days and patterns will start to show here. You have ${ks.length}.</p></div>`;
@@ -708,15 +716,102 @@ const WV = {
   }
 };
 
+/* ================= Journal (shared by both centres) ================= */
+const jday = (k = K) => S.journal[k] || (S.journal[k] = {});
+const PROMPTS = [['well', 'What went well today?'], ['hard', 'What was hard?'], ['next', 'One thing for tomorrow']];
+const journalWrite = (gentle) => {
+  const j = jday();
+  return `<div class="block"><textarea class="field area tall" id="jText" placeholder="${gentle ? 'However today went, write it here. No rules.' : 'Write it out. Nobody else reads this.'}">${esc(j.text || '')}</textarea></div>
+    <p class="sub num" id="jSaved" style="margin-top:8px">${j.text ? `${j.text.trim().split(/\s+/).length} words · saved` : 'Saves as you type'}</p>`;
+};
+const journalReflect = () => { const j = jday();
+  return `<div class="block gap">${PROMPTS.map(([k, q]) => `<label class="sub" for="jp-${k}">${q}</label><textarea class="field area" id="jp-${k}" data-jp="${k}">${esc(j[k] || '')}</textarea>`).join('')}</div>`; };
+const journalLook = () => {
+  const ks = Object.keys(S.journal).filter(k => { const j = S.journal[k]; return j.text || j.well || j.hard || j.next; }).sort().reverse();
+  const qy = (OPEN.jq || '').toLowerCase();
+  const list = ks.filter(k => !qy || JSON.stringify(S.journal[k]).toLowerCase().includes(qy));
+  return `<div class="block"><input class="field" id="jSearch" placeholder="Search your journal" value="${esc(OPEN.jq || '')}"></div>
+    <div class="block"><ul>${list.length ? list.slice(0, 30).map(k => { const j = S.journal[k], first = (j.text || j.well || j.hard || j.next || '').slice(0, 90);
+      return `<li class="row" style="flex-wrap:wrap"><span class="num">${new Date(k).toLocaleDateString('en-IE', { weekday: 'short', day: 'numeric', month: 'short' })}</span><span class="sub" style="width:100%">${esc(first)}${first.length >= 90 ? '…' : ''}</span></li>`; }).join('') : empty(ks.length ? 'Nothing matches.' : 'No entries yet.')}</ul></div>`;
+};
+const wireJournal = () => {
+  const t = $('#jText'); if (t) t.oninput = () => { jday().text = t.value; save(); $('#jSaved').textContent = `${t.value.trim() ? t.value.trim().split(/\s+/).length : 0} words · saved`; renderDock(); };
+  $$('[data-jp]').forEach(el => el.oninput = () => { jday()[el.dataset.jp] = el.value; save(); });
+  const s = $('#jSearch'); if (s) s.oninput = () => { OPEN.jq = s.value; const pos = s.selectionStart; renderPanel(); const n = $('#jSearch'); n.focus(); n.setSelectionRange(pos, pos); };
+};
+const journalStreak = () => { let s = 0; for (let t = new Date(); ; t.setDate(t.getDate() - 1)) { const j = S.journal[dk(t)]; if (j && (j.text || j.well)) s++; else if (dk(t) !== K) break; if (s > 365) break; } return s; };
+
+/* ================= Comfort meals ================= */
+/* Simple, everyday meals. No health claims: just quick, filling and easy on a tired day. */
+const MEALS = [
+  { id: 'traybake', name: 'Chicken and veg traybake', time: 35, serves: 4, comfort: false, why: 'One tray, ten minutes of chopping, then the oven does the rest.',
+    ing: ['8 chicken thighs', '500 g baby potatoes, halved', '2 peppers, sliced', '1 red onion, in wedges', '2 tbsp olive oil', '1 tsp smoked paprika', 'Salt and pepper'],
+    steps: 'Oven to 200°C (180°C fan). Toss everything in the oil and paprika on a big tray. Roast 30–35 minutes until the chicken is cooked through and golden.' },
+  { id: 'salmon', name: 'Salmon, rice and greens bowl', time: 20, serves: 2, comfort: false, why: 'Microwave rice and frozen greens keep it to one pan.',
+    ing: ['2 salmon fillets', '1 pouch microwave rice', '150 g frozen peas or edamame', '2 handfuls spinach', '1 tbsp soy sauce', '½ lemon'],
+    steps: 'Pan-fry the salmon skin-side down 4 minutes, flip, 3 more. Microwave the rice and peas. Wilt the spinach in the salmon pan. Bowl it up, soy and lemon over the top.' },
+  { id: 'oats', name: 'Overnight oats', time: 5, serves: 1, comfort: false, why: 'Made the night before, so breakfast is already done.',
+    ing: ['50 g oats', '120 ml milk', '2 tbsp Greek yoghurt', 'Handful of berries', '1 tsp honey (optional)'],
+    steps: 'Mix oats, milk and yoghurt in a jar. Fridge overnight. Top with berries and honey in the morning.' },
+  { id: 'lentil', name: 'Red lentil and tomato soup', time: 30, serves: 4, comfort: true, why: 'Cheap, freezes well, and nothing needs to be cooked separately.',
+    ing: ['1 onion, chopped', '2 carrots, grated', '2 garlic cloves', '200 g red lentils, rinsed', '1 tin chopped tomatoes', '1 litre vegetable stock', '1 tsp cumin'],
+    steps: 'Soften onion and carrot in a little oil 5 minutes. Add garlic and cumin for 1 minute. Add lentils, tomatoes and stock. Simmer 20 minutes, then blend if you like it smooth.' },
+  { id: 'chilli', name: 'Turkey chilli', time: 30, serves: 4, comfort: true, why: 'A proper comfort bowl. Doubles easily for the freezer.',
+    ing: ['500 g turkey mince', '1 onion, chopped', '1 pepper, chopped', '1 tin kidney beans, drained', '1 tin chopped tomatoes', '1–2 tsp chilli powder', 'Rice or jacket potatoes to serve'],
+    steps: 'Brown the mince with the onion and pepper. Add chilli powder, beans and tomatoes. Simmer 20 minutes. Serve over rice or a jacket potato.' },
+  { id: 'eggrice', name: 'Egg fried rice', time: 15, serves: 2, comfort: true, why: 'Uses up leftover rice and whatever veg is in the freezer.',
+    ing: ['2 cups cooked rice, cold', '3 eggs', '200 g frozen mixed veg', '2 spring onions', '2 tbsp soy sauce', '1 tsp sesame oil'],
+    steps: 'Fry the veg 3 minutes in a hot pan. Push to one side, scramble the eggs. Add the rice, soy and sesame oil, stir-fry 4 minutes. Spring onions on top.' },
+  { id: 'jacket', name: 'Jacket potato, tuna and sweetcorn', time: 15, serves: 1, comfort: true, why: 'Microwave does most of it. No chopping board needed.',
+    ing: ['1 large potato', '1 tin tuna, drained', '2 tbsp sweetcorn', '1 tbsp mayo or Greek yoghurt', 'Side salad (optional)'],
+    steps: 'Prick the potato, microwave 8–10 minutes, turning halfway. Crisp in a hot oven 5 minutes if you have time. Mix tuna, sweetcorn and mayo, pile it on.' },
+  { id: 'pasta', name: 'One-pot creamy tomato pasta', time: 20, serves: 3, comfort: true, why: 'Everything cooks in one pot, including the pasta.',
+    ing: ['250 g pasta', '500 g passata', '500 ml water or stock', '2 garlic cloves', '2 handfuls spinach', '3 tbsp light cream cheese', 'Parmesan to serve'],
+    steps: 'Put pasta, passata, water and garlic in a pot. Simmer 12–14 minutes, stirring, until the pasta is cooked. Stir in spinach and cream cheese. Parmesan on top.' },
+  { id: 'fajita', name: 'Chicken fajita wraps', time: 20, serves: 4, comfort: false, why: 'Everyone builds their own, so it works for the whole family.',
+    ing: ['3 chicken breasts, sliced', '2 peppers, sliced', '1 onion, sliced', '1 tbsp fajita seasoning', '8 wraps', 'Salsa, yoghurt, lettuce'],
+    steps: 'Fry the chicken with the seasoning 6 minutes. Add peppers and onion, 5 more minutes. Warm the wraps and serve everything on the table.' },
+  { id: 'pancakes', name: 'Banana oat pancakes', time: 15, serves: 2, comfort: true, why: 'Three ingredients. Feels like a treat on a hard morning.',
+    ing: ['2 ripe bananas', '2 eggs', '60 g oats', 'Pinch of cinnamon', 'Yoghurt and berries to top'],
+    steps: 'Blend or mash bananas, eggs, oats and cinnamon. Cook small pancakes in a lightly oiled pan, 2 minutes each side. Top with yoghurt and berries.' }
+];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DEFAULT_WEEK = { Mon: 'traybake', Tue: 'eggrice', Wed: 'lentil', Thu: 'fajita', Fri: 'pasta', Sat: 'chilli', Sun: 'salmon' };
+const FEEL = ['Sat well', 'Okay', 'Didn’t agree with me'];
+
+WV.nourish = () => {
+  const tab = TAB.nourish || 'log', today = W.food.filter(f => f.day === K);
+  const open = MEALS.find(m => m.id === OPEN.meal);
+  if (open) return `<div class="block"><button class="tbtn" id="mealBack">← All meals</button></div>
+    <div class="block"><h2 style="font-size:22px;font-weight:500">${open.name}</h2><p class="sub num" style="margin-top:6px">${open.time} min · serves ${open.serves}${open.comfort ? ' · comfort' : ''}</p><p class="sub" style="margin-top:10px">${open.why}</p></div>` +
+    block('Ingredients', `<ul>${open.ing.map(i => `<li class="row"><span>${esc(i)}</span></li>`).join('')}</ul>`) +
+    block('Method', `<p class="sub">${esc(open.steps)}</p>`) +
+    `<div class="block two"><button class="btn" data-logmeal="${open.id}">I ate this</button><button class="btn line" data-shop="${open.id}">Add to shopping list</button></div>`;
+  return tabs('nourish', [['log', 'Food log'], ['meals', '10 easy meals'], ['week', 'Week plan']], tab) +
+    (tab === 'log' ? `<p class="sub" style="margin-top:20px">Log what you ate, roughly. No calorie counting needed unless you want it.</p>
+        <div class="block gap"><input class="field" id="fName" placeholder="What did you have?"><div class="seg" id="fWhen">${['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((w, i) => `<button type="button" data-v="${w}" aria-pressed="${i === 0}">${w}</button>`).join('')}</div>
+        <div class="seg" id="fFeel">${FEEL.map((w, i) => `<button type="button" data-v="${w}" aria-pressed="${i === 0}">${w}</button>`).join('')}</div>
+        <button class="btn" id="fAdd">Log it</button></div>
+        ${block('Today', `<ul>${today.length ? today.map(f => `<li class="row"><span>${esc(f.name)}</span><span class="r"><span class="sub">${f.when} · ${f.feel}</span>${del('wfood', f.id)}</span></li>`).join('') : empty('Nothing logged yet. Eating something counts.')}</ul>`)}
+        <p class="sub" style="margin-top:16px">Pregnant or breastfeeding? Your midwife or GP can tell you what you need more of.</p>`
+    : tab === 'meals' ? `<p class="sub" style="margin-top:20px">Quick, filling meals for tired days. Most take under 30 minutes and one pan.</p>
+        <div class="block"><ul>${MEALS.map((m, i) => `<li class="row"><span class="num sub" style="width:22px">${pad(i + 1)}</span><button class="link" data-meal="${m.id}">${m.name}</button><span class="r num"><span>${m.time} min</span>${m.comfort ? '<span class="chip on">comfort</span>' : ''}</span></li>`).join('')}</ul></div>`
+    : `<p class="sub" style="margin-top:20px">A simple week built from the ten meals. Change any day.</p>
+        <div class="block">${WEEKDAYS.map(d => `<label class="trow"><span>${d}</span><select class="field" data-wweek="${d}">${MEALS.map(m => `<option value="${m.id}" ${(W.week[d] || DEFAULT_WEEK[d]) === m.id ? 'selected' : ''}>${m.name}</option>`).join('')}</select><button class="x" data-meal="${W.week[d] || DEFAULT_WEEK[d]}" aria-label="Open recipe">›</button></label>`).join('')}</div>
+        <div class="block"><button class="btn line" id="weekShop">Add the whole week to the shopping list</button></div>`);
+};
+
 V.wellbeing = {
   html() {
-    if (!W.enabled) return head('07 · Wellbeing · Recovery', 'Wellbeing.', 'An optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
+    if (!W.enabled) return head('Wellness Centre', 'Wellness Centre.', 'A separate, optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
       `<div class="block"><ul>${['Daily symptoms and a body map', 'Flare mode for difficult days, with streaks paused', 'Energy pacing, based on the spoon idea', 'Medication, appointments and a report for your doctor', 'Optional cycle and menopause tracking', 'Breathing, relaxation and gentle movement'].map(x => `<li class="row"><span>${x}</span></li>`).join('')}</ul></div>
        <div class="block"><p class="sub">Health information is sensitive. It stays in this browser only, isn’t shared with anyone, and you can export or permanently delete it at any time. This isn’t medical advice and doesn’t replace your doctor.</p></div>
        <label class="consent"><input type="checkbox" id="wOk"> I understand and want to turn this on.</label>
        <div class="block"><button class="btn" id="wOn" disabled>Turn on Wellbeing</button></div>`;
     const t = TAB.well || 'today';
-    return head('07 · Wellbeing · Recovery', W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.') + wTabs() + WV[t]();
+    const lab = WLIST.find(x => x[0] === t)[1];
+    const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Spend what you have, not what you wish you had.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Care.', 'Medication, appointments and questions for your doctor.'], calm: ['Slow down.', 'Breathing, rest and gentle movement.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Comfort and privacy.', 'Make the screen easier, and control your data.'] }[t];
+    return head(`Wellness Centre · ${lab}`, H[0], H[1]) + WV[t]();
   },
   wire() {
     if (!W.enabled) { $('#wOk').onchange = e => $('#wOn').disabled = !e.target.checked; $('#wOn').onclick = () => { W.enabled = true; W.consentAt = new Date().toISOString(); commit('Wellbeing is on'); renderPanel(); }; return; }
@@ -765,6 +860,13 @@ V.wellbeing = {
       on('#stopT', () => { clearInterval(TIMER.id); TIMER.left = 0; $('#timer').textContent = '0:00'; });
       on('#mvAdd', () => { const m = +$('#mvMins').value; if (!m) return toast('Add minutes'); W.moves.push({ id: uid(), day: K, type: $('#mvType').value, mins: m }); commit('Logged'); renderPanel(); });
     }
+    if (t === 'journal') wireJournal();
+    if (t === 'nourish') {
+      wireSeg('fWhen'); wireSeg('fFeel');
+      on('#fAdd', () => { const n = $('#fName').value.trim(); if (!n) return toast('What did you have?'); W.food.push({ id: uid(), day: K, at: Date.now(), name: n, when: segVal('fWhen'), feel: segVal('fFeel') }); commit('Logged'); renderPanel(); });
+      on('#mealBack', () => { OPEN.meal = null; renderPanel(); });
+      on('#weekShop', () => { const ids = WEEKDAYS.map(d => W.week[d] || DEFAULT_WEEK[d]); addToList(ids); });
+    }
     if (t === 'privacy') {
       on('#noScoreT', () => { W.noScore = !W.noScore; commit(); renderPanel(); });
       on('#calmT', () => { W.calm = !W.calm; applyComfort(); commit(); renderPanel(); });
@@ -776,6 +878,7 @@ V.wellbeing = {
   }
 };
 const BREATH = { id: null };
+const addToList = ids => { let n = 0; ids.forEach(id => MEALS.find(m => m.id === id).ing.forEach(i => { if (!S.grocery.some(g => g.name === i && !g.done)) { S.grocery.push({ id: uid(), name: i, done: false }); n++; } })); commit(`${n} items added to the fridge list`); };
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const applyComfort = () => { const r = document.documentElement; r.dataset.soft = W.soft || 0; r.classList.toggle('calm', !!W.calm); };
 
@@ -786,12 +889,17 @@ document.addEventListener('click', e => {
   if (x = q('data-later')) { const c = W.commits.find(y => y.id === x.dataset.later); const d = new Date(); d.setDate(d.getDate() + 1); c.day = dk(d); commit('Moved to tomorrow'); renderPanel(); return; }
   if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
   if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
+  if (x = q('data-wtab')) { TAB.well = x.dataset.wtab; OPEN.meal = null; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-mode')) { setMode(x.dataset.mode); return; }
+  if (x = q('data-meal')) { OPEN.meal = x.dataset.meal; renderPanel(); $('#panel').scrollTop = 0; return; }
+  if (x = q('data-logmeal')) { const m = MEALS.find(y => y.id === x.dataset.logmeal); W.food.push({ id: uid(), day: K, at: Date.now(), name: m.name, when: 'Dinner', feel: 'Sat well' }); OPEN.meal = null; TAB.nourish = 'log'; commit('Logged'); renderPanel(); return; }
+  if (x = q('data-shop')) { addToList([x.dataset.shop]); return; }
   if (x = q('data-stopmed')) { const m = W.meds.find(y => y.id === x.dataset.stopmed); m.end = K; commit('Moved to history'); renderPanel(); return; }
   if (x = q('data-med')) { const tk = W.taken[K] || (W.taken[K] = []); const i = tk.indexOf(x.dataset.med); i > -1 ? tk.splice(i, 1) : tk.push(x.dataset.med); commit(); renderPanel(); return; }
 });
 document.addEventListener('keydown', e => { const a = e.target.closest?.('[data-area]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleArea(a.dataset.area); } });
 function toggleArea(id) { if (!W.enabled) return toast('Turn on Wellbeing first'); const d = wday(); d.areas = d.areas || []; const i = d.areas.indexOf(id); i > -1 ? d.areas.splice(i, 1) : d.areas.push(id); save(); renderStage(); if ((TAB.well || 'today') === 'today') renderPanel(); }
-const WDEL = { comfort: i => W.comfort.splice(+i, 1), wcommit: id => W.commits = W.commits.filter(c => c.id !== id), wact: id => W.spoons[K].acts = W.spoons[K].acts.filter(a => a.id !== id), period: s => W.cycle.periods = W.cycle.periods.filter(p => p.start !== s), med: id => W.meds = W.meds.filter(m => m.id !== id), side: id => W.side = W.side.filter(m => m.id !== id), appt: id => W.appts = W.appts.filter(m => m.id !== id), question: id => W.questions = W.questions.filter(m => m.id !== id), move: id => W.moves = W.moves.filter(m => m.id !== id) };
+const WDEL = { wfood: id => W.food = W.food.filter(f => f.id !== id), comfort: i => W.comfort.splice(+i, 1), wcommit: id => W.commits = W.commits.filter(c => c.id !== id), wact: id => W.spoons[K].acts = W.spoons[K].acts.filter(a => a.id !== id), period: s => W.cycle.periods = W.cycle.periods.filter(p => p.start !== s), med: id => W.meds = W.meds.filter(m => m.id !== id), side: id => W.side = W.side.filter(m => m.id !== id), appt: id => W.appts = W.appts.filter(m => m.id !== id), question: id => W.questions = W.questions.filter(m => m.id !== id), move: id => W.moves = W.moves.filter(m => m.id !== id) };
 
 /* ================= Render ================= */
 function renderPanel() {
@@ -801,25 +909,34 @@ function renderPanel() {
 }
 
 function renderStage() {
-  const r = ROOMS.find(x => x.id === room), done = HANDLED[room](), wb = room === 'wellbeing';
-  $('#roomTag').textContent = `${r.n} · ${r.name}`;
+  if (WELL()) room = 'wellbeing';
+  const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: (WLIST.find(x => x[0] === (TAB.well || 'today')) || [])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
+  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
+  $('#roomTag').textContent = wb ? `Wellness · ${r.sec}` : `${r.n} · ${r.name}`;
+  $('#roomState').hidden = wb && W.enabled && (TAB.well || 'today') !== 'today' && !W.flare;
   $('#roomState').textContent = wb ? (W.flare ? 'Flare mode' : W.enabled ? 'Tap where it hurts' : 'Optional') : easy() ? (W.flare ? 'Go easy' : 'Open') : done ? 'Handled' : 'Not yet';
   $('#roomState').classList.toggle('on', !easy() && done && !wb);
   $('#plate').classList.toggle('dim', !done && !easy() && !wb);
   $('#plate').classList.toggle('wb', wb);
   $('#roomImg').hidden = wb;
-  $('#crumb').textContent = `${r.n} · ${r.name} · ${r.sec}`;
+  $('#crumb').textContent = wb ? `Wellness Centre · ${r.sec}` : `${r.n} · ${r.name} · ${r.sec}`;
   document.title = `Command Centre — ${r.name}`;
-  $('#spots').innerHTML = wb ? (W.enabled ? bodyMap() : '<img class="wbphoto" src="images/site/wellbeing-lounge-900.webp" alt="A woman resting in an armchair with a blanket and a cup of tea">') : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
+  const wt = TAB.well || 'today', wimg = (WLIST.find(x => x[0] === wt) || WLIST[0])[2];
+  $('#spots').innerHTML = wb ? (W.enabled && wt === 'today' ? bodyMap() : `<img class="wbphoto" src="images/site/wellbeing-${W.enabled ? wimg : 'lounge'}-900.webp" alt="A calm, sunlit wellness lounge with soft chairs and plants">`) : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
   const s = SPOTS[room].find(x => x.id === spot), sc = $('#scene');
   const z = s && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.55 : 1;
   if (s) sc.style.transformOrigin = `${s.x}% ${s.y}%`;
   sc.style.transform = `scale(${z})`; sc.style.setProperty('--z', z);
   $('#plate').classList.toggle('zoomed', !!s);
-  $('#scoreTop').textContent = easy() ? '—' : `${ROOMS.filter(x => x.id !== 'wellbeing' && HANDLED[x.id]()).length}/6`;
+  $('#scoreTop').textContent = WELL() || easy() ? '—' : `${ROOMS.filter(x => HANDLED[x.id]()).length}/6`;
 }
 
 function renderDock() {
+  if (WELL()) {
+    const t = TAB.well || 'today';
+    $('#dock').innerHTML = '<span class="lbl lab">Wellness</span>' + (W.enabled ? WLIST : WLIST.slice(0, 1)).map(([id, name, img], i) => `<button class="room" data-wtab="${id}" aria-current="${id === t}"><img src="images/site/wellbeing-${img}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${pad(i + 1)}</span><br><span class="nm">${name}</span></span></button>`).join('');
+    return;
+  }
   $('#dock').innerHTML = '<span class="lbl lab">Rooms</span>' + ROOMS.map(r => {
     const done = HANDLED[r.id]() || easy() || r.id === 'wellbeing';
     return `<button class="room ${done ? '' : 'locked'}" data-room="${r.id}" aria-current="${r.id === room}" aria-label="${r.n} ${r.name}, ${done ? 'handled' : 'not yet'}">
@@ -831,7 +948,20 @@ function go(s) {
   spot = s; renderStage(); renderPanel();
   if (window.innerWidth <= 900 && s) $('#panel').scrollIntoView({ behavior: 'smooth' });
 }
+function setMode(m) {
+  S.mode = m; save(); spot = null;
+  document.documentElement.dataset.theme = m === 'wellness' ? 'light' : S.theme;
+  document.body.classList.toggle('wellmode', m === 'wellness');
+  const p = $('#plate'); p.classList.add('swap');
+  setTimeout(() => {
+    if (m === 'command') { if (room === 'wellbeing') room = 'gym'; const r = ROOMS.find(x => x.id === room), img = $('#roomImg'); img.onload = () => p.classList.remove('swap'); img.src = `images/rooms/${room}.webp`; img.alt = r.alt; }
+    else setTimeout(() => p.classList.remove('swap'), 40);
+    renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#' + (m === 'wellness' ? 'wellness' : room));
+  }, 240);
+  toast(m === 'wellness' ? 'Wellness Centre' : 'Command Centre');
+}
 function pick(id) {
+  if (WELL()) return;
   if (id === room) return go(null);
   const p = $('#plate'), r = ROOMS.find(x => x.id === id);
   p.classList.add('swap'); spot = null;
@@ -876,6 +1006,7 @@ $('#back').onclick = () => go(null);
 document.addEventListener('change', e => {
   const ds = e.target.dataset;
   if (ds.target) { const v = +e.target.value; if (v > 0) { TARGET[ds.target] = v; commit('Target saved'); } return; }
+  if (ds.wweek) { W.week[ds.wweek] = e.target.value; commit('Week updated'); renderPanel(); return; }
   if (ds.plan) { S.plan[ds.plan] = e.target.value || undefined; commit('Plan saved'); return; }
   if (ds.sched) { S.schedule[ds.sched] = e.target.value; commit('Schedule saved'); renderPanel(); return; }
   const b = ds.bench; if (!b) return;
@@ -887,7 +1018,8 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'Escape' && spot) go(null);
-  if (/^[1-7]$/.test(e.key)) pick(ROOMS[+e.key - 1].id);
+  if (WELL()) { if (/^[1-9]$/.test(e.key) && W.enabled && WLIST[+e.key - 1]) { TAB.well = WLIST[+e.key - 1][0]; renderStage(); renderPanel(); renderDock(); } return; }
+  if (/^[1-6]$/.test(e.key)) pick(ROOMS[+e.key - 1].id);
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const i = ROOMS.findIndex(r => r.id === room), n = (i + (e.key === 'ArrowRight' ? 1 : ROOMS.length - 1)) % ROOMS.length; pick(ROOMS[n].id);
   }
@@ -895,7 +1027,7 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', () => $$('.pill input').forEach(el => el.dispatchEvent(new Event('input'))));
 
 /* Theme + backup */
-const applyTheme = () => { document.documentElement.dataset.theme = S.theme; $('#theme').textContent = S.theme === 'dark' ? 'Light' : 'Dark'; };
+const applyTheme = () => { document.documentElement.dataset.theme = WELL() ? 'light' : S.theme; $('#theme').textContent = S.theme === 'dark' ? 'Light' : 'Dark'; };
 $('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); };
 $('#exportBtn').onclick = () => {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), download: `command-centre-${K}.json` });
@@ -910,8 +1042,10 @@ $('#importFile').onchange = async e => {
 
 /* Boot */
 applyTheme();
-const hash = location.hash.slice(1); if (ROOMS.some(r => r.id === hash)) room = hash;
+const hash = location.hash.slice(1); if (hash === 'wellness' || hash === 'wellbeing') S.mode = 'wellness'; else if (ROOMS.some(r => r.id === hash)) { room = hash; S.mode = 'command'; }
+if (WELL()) { room = 'wellbeing'; document.body.classList.add('wellmode'); }
+applyTheme();
 document.body.classList.toggle('flare', W.flare); applyComfort();
-const r0 = ROOMS.find(x => x.id === room); if (room !== 'wellbeing') { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }
+const r0 = ROOMS.find(x => x.id === room); if (!WELL()) { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }
 renderStage(); renderPanel(); renderDock();
 })();

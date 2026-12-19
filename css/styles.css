@@ -251,3 +251,12 @@ body.flare .score b{color:var(--faint)}
 html[data-soft="1"] .app{filter:brightness(.88) contrast(.92)}
 html[data-soft="2"] .app{filter:brightness(.76) contrast(.85)}
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
+.modeseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-right:8px}
+.modeseg button{border:0;background:none;height:28px;padding:0 14px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+.modeseg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+body.wellmode #theme{display:none}
+body.wellmode .score{display:none}
+.area.tall{min-height:260px}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg);height:22px;padding:0 8px;font-size:11px;display:inline-flex;align-items:center}
+.trow .x{opacity:1}
+@media(max-width:900px){.top .foot .tbtn:not(#theme){display:none}.modeseg button{padding:0 10px}}
