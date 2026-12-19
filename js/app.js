@@ -5,11 +5,15 @@
 
 /* ================= Config ================= */
 const KEY = 'cc.rooms.v1';
-const TARGET = { kcal: 2000, prot: 180, water: 3, sleep: 7, save: 1000 };
 
 /* ================= Data ================= */
 const fresh = () => ({
   theme: 'dark',
+  targets: { kcal: 2000, prot: 180, carb: 200, fat: 60, water: 3, sleep: 7, save: 1000 },
+  pantry: [], grocery: [], recipes: [], plan: {},
+  savedMeals: [{ id: 'sm1', name: 'Protein shake', kcal: 130, prot: 30, carb: 3, fat: 2 }],
+  workouts: [], customEx: [], measures: [],
+  schedule: { Mon: 'Upper', Tue: 'Lower', Wed: 'Run', Thu: 'Upper', Fri: 'Lower', Sat: 'Run', Sun: 'Rest' },
   sessions: [], runs: [], sets: [],
   bench: {
     pu:   { name: 'Pull-ups',        goal: 12,      cur: null },
@@ -29,6 +33,8 @@ const fresh = () => ({
 });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = fresh(); }
+S.targets = Object.assign(fresh().targets, S.targets);
+const TARGET = S.targets;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 /* ================= Helpers ================= */
@@ -57,7 +63,18 @@ const kcalOn = k => S.meals.filter(m => m.day === k).reduce((a, m) => a + m.kcal
 const sleepOn = k => S.sleep[k] || {};
 const monthTx = () => S.tx.filter(t => t.day.startsWith(MONTH));
 const sumTx = (list, kind) => list.filter(t => t.kind === kind).reduce((a, t) => a + t.amt, 0);
-const trainedMins = k => S.sessions.filter(s => s.day === k).reduce((a, s) => a + s.mins, 0) + S.runs.filter(r => r.day === k).reduce((a, r) => a + Math.round(sec(r.time) / 60), 0);
+const trainedMins = k => S.workouts.filter(w => w.day === k).reduce((a, w) => a + (w.mins || 1), 0) + S.sessions.filter(s => s.day === k).reduce((a, s) => a + s.mins, 0) + S.runs.filter(r => r.day === k).reduce((a, r) => a + Math.round(sec(r.time) / 60), 0);
+const dayMacros = k => S.meals.filter(m => m.day === k).reduce((a, m) => ({ kcal: a.kcal + (m.kcal || 0), prot: a.prot + (m.prot || 0), carb: a.carb + (m.carb || 0), fat: a.fat + (m.fat || 0) }), { kcal: 0, prot: 0, carb: 0, fat: 0 });
+const LIB = ['Bench press', 'Incline dumbbell press', 'Overhead press', 'Pull-up', 'Barbell row', 'Lat pulldown', 'Back squat', 'Romanian deadlift', 'Deadlift', 'Lunge', 'Dip', 'Bicep curl', 'Tricep pushdown', 'Plank'];
+const PLAN = ['Upper', 'Lower', 'Push', 'Pull', 'Legs', 'Full body', 'Run', 'Conditioning', 'Mobility', 'Rest'];
+const DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const schedFor = d => S.schedule[DOWS[d.getDay()]] || 'Rest';
+const SCHED = () => schedFor(new Date());
+const prFor = n => { const t = S.workouts.flatMap(w => w.ex.filter(e => e.name === n).flatMap(e => e.sets.map(s => s.kg))); return t.length ? Math.max(...t) : 0; };
+const weekVolume = i => { let v = 0; for (let j = 0; j < 7; j++) { const d = new Date(); d.setDate(d.getDate() - i * 7 - j); const k = dk(d); S.workouts.filter(w => w.day === k).forEach(w => w.ex.forEach(e => e.sets.forEach(s => v += s.reps * s.kg))); } return Math.round(v); };
+const TAB = {}, OPEN = {};
+let DRAFT = { name: '', mins: 45, ex: [] };
+const TIMER = { left: 0, id: null };
 const streak = h => { let s = 0; for (let t = new Date(); ; t.setDate(t.getDate() - 1)) { const k = dk(t); if (h.done.includes(k)) s++; else if (k !== K) break; if (s > 365) break; } return s; };
 
 /* ================= Rooms ================= */
@@ -73,15 +90,18 @@ const ROOMS = [
 /* Hotspots: x / y are % of the image. */
 const SPOTS = {
   kitchen: [
-    { id: 'fridge', x: 85, y: 50, label: 'Add a meal' },
-    { id: 'shaker', x: 71, y: 45, label: 'Protein shake' },
-    { id: 'glass',  x: 56, y: 59, label: 'Water' }
+    { id: 'fridge',   x: 85, y: 50, label: 'Fridge' },
+    { id: 'island',   x: 52, y: 46, label: 'Log food' },
+    { id: 'glass',    x: 56, y: 59, label: 'Water' },
+    { id: 'cookbook', x: 60, y: 20, label: 'Cookbook' }
   ],
   gym: [
     { id: 'bar',   x: 52, y: 20, label: 'Pull-up bar' },
-    { id: 'bench', x: 49, y: 55, label: 'Log a session' },
-    { id: 'board', x: 84, y: 42, label: 'Benchmarks' },
-    { id: 'shoes', x: 88, y: 70, label: 'Log a run' }
+    { id: 'bench', x: 49, y: 55, label: 'Workout' },
+    { id: 'rack',  x: 21, y: 52, label: 'Records' },
+    { id: 'board', x: 84, y: 42, label: 'The plan' },
+    { id: 'shoes', x: 89, y: 71, label: 'Running' },
+    { id: 'mat',   x: 76, y: 62, label: 'Progress' }
   ],
   bedroom: [
     { id: 'clock', x: 12, y: 57, label: 'Sleep' },
@@ -107,7 +127,7 @@ const SPOTS = {
 /* What counts as "handled" today: this drives the lights. */
 const HANDLED = {
   kitchen: () => protOn(K) >= TARGET.prot,
-  gym:     () => trainedMins(K) > 0,
+  gym:     () => trainedMins(K) > 0 || SCHED() === 'Rest',
   bedroom: () => (sleepOn(K).h || 0) >= TARGET.sleep,
   office:  () => S.tx.some(t => t.day === K) || !!S.nospend[K],
   trading: () => S.trades.some(t => t.day === K) || !!S.notrade[K],
@@ -137,6 +157,7 @@ const pill = ({ id, min, max, step, value, fmt: f, label, ticks }) => `
 function wirePill(id, f, onInput) {
   const el = $('#' + id); if (!el) return;
   const paint = () => {
+    if (!el.isConnected) return;
     const fr = (el.value - el.min) / (el.max - el.min), p = el.closest('.pill');
     p.style.setProperty('--f', fr);
     const w = p.clientWidth || 300, fx = 34 + (w - 34) * fr, inner = w - 34;
@@ -148,6 +169,9 @@ function wirePill(id, f, onInput) {
   requestAnimationFrame(paint);
 }
 
+const tabs = (id, list, cur) => `<div class="tabs" role="tablist">${list.map(([v, t]) => `<button role="tab" data-tab="${id}:${v}" aria-selected="${v === cur}">${t}</button>`).join('')}</div>`;
+const wireTabs = () => {};
+const macroBars = t => [['prot', 'Protein'], ['carb', 'Carbs'], ['fat', 'Fat']].map(([k, l]) => `<div class="mrow"><span>${l}</span><span class="num">${fmt(t[k])} / ${TARGET[k]} g</span><div class="bar"><span style="width:${pct(t[k], TARGET[k])}%"></span></div></div>`).join('');
 const head = (lbl, title, sub) => `<div class="lbl">${lbl}</div><h1>${title}</h1><p class="sub">${sub}</p>`;
 const stats = items => `<div class="stats">${items.map(([l, v]) => `<div><div class="lbl">${l}</div><div class="v num">${v}</div></div>`).join('')}</div>`;
 const block = (title, body, note = '') => `<div class="block"><div class="bh"><h2>${title}</h2><span class="sub">${note}</span></div>${body}</div>`;
@@ -177,65 +201,157 @@ const V = {
   /* ---------- 01 Kitchen ---------- */
   kitchen: {
     html() {
-      const k = kcalOn(K), p = protOn(K), w = S.water[K] || 0, meals = S.meals.filter(m => m.day === K);
-      return head('01 · Kitchen · Fuel', 'Eat.', p >= TARGET.prot ? 'Protein done. Kitchen’s lit.' : `${fmt(TARGET.prot - p)} g protein to go today.`) +
-        stats([['Calories', `${fmt(k)}<small>/${fmt(TARGET.kcal)}</small>`], ['Protein', `${fmt(p)}<small>g</small>`], ['Water', `${w}<small>L</small>`]]) +
-        block('Today', `<ul>${meals.length ? meals.map(m => `<li class="row"><span>${esc(m.name)}</span><span class="r num"><span>${fmt(m.kcal)} kcal</span><span>${fmt(m.prot)} g</span>${del('meal', m.id)}</span></li>`).join('') : empty('Nothing logged. Open the fridge.')}</ul>`) +
-        block('Protein, last 7 days', bars(last7().map(d => ({ x: wd(d)[0], v: protOn(dk(d)) })), TARGET.prot), 'Solid hit target');
+      const t = dayMacros(K), w = S.water[K] || 0, meals = S.meals.filter(m => m.day === K);
+      const wk = last7().map(d => dayMacros(dk(d)));
+      const avg = k => Math.round(wk.reduce((a, x) => a + x[k], 0) / 7);
+      return head('01 · Kitchen · Nutrition', 'Eat.', t.prot >= TARGET.prot ? 'Protein done. Kitchen’s lit.' : `${fmt(TARGET.prot - t.prot)} g protein to go today.`) +
+        stats([['Calories', `${fmt(t.kcal)}<small>/${fmt(TARGET.kcal)}</small>`], ['Protein', `${fmt(t.prot)}<small>/${TARGET.prot}g</small>`], ['Water', `${w}<small>/${TARGET.water}L</small>`]]) +
+        block('Macros today', macroBars(t)) +
+        block('Today', `<ul>${meals.length ? meals.map(m => `<li class="row"><span>${esc(m.name)}</span><span class="r num"><span>${fmt(m.kcal)} kcal</span><span>${fmt(m.prot)}p</span>${del('meal', m.id)}</span></li>`).join('') : empty('Nothing logged. Use the counter.')}</ul>`) +
+        block('This week', bars(last7().map(d => ({ x: wd(d)[0], v: protOn(dk(d)) })), TARGET.prot) +
+          `<p class="sub num" style="margin-top:12px">Daily average · ${fmt(avg('kcal'))} kcal · ${avg('prot')}p · ${avg('carb')}c · ${avg('fat')}f</p>`, 'Protein · solid hit target');
+    }
+  },
+  island: {
+    html() {
+      const tab = TAB.island || 'log';
+      return head('01 · Kitchen · Counter', 'Log food.', 'Rough numbers beat no numbers.') +
+        tabs('island', [['log', 'Log meal'], ['saved', 'Saved meals'], ['targets', 'Targets']], tab) +
+        (tab === 'log' ? `<div class="block gap"><input class="field" id="mName" placeholder="What did you eat?">
+          <div class="two"><input class="field num" id="mKcal" type="number" min="0" max="5000" placeholder="kcal"><input class="field num" id="mProt" type="number" min="0" max="400" placeholder="Protein g"></div>
+          <div class="two"><input class="field num" id="mCarb" type="number" min="0" max="800" placeholder="Carbs g"><input class="field num" id="mFat" type="number" min="0" max="300" placeholder="Fat g"></div>
+          <div class="two"><button class="btn" id="addMeal">Log meal</button><button class="btn line" id="saveMeal">Log and save</button></div></div>`
+        : tab === 'saved' ? `<div class="block"><ul>${S.savedMeals.length ? S.savedMeals.map(m => `<li class="row"><span>${esc(m.name)}</span><span class="r num"><span>${fmt(m.kcal)} kcal · ${fmt(m.prot)}p</span><button class="tbtn" data-quick="${m.id}">Log</button>${del('saved', m.id)}</span></li>`).join('') : empty('Use “Log and save” to keep a meal here for one-tap logging.')}</ul></div>`
+        : `<div class="block gap">${[['kcal', 'Calories', 'kcal'], ['prot', 'Protein', 'g'], ['carb', 'Carbs', 'g'], ['fat', 'Fat', 'g']].map(([k, l, u]) => `<label class="trow"><span>${l}</span><input class="field num" data-target="${k}" type="number" min="0" value="${TARGET[k]}"><span class="sub">${u}</span></label>`).join('')}
+           <p class="sub">Set these with a coach or dietitian if you can. Don’t cut below what keeps you training well.</p></div>`);
+    },
+    wire() {
+      wireTabs('island');
+      const read = () => ({ name: $('#mName').value.trim(), kcal: +$('#mKcal').value || 0, prot: +$('#mProt').value || 0, carb: +$('#mCarb').value || 0, fat: +$('#mFat').value || 0 });
+      const log = keep => { const m = read(); if (!m.name) return toast('Name the meal first');
+        S.meals.push({ id: uid(), day: K, at: Date.now(), ...m }); if (keep) S.savedMeals.push({ id: uid(), ...m });
+        commit(keep ? 'Logged and saved' : 'Meal logged'); go(null); };
+      if ($('#addMeal')) { $('#addMeal').onclick = () => log(false); $('#saveMeal').onclick = () => log(true); }
     }
   },
   fridge: {
-    html: () => head('01 · Kitchen · Fridge', 'Add a meal.', 'Rough numbers beat no numbers.') +
-      `<div class="block gap"><input class="field" id="mName" placeholder="What did you eat?">
-       <div class="two"><input class="field num" id="mKcal" type="number" min="0" max="5000" placeholder="kcal"><input class="field num" id="mProt" type="number" min="0" max="400" placeholder="Protein g"></div>
-       <button class="btn" id="addMeal">Add meal</button></div>`,
+    html() {
+      const tab = TAB.fridge || 'inv', today = new Date(K);
+      const days = e => Math.round((new Date(e) - today) / 864e5);
+      const freq = Object.entries(S.meals.reduce((a, m) => (a[m.name] = (a[m.name] || 0) + 1, a), {})).filter(([n]) => n !== 'Food').sort((a, b) => b[1] - a[1]).slice(0, 8);
+      return head('01 · Kitchen · Fridge', 'The fridge.', 'What you have, what you need, what you keep buying.') +
+        tabs('fridge', [['inv', 'Inventory'], ['list', 'Shopping list'], ['freq', 'Frequent']], tab) +
+        (tab === 'inv' ? `<div class="block gap"><div class="two"><input class="field" id="pName" placeholder="Item, e.g. chicken breast"><input class="field num" id="pExp" type="date" aria-label="Use by"></div><button class="btn" id="addPantry">Add to fridge</button></div>
+           <div class="block"><ul>${S.pantry.length ? [...S.pantry].sort((a, b) => (a.exp || '9').localeCompare(b.exp || '9')).map(p => { const d = p.exp ? days(p.exp) : null;
+             return `<li class="row"><span>${esc(p.name)}</span><span class="r num"><span class="${d != null && d <= 1 ? 'warn' : ''}">${d == null ? 'no date' : d < 0 ? `${-d}d past` : d === 0 ? 'use today' : `${d}d left`}</span><button class="tbtn" data-tolist="${p.id}">To list</button>${del('pantry', p.id)}</span></li>`; }).join('') : empty('Fridge is empty. Add what you have and when it goes off.')}</ul></div>`
+        : tab === 'list' ? `<div class="block gap"><div class="two"><input class="field" id="gName" placeholder="Add to list"><button class="btn" id="addGrocery">Add</button></div></div>
+           <div class="block">${S.grocery.length ? S.grocery.map(g => `<button class="check ${g.done ? 'done' : ''}" data-grocery="${g.id}"><span class="box">${TICK}</span><span class="t">${esc(g.name)}</span></button>`).join('') + `<div class="block"><button class="btn line" id="clearGot">Clear ticked items</button></div>` : '<p class="empty">List is empty.</p>'}</div>`
+        : `<div class="block"><ul>${freq.length ? freq.map(([n, c]) => `<li class="row"><span>${esc(n)}</span><span class="r num"><span>${c}×</span><button class="tbtn" data-addlist="${esc(n)}">To list</button></span></li>`).join('') : empty('Log a few meals and your regulars show up here.')}</ul></div>`);
+    },
     wire() {
-      $('#addMeal').onclick = () => {
-        const name = $('#mName').value.trim(), kcal = +$('#mKcal').value || 0, prot = +$('#mProt').value || 0;
-        if (!name) return toast('Name the meal first');
-        S.meals.push({ id: uid(), day: K, at: Date.now(), name, kcal, prot }); commit('Meal added'); go(null);
-      };
-    }
-  },
-  shaker: {
-    html: () => head('01 · Kitchen · Shaker', 'Protein shake.', 'Slide to the scoop you took.') +
-      `<div class="block gap">${pill({ id: 'shk', min: 0, max: 60, step: 5, value: 30, fmt: v => `${v}<small>g</small>`, label: 'Protein', ticks: ['0', '30', '60 g'] })}
-       <button class="btn" id="addShake">Add shake</button></div>`,
-    wire() {
-      wirePill('shk', v => `${v}<small>g</small>`);
-      $('#addShake').onclick = () => { const p = +$('#shk').value; if (!p) return; S.meals.push({ id: uid(), day: K, at: Date.now(), name: 'Protein shake', kcal: Math.round(p * 4.2), prot: p }); commit(`+${p} g protein`); go(null); };
+      wireTabs('fridge');
+      if ($('#addPantry')) $('#addPantry').onclick = () => { const n = $('#pName').value.trim(); if (!n) return; S.pantry.push({ id: uid(), name: n, exp: $('#pExp').value || null }); commit('Added'); renderPanel(); };
+      if ($('#addGrocery')) $('#addGrocery').onclick = () => { const n = $('#gName').value.trim(); if (!n) return; S.grocery.push({ id: uid(), name: n, done: false }); commit(); renderPanel(); };
+      if ($('#clearGot')) $('#clearGot').onclick = () => { S.grocery = S.grocery.filter(g => !g.done); commit('Cleared'); renderPanel(); };
     }
   },
   glass: {
-    html: () => head('01 · Kitchen · Glass', 'Water.', `Target ${TARGET.water} L. Drag to today’s total.`) +
-      `<div class="block">${pill({ id: 'wat', min: 0, max: 5, step: 0.25, value: S.water[K] || 0, fmt: v => `${v}<small>L</small>`, label: 'Today', ticks: ['0', '2.5', '5 L'] })}</div>`,
+    html: () => head('01 · Kitchen · Water', 'Hydrate.', `Target ${TARGET.water} L. Tap to add, or drag to today’s total.`) +
+      `<div class="block"><div class="quick">${[0.25, 0.5, 0.75].map(v => `<button class="tbtn num" data-water="${v}">+${v * 1000} ml</button>`).join('')}</div></div>
+       <div class="block">${pill({ id: 'wat', min: 0, max: 5, step: 0.25, value: S.water[K] || 0, fmt: v => `${v}<small>L</small>`, label: 'Today', ticks: ['0', '2.5', '5 L'] })}</div>
+       <div class="block"><label class="trow"><span>Daily target</span><input class="field num" data-target="water" type="number" min="0.5" max="8" step="0.25" value="${TARGET.water}"><span class="sub">L</span></label></div>`,
     wire() { wirePill('wat', v => `${v}<small>L</small>`, v => { S.water[K] = v; commit(); }); }
+  },
+  cookbook: {
+    html() {
+      const tab = TAB.cookbook || 'book', open = S.recipes.find(r => r.id === OPEN.recipe);
+      if (open) {
+        const sv = OPEN.serves || open.serves, k = sv / open.serves;
+        return head('01 · Kitchen · Cookbook', esc(open.name) + '.', `Serves ${open.serves} as written.`) +
+          `<div class="block"><button class="tbtn" id="closeRecipe">← All recipes</button></div>
+           <div class="block">${pill({ id: 'srv', min: 1, max: 10, step: 1, value: sv, fmt: v => `${v}<small>servings</small>`, label: 'Make', ticks: ['1', '5', '10'] })}</div>` +
+          block('Ingredients', `<ul>${open.ing.map(i => `<li class="row"><span>${esc(i.item)}</span><span class="r num">${+(i.qty * k).toFixed(1)} ${esc(i.unit)}</span></li>`).join('')}</ul>`) +
+          (open.steps ? block('Method', `<p class="sub" style="white-space:pre-line">${esc(open.steps)}</p>`) : '') +
+          `<div class="block"><button class="btn line" data-del="recipe" data-id="${open.id}">Delete recipe</button></div>`;
+      }
+      const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      return head('01 · Kitchen · Cookbook', 'Recipes.', 'Your own collection, and the week’s meal prep.') +
+        tabs('cookbook', [['book', 'Recipes'], ['add', 'Add recipe'], ['plan', 'Meal prep']], tab) +
+        (tab === 'book' ? `<div class="block"><ul>${S.recipes.length ? S.recipes.map(r => `<li class="row"><button class="link" data-recipe="${r.id}">${esc(r.name)}</button><span class="r num">serves ${r.serves}</span></li>`).join('') : empty('No recipes yet. Add the ones you actually cook.')}</ul></div>`
+        : tab === 'add' ? `<div class="block gap"><div class="two"><input class="field" id="rName" placeholder="Recipe name"><input class="field num" id="rServes" type="number" min="1" max="20" placeholder="Serves"></div>
+            <textarea class="field area" id="rIng" placeholder="Ingredients, one per line: 500 g chicken breast"></textarea>
+            <textarea class="field area" id="rSteps" placeholder="Method (optional)"></textarea>
+            <button class="btn" id="addRecipe">Save recipe</button></div>`
+        : `<div class="block">${DAYS.map(d => `<label class="trow"><span>${d}</span><select class="field" data-plan="${d}"><option value="">—</option>${S.recipes.map(r => `<option value="${r.id}" ${S.plan[d] === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`).join('')}
+            ${S.recipes.length ? '' : '<p class="empty">Add recipes first, then plan the week here.</p>'}</div>`);
+    },
+    wire() {
+      wireTabs('cookbook');
+      if ($('#srv')) wirePill('srv', v => `${v}<small>servings</small>`, v => { OPEN.serves = v; const y = $('#panel').scrollTop; renderPanel(); $('#panel').scrollTop = y; });
+      if ($('#closeRecipe')) $('#closeRecipe').onclick = () => { OPEN.recipe = null; OPEN.serves = null; renderPanel(); };
+      if ($('#addRecipe')) $('#addRecipe').onclick = () => {
+        const name = $('#rName').value.trim(); if (!name) return toast('Name the recipe');
+        const ing = $('#rIng').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(\d+(?:\.\d+)?)\s*([a-zA-Z]*)\s+(.+)$/); return m ? { qty: +m[1], unit: m[2], item: m[3] } : { qty: '', unit: '', item: l }; });
+        S.recipes.push({ id: uid(), name, serves: +$('#rServes').value || 1, ing, steps: $('#rSteps').value.trim() }); TAB.cookbook = 'book'; commit('Recipe saved'); renderPanel(); };
+    }
   },
 
   /* ---------- 02 Gym ---------- */
   gym: {
     html() {
       let n = 0, mins = 0;
+      const today = SCHED();
       const strip = last7().map(d => { const k = dk(d), m = trainedMins(k); if (m) { n++; mins += m; }
-        return `<div class="day ${m ? 'on' : ''} ${k === K ? 'today' : ''}"><div class="d">${wd(d)}</div><div class="n num">${d.getDate()}</div><div class="m num">${m ? m + 'm' : ''}</div></div>`; }).join('');
-      const recent = [...S.sessions.map(s => ({ ...s, kind: 'session' })), ...S.runs.map(r => ({ ...r, kind: 'run' }))].sort((a, b) => b.at - a.at).slice(0, 6);
-      const pu = S.sets.filter(s => s.day === K).reduce((a, s) => a + s.reps, 0);
-      return head('02 · Gym · Training', 'Train.', HANDLED.gym() ? 'Today’s handled. Gym’s lit.' : 'Tap something in the room to log it.') +
-        stats([['This week', `${n}<small>/7</small>`], ['Minutes', mins], ['Pull-ups', pu]]) +
+        return `<div class="day ${m ? 'on' : ''} ${k === K ? 'today' : ''}"><div class="d">${wd(d)}</div><div class="n num">${d.getDate()}</div><div class="m num">${m ? m + 'm' : schedFor(d) === 'Rest' ? 'rest' : ''}</div></div>`; }).join('');
+      const recent = [...S.workouts.map(w => ({ ...w, kind: 'workout' })), ...S.runs.map(r => ({ ...r, kind: 'run' }))].sort((a, b) => b.at - a.at).slice(0, 6);
+      return head('02 · Gym · Performance', 'Train.', HANDLED.gym() ? (today === 'Rest' && !trainedMins(K) ? 'Planned rest day. Recovery counts.' : 'Today’s handled. Gym’s lit.') : `Today’s plan: ${today}. Tap the bench to start.`) +
+        stats([['This week', `${n}<small>/7</small>`], ['Minutes', mins], ['Volume', `${fmt(weekVolume(0))}<small>kg</small>`]]) +
         block('Last 7 days', `<div class="week">${strip}</div>`) +
-        block('Recent', `<ul>${recent.length ? recent.map(r => `<li class="row"><span>${r.kind === 'session' ? esc(r.type) : 'Run'}</span><span class="r num"><span>${r.kind === 'session' ? r.mins + ' min' : `${r.km} km · ${r.time}`}</span><span>${shortDate(r.at)}</span>${del(r.kind, r.id)}</span></li>`).join('') : empty('Nothing logged yet. Start with the bench.')}</ul>`);
+        block('Recent', `<ul>${recent.length ? recent.map(r => `<li class="row"><span>${r.kind === 'workout' ? esc(r.name) : 'Run'}</span><span class="r num"><span>${r.kind === 'workout' ? `${r.ex.length} ex · ${r.mins} min` : `${r.km} km · ${r.time}`}</span><span>${shortDate(r.at)}</span>${del(r.kind, r.id)}</span></li>`).join('') : empty('Nothing logged yet.')}</ul>`);
     }
   },
   bench: {
-    html: () => head('02 · Gym · Bench', 'Log a session.', 'What did you train, and for how long?') +
-      `<div class="block gap">${seg('type', ['Upper', 'Lower', 'Conditioning', 'Mobility'])}
-       ${pill({ id: 'mins', min: 0, max: 120, step: 5, value: 45, fmt: v => v ? `${v}<small>min</small>` : '—', label: 'Duration', ticks: ['0', '60', '120 min'] })}
-       <input class="field" id="note" placeholder="Notes, e.g. bench 4×8 at 60 kg">
-       <button class="btn" id="logSession">Log session</button></div>`,
+    html() {
+      const w = DRAFT, tab = TAB.bench || 'build';
+      const lib = [...LIB, ...S.customEx];
+      return head('02 · Gym · Weights & bench', 'Workout.', 'Build it as you go. Sets, reps, weight.') +
+        tabs('bench', [['build', 'Today’s workout'], ['timer', 'Rest timer'], ['lib', 'Exercise library']], tab) +
+        (tab === 'build' ? `<div class="block gap"><div class="two"><input class="field" id="wName" placeholder="Workout name, e.g. Upper A" value="${esc(w.name)}"><select class="field" id="exPick"><option value="">Add exercise…</option>${lib.map(e => `<option>${esc(e)}</option>`).join('')}</select></div></div>
+            ${w.ex.length ? w.ex.map((e, i) => `<div class="exb"><div class="bh"><h2>${esc(e.name)}</h2><span class="sub num">PR ${prFor(e.name) ? prFor(e.name) + ' kg' : '—'}</span></div>
+              ${e.sets.map((s, j) => `<div class="setrow num"><span>Set ${j + 1}</span><span>${s.reps} × ${s.kg} kg</span><button class="x" data-dset="${i}.${j}" aria-label="Remove set">×</button></div>`).join('')}
+              <div class="three"><input class="field num" id="r${i}" type="number" min="1" max="100" placeholder="Reps"><input class="field num" id="k${i}" type="number" min="0" max="500" step="0.5" placeholder="kg"><button class="btn line" data-aset="${i}">Add set</button></div></div>`).join('') : '<div class="block"><p class="empty">Pick an exercise to start.</p></div>'}
+            <div class="block gap">${pill({ id: 'wm', min: 0, max: 120, step: 5, value: w.mins, fmt: v => v ? `${v}<small>min</small>` : '—', label: 'Duration', ticks: ['0', '60', '120 min'] })}
+            <button class="btn" id="finish" ${w.ex.length ? '' : 'disabled'}>Finish workout</button>
+            <p class="sub">Sharp or joint pain means stop the set. Train around it, not through it.</p></div>`
+        : tab === 'timer' ? `<div class="block"><div class="timer num" id="timer">${mmss(TIMER.left)}</div>
+            <div class="quick">${[60, 90, 120, 180].map(s => `<button class="tbtn num" data-rest="${s}">${mmss(s)}</button>`).join('')}<button class="tbtn" id="stopT">Stop</button></div></div>`
+        : `<div class="block gap"><div class="two"><input class="field" id="newEx" placeholder="Add your own exercise"><button class="btn" id="addEx">Add</button></div></div>
+           <div class="block"><ul>${lib.map(e => `<li class="row"><span>${esc(e)}</span><span class="r num"><span>${prFor(e) ? 'PR ' + prFor(e) + ' kg' : ''}</span>${S.customEx.includes(e) ? `<button class="x" data-delex="${esc(e)}" aria-label="Remove">×</button>` : ''}</span></li>`).join('')}</ul></div>`);
+    },
     wire() {
-      wireSeg('type'); wirePill('mins', v => v ? `${v}<small>min</small>` : '—');
-      $('#logSession').onclick = () => { const mins = +$('#mins').value; if (!mins) return toast('Set a duration first');
-        S.sessions.push({ id: uid(), day: K, at: Date.now(), type: segVal('type'), mins, note: $('#note').value.trim() }); commit('Session logged'); go(null); };
+      wireTabs('bench');
+      if ($('#wName')) {
+        $('#wName').oninput = e => { DRAFT.name = e.target.value; };
+        $('#exPick').onchange = e => { if (!e.target.value) return; DRAFT.ex.push({ name: e.target.value, sets: [] }); renderPanel(); };
+        wirePill('wm', v => v ? `${v}<small>min</small>` : '—', v => { DRAFT.mins = v; });
+        $('#finish').onclick = () => {
+          const ex = DRAFT.ex.filter(e => e.sets.length); if (!ex.length) return toast('Log at least one set');
+          const prs = ex.filter(e => Math.max(...e.sets.map(s => s.kg)) > (prFor(e.name) || 0)).map(e => e.name);
+          S.workouts.push({ id: uid(), day: K, at: Date.now(), name: DRAFT.name || 'Workout', mins: DRAFT.mins || 0, ex });
+          DRAFT = { name: '', mins: 45, ex: [] }; commit(prs.length ? `New PR: ${prs[0]}` : 'Workout saved'); go(null); };
+      }
+      if ($('#addEx')) $('#addEx').onclick = () => { const n = $('#newEx').value.trim(); if (!n || LIB.includes(n) || S.customEx.includes(n)) return; S.customEx.push(n); commit('Added'); renderPanel(); };
+      if ($('#stopT')) $('#stopT').onclick = () => { clearInterval(TIMER.id); TIMER.left = 0; $('#timer').textContent = '0:00'; };
+    }
+  },
+  rack: {
+    html() {
+      const names = [...new Set(S.workouts.flatMap(w => w.ex.map(e => e.name)))];
+      const sel = OPEN.ex && names.includes(OPEN.ex) ? OPEN.ex : names[0];
+      const hist = S.workouts.filter(w => w.ex.some(e => e.name === sel)).map(w => { const e = w.ex.find(x => x.name === sel); return { at: w.at, top: Math.max(...e.sets.map(s => s.kg)), vol: e.sets.reduce((a, s) => a + s.reps * s.kg, 0) }; });
+      return head('02 · Gym · Dumbbell rack', 'Records.', 'Personal records and how each lift is moving.') +
+        block('Personal records', `<ul>${names.length ? names.map(n => `<li class="row"><button class="link" data-ex="${esc(n)}">${esc(n)}</button><span class="r num">${prFor(n)} kg</span></li>`).join('') : empty('Finish a workout on the bench and your PRs show up here.')}</ul>`) +
+        (sel ? block(`${esc(sel)} · overload`, lineChart(hist.map(h => h.top), v => v + ' kg') + `<ul style="margin-top:12px">${[...hist].reverse().slice(0, 6).map(h => `<li class="row"><span class="num">${shortDate(h.at)}</span><span class="r num"><span>top ${h.top} kg</span><span>${fmt(h.vol)} kg vol</span></span></li>`).join('')}</ul>`, 'Top set per session') : '');
     }
   },
   bar: {
@@ -255,18 +371,41 @@ const V = {
     }
   },
   board: {
-    html: () => head('02 · Gym · Board', 'Benchmarks.', 'Current best against the target. Edit any number.') +
-      `<div class="block">${Object.entries(S.bench).map(([k, b]) => {
-        let p = 0; if (b.cur != null && b.cur !== '') p = b.time ? Math.min(100, Math.round(sec(b.goal) / sec(b.cur) * 100)) : pct(b.cur, b.goal);
-        return `<div class="bench"><div class="t"><span>${b.name}</span><span class="sub num">goal ${b.goal}</span><input class="field num" data-bench="${k}" value="${esc(b.cur ?? '')}" placeholder="${b.time ? 'mm:ss' : '—'}" aria-label="${b.name} current best"></div><div class="bar"><span style="width:${p}%"></span></div></div>`; }).join('')}</div>`
+    html() {
+      const tab = TAB.board || 'plan', DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const rest = DAYS.filter(d => S.schedule[d] === 'Rest').length;
+      const weeks = [5, 4, 3, 2, 1, 0].map(i => ({ x: i ? `-${i}w` : 'now', v: weekVolume(i) }));
+      const cons = [3, 2, 1, 0].map(i => { let c = 0; for (let j = 0; j < 7; j++) { const d = new Date(); d.setDate(d.getDate() - i * 7 - j); if (trainedMins(dk(d))) c++; } return c; });
+      return head('02 · Gym · Board', 'The plan.', 'Schedule, recovery and the numbers that matter.') +
+        tabs('board', [['plan', 'Weekly plan'], ['trend', 'Volume & consistency'], ['bench', 'Benchmarks']], tab) +
+        (tab === 'plan' ? `<div class="block">${DAYS.map(d => `<label class="trow"><span>${d}</span><select class="field" data-sched="${d}">${PLAN.map(p => `<option ${S.schedule[d] === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>`).join('')}</div>
+            <div class="block"><p class="sub">${rest} recovery ${rest === 1 ? 'day' : 'days'} this week. ${rest < 1 ? 'Plan at least one. Rest is where you get stronger.' : 'Planned rest days light up the gym on their own.'}</p></div>`
+        : tab === 'trend' ? block('Weekly volume', bars(weeks.map(w => ({ x: w.x, v: w.v })), 0), 'kg lifted') +
+            block('Consistency', `<div class="stats" style="margin-top:0">${cons.slice(1).map((c, i) => `<div><div class="lbl">${3 - i}w ago</div><div class="v num">${c}<small>/7</small></div></div>`).join('')}</div>`, 'Days trained per week')
+        : `<div class="block">${Object.entries(S.bench).map(([k, b]) => {
+            let p = 0; if (b.cur != null && b.cur !== '') p = b.time ? Math.min(100, Math.round(sec(b.goal) / sec(b.cur) * 100)) : pct(b.cur, b.goal);
+            return `<div class="bench"><div class="t"><span>${b.name}</span><span class="sub num">goal ${b.goal}</span><input class="field num" data-bench="${k}" value="${esc(b.cur ?? '')}" placeholder="${b.time ? 'mm:ss' : '—'}" aria-label="${b.name} current best"></div><div class="bar"><span style="width:${p}%"></span></div></div>`; }).join('')}</div>`);
+    },
+    wire() { wireTabs('board'); }
   },
   shoes: {
-    html: () => head('02 · Gym · Shoes', 'Log a run.', 'Distance and time. Pace works itself out.') +
-      `<div class="block gap">${pill({ id: 'km', min: 0, max: 10, step: 0.2, value: 3.2, fmt: v => `${v.toFixed(1)}<small>km</small>`, label: 'Distance', ticks: ['0', '5', '10 km'] })}
-       <input class="field num" id="rtime" placeholder="Time, mm:ss" inputmode="numeric">
-       <p class="sub num" id="pace">Pace —</p>
-       <button class="btn" id="logRun">Log run</button></div>`,
+    html() {
+      const tab = TAB.shoes || 'log', runs = S.runs;
+      const best = runs.length ? runs.reduce((a, r) => sec(r.time) / r.km < sec(a.time) / a.km ? r : a) : null;
+      const longest = runs.length ? Math.max(...runs.map(r => +r.km)) : 0;
+      const wk = [3, 2, 1, 0].map(i => { let km = 0; for (let j = 0; j < 7; j++) { const d = new Date(); d.setDate(d.getDate() - i * 7 - j); km += runs.filter(r => r.day === dk(d)).reduce((a, r) => a + +r.km, 0); } return { x: i ? `-${i}w` : 'now', v: Math.round(km * 10) / 10 }; });
+      return head('02 · Gym · Running', 'Run.', 'Distance and time. Pace works itself out.') +
+        tabs('shoes', [['log', 'Log a run'], ['records', 'Records & history']], tab) +
+        (tab === 'log' ? `<div class="block gap">${pill({ id: 'km', min: 0, max: 10, step: 0.2, value: 3.2, fmt: v => `${v.toFixed(1)}<small>km</small>`, label: 'Distance', ticks: ['0', '5', '10 km'] })}
+            <input class="field num" id="rtime" placeholder="Time, mm:ss" inputmode="numeric">
+            <p class="sub num" id="pace">Pace —</p>
+            <button class="btn" id="logRun">Log run</button></div>`
+        : stats([['Best pace', best ? `${mmss(sec(best.time) / best.km)}<small>/km</small>` : '—'], ['Longest', `${longest || '—'}<small>${longest ? 'km' : ''}</small>`], ['3.2 km', S.bench.run.cur || '—']]) +
+          block('Weekly distance', bars(wk, 0), 'km') +
+          block('All runs', `<ul>${runs.length ? [...runs].reverse().slice(0, 10).map(r => `<li class="row"><span class="num">${shortDate(r.at)}</span><span class="r num"><span>${r.km} km · ${r.time}</span><span>${mmss(sec(r.time) / r.km)}/km</span>${del('run', r.id)}</span></li>`).join('') : empty('No runs yet.')}</ul>`));
+    },
     wire() {
+      wireTabs('shoes'); if (!$('#km')) return;
       const upd = () => { const t = sec($('#rtime').value), km = +$('#km').value; $('#pace').textContent = t && km ? `Pace ${mmss(t / km)} /km` : 'Pace —'; };
       wirePill('km', v => `${v.toFixed(1)}<small>km</small>`, upd); $('#rtime').oninput = upd;
       $('#logRun').onclick = () => { const t = $('#rtime').value.trim(), km = +$('#km').value;
@@ -275,6 +414,20 @@ const V = {
         if (Math.abs(km - 3.2) < .05 && (!S.bench.run.cur || sec(t) < sec(S.bench.run.cur))) { S.bench.run.cur = t; toast('New 3.2 km best'); } else toast('Run logged');
         commit(); go(null); };
     }
+  },
+  mat: {
+    html() {
+      const ms = S.measures, lastM = ms[ms.length - 1] || {};
+      const F = [['kg', 'Bodyweight', 'kg'], ['waist', 'Waist', 'cm'], ['chest', 'Chest', 'cm'], ['arm', 'Arm', 'cm']];
+      return head('02 · Gym · Progress', 'Progress.', 'Measurements over time. Private to this device.') +
+        `<div class="block gap"><div class="two">${F.map(([k, l, u]) => `<input class="field num" id="ms-${k}" type="number" step="0.1" min="0" placeholder="${l} ${u}">`).join('')}</div><button class="btn" id="addMs">Add check-in</button></div>` +
+        block('Bodyweight trend', lineChart(ms.filter(m => m.kg).map(m => m.kg), v => v.toFixed(1) + ' kg')) +
+        block('Timeline', `<ul>${ms.length ? [...ms].reverse().slice(0, 8).map(m => `<li class="row"><span class="num">${shortDate(m.at)}</span><span class="r num">${F.filter(([k]) => m[k]).map(([k, , u]) => `<span>${m[k]}${u}</span>`).join('')}${del('measure', m.id)}</span></li>`).join('') : empty('Weekly check-ins are plenty. Same time, same conditions.')}</ul>`) +
+        `<p class="sub" style="margin-top:20px">Progress photos are coming in a later version.</p>`;
+    },
+    wire() { $('#addMs').onclick = () => { const m = { id: uid(), day: K, at: Date.now() }; let any = false;
+      ['kg', 'waist', 'chest', 'arm'].forEach(k => { const v = +$('#ms-' + k).value; if (v > 0) { m[k] = v; any = true; } });
+      if (!any) return toast('Add at least one number'); S.measures.push(m); commit('Check-in saved'); renderPanel(); }; }
   },
 
   /* ---------- 03 Bedroom ---------- */
@@ -462,7 +615,7 @@ function pick(id) {
 function commit(m) { save(); renderStage(); renderDock(); if (m) toast(m); }
 
 /* ================= Events ================= */
-const DEL = { session: 'sessions', run: 'runs', set: 'sets', meal: 'meals', tx: 'tx', trade: 'trades', habit: 'habits' };
+const DEL = { session: 'sessions', run: 'runs', set: 'sets', meal: 'meals', tx: 'tx', trade: 'trades', habit: 'habits', saved: 'savedMeals', pantry: 'pantry', recipe: 'recipes', workout: 'workouts', measure: 'measures' };
 document.addEventListener('click', e => {
   const t = e.target;
   const h = t.closest('[data-spot]'); if (h) return go(h.dataset.spot === spot ? null : h.dataset.spot);
@@ -470,12 +623,30 @@ document.addEventListener('click', e => {
   const hb = t.closest('[data-habit]');
   if (hb) { const x = S.habits.find(y => y.id === hb.dataset.habit), d = hb.dataset.day, i = x.done.indexOf(d);
     i > -1 ? x.done.splice(i, 1) : x.done.push(d); commit(); renderPanel(); return; }
+  const q = (a) => t.closest(`[${a}]`);
+  let x;
+  if (x = q('data-tab')) { const [id, v] = x.dataset.tab.split(':'); TAB[id] = v; renderPanel(); return; }
+  if (x = q('data-quick')) { const m = S.savedMeals.find(y => y.id === x.dataset.quick); S.meals.push({ id: uid(), day: K, at: Date.now(), name: m.name, kcal: m.kcal, prot: m.prot, carb: m.carb, fat: m.fat }); commit(`Logged ${m.name}`); return; }
+  if (x = q('data-tolist')) { const p = S.pantry.find(y => y.id === x.dataset.tolist); S.grocery.push({ id: uid(), name: p.name, done: false }); commit('On the list'); return; }
+  if (x = q('data-addlist')) { S.grocery.push({ id: uid(), name: x.dataset.addlist, done: false }); commit('On the list'); return; }
+  if (x = q('data-grocery')) { const g = S.grocery.find(y => y.id === x.dataset.grocery); g.done = !g.done; commit(); renderPanel(); return; }
+  if (x = q('data-water')) { S.water[K] = Math.min(5, Math.round(((S.water[K] || 0) + +x.dataset.water) * 4) / 4); commit(`Water ${S.water[K]} L`); renderPanel(); return; }
+  if (x = q('data-recipe')) { OPEN.recipe = x.dataset.recipe; OPEN.serves = null; renderPanel(); return; }
+  if (x = q('data-ex')) { OPEN.ex = x.dataset.ex; renderPanel(); return; }
+  if (x = q('data-delex')) { S.customEx = S.customEx.filter(e => e !== x.dataset.delex); commit('Removed'); renderPanel(); return; }
+  if (x = q('data-aset')) { const i = +x.dataset.aset, reps = +$('#r' + i).value, kg = +$('#k' + i).value || 0; if (!reps) return toast('Add reps'); DRAFT.ex[i].sets.push({ reps, kg }); renderPanel(); $('#r' + i)?.focus(); return; }
+  if (x = q('data-dset')) { const [i, j] = x.dataset.dset.split('.').map(Number); DRAFT.ex[i].sets.splice(j, 1); if (!DRAFT.ex[i].sets.length) DRAFT.ex.splice(i, 1); renderPanel(); return; }
+  if (x = q('data-rest')) { clearInterval(TIMER.id); TIMER.left = +x.dataset.rest; const tick = () => { const el = $('#timer'); if (el) el.textContent = mmss(TIMER.left); if (TIMER.left <= 0) { clearInterval(TIMER.id); if (el) toast('Rest over. Next set.'); } TIMER.left--; }; tick(); TIMER.id = setInterval(tick, 1000); return; }
   const d = t.closest('[data-del]');
   if (d) { const arr = DEL[d.dataset.del]; S[arr] = S[arr].filter(x => x.id !== d.dataset.id); commit('Removed'); renderPanel(); }
 });
 $('#back').onclick = () => go(null);
 document.addEventListener('change', e => {
-  const b = e.target.dataset.bench; if (!b) return;
+  const ds = e.target.dataset;
+  if (ds.target) { const v = +e.target.value; if (v > 0) { TARGET[ds.target] = v; commit('Target saved'); } return; }
+  if (ds.plan) { S.plan[ds.plan] = e.target.value || undefined; commit('Plan saved'); return; }
+  if (ds.sched) { S.schedule[ds.sched] = e.target.value; commit('Schedule saved'); renderPanel(); return; }
+  const b = ds.bench; if (!b) return;
   const v = e.target.value.trim(), x = S.bench[b];
   if (x.time) { if (v && !/^\d{1,3}:\d{2}$/.test(v)) return toast('Use mm:ss, e.g. 14:36'); x.cur = v || null; }
   else x.cur = v === '' ? null : +v;

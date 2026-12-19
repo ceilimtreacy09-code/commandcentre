@@ -37,6 +37,13 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 1. Generate the image with the same style as the others (see `docs/room-image-brief.md`), save as `images/rooms/<id>.webp` plus a 240px `<id>-thumb.webp`.
 2. Add it to `ROOMS`, `SPOTS`, `HANDLED`, `LIVE` and give it an overview view in `V`.
 
+## Rooms and their objects
+
+- **Kitchen (Nutrition):** Fridge (inventory with use-by dates, shopping list, frequent foods) · Counter (meal log with kcal/protein/carbs/fat, saved meals, editable targets) · Glass (water quick-add, slider, target) · Cookbook shelf (recipes with serving scaling, weekly meal-prep planner).
+- **Gym (Performance):** Bench (workout builder: exercises, sets × reps × kg, rest timer, exercise library) · Dumbbell rack (PRs and progressive overload per lift) · Pull-up bar (sets, best) · Board (weekly plan with rest days, volume and consistency, benchmarks) · Shoes (runs, pace, records, weekly km) · Mat (measurements and trend; photos later).
+- **Bedroom, Office, Trading room, Hallway:** first versions; next to be deepened.
+- A planned **Rest** day counts as handled for the gym. Never design anything that rewards training through pain or skipping recovery.
+
 ## Design rules — do not break these
 
 - **Two colours only:** near-black `#171716` and warm stone `#ECE9E2`. All greys are one mixed into the other with `color-mix`. The room images bring the only other tones (oak, jute).
@@ -60,5 +67,6 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 
 - Kitchen image has warmer walls than the other five. Regenerate it to match the gym.
 - Office laptop and trading monitors show small logos. Regenerate without them.
-- Settings screen for editing `TARGET` values in the app.
+- Progress photos (needs IndexedDB, never localStorage).
+- Mirror and treadmill objects need a regenerated gym image if wanted; currently Mat = progress, Shoes = running.
 - Whop checkout embed on a separate landing page (not inside the dashboard).
