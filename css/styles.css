@@ -254,9 +254,27 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .modeseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-right:8px}
 .modeseg button{border:0;background:none;height:28px;padding:0 14px;border-radius:999px;font-size:12.5px;color:var(--muted)}
 .modeseg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-body.wellmode #theme{display:none}
+
 body.wellmode .score{display:none}
 .area.tall{min-height:260px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg);height:22px;padding:0 8px;font-size:11px;display:inline-flex;align-items:center}
 .trow .x{opacity:1}
 @media(max-width:900px){.top .foot .tbtn:not(#theme){display:none}.modeseg button{padding:0 10px}}
+.chooser{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ch-in{max-width:720px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:32px}
+.ch-in h2{font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 6px}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.ch-grid button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:16px;border:1px solid var(--line);border-radius:14px;background:none;transition:border-color .2s}
+.ch-grid button:hover{border-color:var(--fg)}
+.ch-grid img{width:56px;height:56px;border-radius:10px;margin-bottom:8px}
+.ch-grid b{font-size:15px;font-weight:600}
+.ch-grid span{font-size:13px;color:var(--muted)}
+@media(max-width:640px){.ch-grid{grid-template-columns:1fr}}
+.corner{position:fixed;right:24px;bottom:34px;z-index:11;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
+.corner button{border:0;background:none;padding:4px 2px;font-size:12px;color:var(--faint);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
+.corner button:hover{color:var(--fg);text-decoration-color:var(--faint)}
+.dock{padding-right:28px;margin-right:120px;border-right:1px solid var(--line)}
+body.wellmode .room{padding-right:10px}
+body.wellmode .room .k{display:none}
+body.wellmode .room img{width:40px;height:40px}
+@media(max-width:900px){.corner{bottom:auto;top:66px;right:14px}.dock{padding-right:14px;margin-right:0;border-right:0}}

@@ -21,8 +21,6 @@
     <div class="modeseg" role="group" aria-label="Centre"><button data-mode="command" aria-pressed="true">Command</button><button data-mode="wellness" aria-pressed="false">Wellness</button></div>
     <div class="score"><span class="lbl">Today</span><b class="num" id="scoreTop">0/6</b></div>
     <div class="foot">
-      <button class="tbtn" id="exportBtn">Export</button>
-      <button class="tbtn" id="importBtn">Import</button>
       <button class="tbtn" id="theme">Light</button>
     </div>
     <input type="file" id="importFile" accept="application/json" hidden>
@@ -44,6 +42,7 @@
 
   <nav class="dock" id="dock" aria-label="Rooms"></nav>
 </div>
+<div class="corner" aria-label="Backup"><button id="exportBtn">Export</button><span aria-hidden="true">·</span><button id="importBtn">Import</button></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="js/app.js"></script>
 </body>

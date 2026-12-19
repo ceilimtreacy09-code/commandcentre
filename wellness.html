@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-IE" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Centre Wellness — Life at your own pace</title>
+<meta name="claude:search" content="Landing page for Command Centre Wellness, a calm, optional wellness space for people living with fibromyalgia, chronic pain and fatigue. Visitors see sunlit retreat interiors, the six spaces (Sanctuary, Recovery Suite, Movement Studio, Wellness Kitchen, Consultation Room, Garden Retreat), how flare mode works, and the privacy promise. Warm ivory and charcoal editorial design with a light and dark mode.">
+<meta name="description" content="A calm, private space for everyday life with fibromyalgia, chronic pain and fatigue.">
+<link rel="preload" as="image" href="images/site/wellness-lobby.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
+<style>
+:root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ink);--bg:var(--ivory);--muted:color-mix(in srgb,var(--fg) 62%,var(--bg));--faint:color-mix(in srgb,var(--fg) 40%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--fg:var(--ivory);--bg:var(--ink);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background .3s,color .3s}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-size:15px;font-weight:500;border:0;cursor:pointer}
+.btn.ghost{background:none;color:var(--fg);border:1px solid var(--line)}
+:focus-visible{outline:1.5px solid var(--fg);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:760px){.wrap{padding:0 18px}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.mark i{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;position:relative}
+.mark i::after{content:"";position:absolute;inset:3.5px;background:currentColor;border-radius:1px}
+.mark em{font-family:var(--serif);font-style:normal;font-weight:400;font-size:19px;color:var(--muted)}
+.nav nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14px}
+.nav nav a{text-decoration:none;color:var(--muted)}
+.nav nav a:hover{color:var(--fg)}
+.tg{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:13px var(--sans);cursor:pointer}
+.nav .btn{height:38px;padding:0 16px;font-size:14px}
+@media(max-width:760px){.nav nav a:not(.btn){display:none}.mark em{display:none}}
+</style>
+<header class="nav"><div class="wrap">
+  <a class="mark" href="#top"><i aria-hidden="true"></i>Command Centre <em>Wellness</em></a>
+  <nav><a href="#spaces">The spaces</a><a href="#flare">Harder days</a><a href="#privacy">Privacy</a><a href="index.html">Command Centre</a><button class="tg" id="tg" type="button">Dark</button><a class="btn" href="app.html#wellness">Enter</a></nav>
+</div></header>
+
+<style>
+.hero{padding:64px 0 40px}
+.hero h1{font-size:clamp(52px,8vw,112px);line-height:.95;max-width:10ch}
+.hero p{font-size:clamp(17px,1.5vw,20px);color:var(--muted);max-width:40ch;margin:22px 0 30px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero figure{margin:48px 0 0;border-radius:18px;overflow:hidden;aspect-ratio:16/8}
+.hero figure img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+</style>
+<section class="hero" id="top"><div class="wrap">
+  <h1>Life at your own pace.</h1>
+  <p>A calm, private space for everyday life with fibromyalgia, chronic pain and fatigue. Check in, plan gently, and let the hard days be what they are.</p>
+  <div class="ctas"><a class="btn" href="app.html#wellness">Enter the Wellness Centre</a><a class="btn ghost" href="#spaces">See the spaces</a></div>
+  <figure><img src="images/site/wellness-lobby.webp" srcset="images/site/wellness-lobby-900.webp 900w, images/site/wellness-lobby.webp 1672w" sizes="100vw" width="1672" height="941" alt="A sunlit wellness lobby with a curved sofa, flowers, a reception desk and a tree under a round skylight"></figure>
+</div></section>
+
+<style>
+.spaces{padding:120px 0}
+.spaces h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02;max-width:16ch;margin-bottom:48px}
+.sp{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sp a{background:var(--bg);padding:28px;text-decoration:none;display:flex;flex-direction:column;gap:8px;min-height:200px;transition:background .2s}
+.sp a:hover{background:color-mix(in srgb,var(--bg) 94%,var(--fg))}
+.sp .n{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.sp h3{font-size:30px;line-height:1.05}
+.sp p{color:var(--muted);font-size:15px;margin:0}
+@media(max-width:860px){.sp{grid-template-columns:1fr}.spaces{padding:80px 0}}
+</style>
+<section class="spaces" id="spaces"><div class="wrap">
+  <h2>Six spaces, each with one job.</h2>
+  <div class="sp" id="sp"></div>
+</div></section>
+
+<style>
+.split{padding:120px 0;border-top:1px solid var(--line)}
+.split .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
+.split figure{margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/10}
+.split figure img{width:100%;height:100%;object-fit:cover}
+.split h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02;margin-bottom:20px}
+.split p{color:var(--muted);font-size:17px;max-width:44ch;margin:0 0 14px}
+.split ul{list-style:none;padding:0;margin:20px 0 0}
+.split li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.split.rev figure{order:2}
+@media(max-width:860px){.split .wrap{grid-template-columns:1fr;gap:28px}.split.rev figure{order:0}.split{padding:80px 0}}
+</style>
+<section class="split" id="flare"><div class="wrap">
+  <figure><img src="images/site/wellbeing-lounge-900.webp" srcset="images/site/wellbeing-lounge-900.webp 900w, images/site/wellbeing-lounge.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="A woman resting in an armchair under a green blanket with a cup of tea"></figure>
+  <div><h2>On harder days, it asks less.</h2>
+    <p>Turn on flare mode and the whole app softens. Nothing here treats rest as failing.</p>
+    <ul><li>Scores hidden, streaks paused</li><li>Your own comfort plan, right at the top</li><li>Commitments moved to tomorrow in one tap</li><li>Softer screen and reduced motion, if you want them</li></ul></div>
+</div></section>
+
+<section class="split rev"><div class="wrap">
+  <figure><img src="images/site/wellbeing-spa-900.webp" srcset="images/site/wellbeing-spa-900.webp 900w, images/site/wellbeing-spa.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="A calm living space with a woman in an armchair by a tall window, tea on a stone table"></figure>
+  <div><h2>Bring a clear picture to your appointments.</h2>
+    <p>Record symptoms on a body map in under a minute. Before you see your doctor, turn the last fortnight into a plain summary you can copy into an email or print.</p>
+    <p>Insights show patterns in your own records, like how pain sits after poor sleep. They’re patterns, not causes.</p></div>
+</div></section>
+
+<style>
+.priv{padding:120px 0;border-top:1px solid var(--line)}
+.priv .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.priv h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
+.priv dl{margin:0}
+.priv dt{font-weight:500;margin-top:18px}
+.priv dd{margin:4px 0 0;color:var(--muted)}
+.cta{padding:96px 0;border-top:1px solid var(--line);text-align:center}
+.cta h2{font-size:clamp(38px,4.6vw,60px);margin-bottom:12px}
+.cta p{color:var(--muted);margin:0 0 28px}
+footer{border-top:1px solid var(--line);padding:32px 0;font-size:13px;color:var(--faint)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}
+@media(max-width:860px){.priv .wrap{grid-template-columns:1fr;gap:24px}.priv{padding:80px 0}}
+</style>
+<section class="priv" id="privacy"><div class="wrap">
+  <h2>Your health is yours.</h2>
+  <dl>
+    <dt>It stays on your device</dt><dd>Health records are kept in your browser. Export them or delete them permanently at any time.</dd>
+    <dt>Nothing is sold</dt><dd>Your information is never sold or used for advertising.</dd>
+    <dt>Not a medical service</dt><dd>Command Centre Wellness doesn’t diagnose, prescribe or treat any condition, and never suggests medication changes. Your doctor stays in charge of your care.</dd>
+    <dt>Included</dt><dd>Wellness comes with every Command Centre membership at no extra cost.</dd>
+  </dl>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Come in and sit down.</h2>
+  <p>It starts empty. Nothing is shared.</p>
+  <a class="btn" href="app.html#wellness">Enter the Wellness Centre</a>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 Command Centre. Made in Ireland.</span><span><a href="index.html">Command Centre</a> · <a href="index.html#pricing">Membership</a></span></div></footer>
+
+<script>
+{
+  const SP = [
+    ['01', 'The Sanctuary', 'Check in with a body map, track symptoms and switch on flare mode.'],
+    ['02', 'Recovery Suite', 'Pace your energy, plan rest breaks and spot overexertion.'],
+    ['03', 'Movement Studio', 'Gentle stretches and a log of movement, only if it feels right.'],
+    ['04', 'Wellness Kitchen', 'A simple food log, ten easy comfort meals and a week plan.'],
+    ['05', 'Consultation Room', 'Medication, appointments, questions and a report for your doctor.'],
+    ['06', 'Garden Retreat', 'Breathing, a relaxation timer and a quiet minute.']
+  ];
+  document.getElementById('sp').innerHTML = SP.map(([n, t, d]) => `<a href="app.html#wellness"><span class="n">${n}</span><h3>${t}</h3><p>${d}</p></a>`).join('');
+  const root = document.documentElement, tg = document.getElementById('tg');
+  let th = 'light'; try { th = localStorage.getItem('ccw.theme') || 'light'; } catch {}
+  const set = t => { root.dataset.theme = t; tg.textContent = t === 'dark' ? 'Light' : 'Dark'; try { localStorage.setItem('ccw.theme', t); } catch {} };
+  set(th); tg.addEventListener('click', () => set(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+}
+</script>
+</body>
+</html>

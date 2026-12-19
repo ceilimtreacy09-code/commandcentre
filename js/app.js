@@ -622,7 +622,7 @@ SPOTS.wellbeing = [];
 HANDLED.wellbeing = () => W.enabled && SYM.some(([k]) => wday()[k] != null);
 LIVE.wellbeing = () => !W.enabled ? 'Optional' : W.flare ? 'Flare mode on' : wday().pain != null ? `Pain ${wday().pain}/10` : 'No check-in yet';
 
-const WLIST = [['today', 'Check-in', 'lounge'], ['energy', 'Energy', 'spa'], ['nourish', 'Nourish', 'entry'], ['cycle', 'Cycle', 'spa'], ['meds', 'Care', 'entry'], ['calm', 'Calm', 'lounge'], ['journal', 'Journal', 'spa'], ['insights', 'Insights', 'plan'], ['privacy', 'Comfort', 'lounge']];
+const WLIST = [['today', 'Sanctuary', 'lounge'], ['energy', 'Recovery Suite', 'spa'], ['movement', 'Movement Studio', 'entry'], ['nourish', 'Wellness Kitchen', 'lobby'], ['meds', 'Consultation Room', 'entry'], ['garden', 'Garden Retreat', 'lounge'], ['cycle', 'Cycle', 'spa'], ['journal', 'Journal', 'spa'], ['insights', 'Insights', 'plan'], ['privacy', 'Comfort', 'lounge']];
 const WELL = () => S.mode === 'wellness';
 const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Comfort & privacy']], TAB.well || 'today');
 const WV = {
@@ -680,13 +680,18 @@ const WV = {
         <div class="two" style="margin-top:8px"><input class="field" id="qNew" placeholder="Add a question"><button class="btn line" id="qAdd">Add</button></div>`) +
       block('Report for appointments', `<p class="sub" style="margin-bottom:10px">A plain summary of the last 14 days to bring with you.</p><button class="btn" id="repMake">Create report</button><textarea class="field area" id="rep" readonly hidden style="margin-top:10px;min-height:220px"></textarea>`);
   },
-  calm() {
-    const today = W.moves.filter(m => m.day === K);
+  garden() {
     return `<div class="block"><div class="breath" id="breath"><div class="orb"></div><div class="bt" id="bt">Box breathing · 4 in, 4 hold, 4 out, 4 hold</div></div>
         <div class="quick" style="justify-content:center;margin-top:14px"><button class="tbtn" id="bStart">Start</button><button class="tbtn" id="bStop">Stop</button></div></div>` +
       block('Relaxation timer', `<div class="timer num" id="timer">${mmss(TIMER.left)}</div><div class="quick">${[300, 600, 900].map(s => `<button class="tbtn num" data-rest="${s}">${s / 60} min</button>`).join('')}<button class="tbtn" id="stopT">Stop</button></div>`) +
-      block('Gentle movement', `<p class="sub" style="margin-bottom:10px">Only what feels right today. Stop if anything hurts more.</p>
-        <div class="three"><select class="field" id="mvType">${['Gentle stretching', 'Walk', 'Yoga', 'Swim', 'Meditation', 'Rest session'].map(t => `<option>${t}</option>`).join('')}</select><input class="field num" id="mvMins" type="number" min="1" max="120" placeholder="Minutes"><button class="btn line" id="mvAdd">Log</button></div>
+      block('A quiet minute', `<p class="sub">Notice five things you can see, four you can hear, three you can feel. No goal. Just a minute somewhere else.</p>`);
+  },
+  movement() {
+    const today = W.moves.filter(m => m.day === K);
+    const STRETCH = [['Shoulder rolls', 'Slowly roll both shoulders back five times, then forward five times.'], ['Neck side tilt', 'Let one ear drift toward your shoulder. Hold for a few breaths, then switch.'], ['Seated cat and cow', 'Sitting tall, round your back as you breathe out, gently arch as you breathe in.'], ['Ankle circles', 'Lift one foot and draw slow circles, five each way. Swap feet.'], ['Knee to chest', 'Lying down, hug one knee gently toward you. Hold, then switch.']];
+    return `<p class="sub" style="margin-top:20px">Gentle and optional. Move only within a comfortable range, and stop if anything hurts more. Your physio or GP can tell you what suits you.</p>` +
+      block('Gentle stretches', `<ul>${STRETCH.map(([n, d]) => `<li class="row" style="flex-wrap:wrap"><span>${n}</span><span class="sub" style="width:100%">${d}</span></li>`).join('')}</ul>`) +
+      block('Log it', `<div class="three"><select class="field" id="mvType">${['Gentle stretching', 'Walk', 'Yoga', 'Swim', 'Meditation', 'Rest session'].map(t => `<option>${t}</option>`).join('')}</select><input class="field num" id="mvMins" type="number" min="1" max="120" placeholder="Minutes"><button class="btn line" id="mvAdd">Log</button></div>
         <ul style="margin-top:10px">${today.map(m => `<li class="row"><span>${esc(m.type)}</span><span class="r num"><span>${m.mins} min</span>${del('move', m.id)}</span></li>`).join('') || empty('Nothing logged today. That’s fine too.')}</ul>`);
   },
   journal() { return journalWrite(true) + block('Look back', journalLook()); },
@@ -803,15 +808,15 @@ WV.nourish = () => {
 
 V.wellbeing = {
   html() {
-    if (!W.enabled) return head('Wellness Centre', 'Wellness Centre.', 'A separate, optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
+    if (!W.enabled) return head('Command Centre Wellness', 'Life at your own pace.', 'A separate, optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
       `<div class="block"><ul>${['Daily symptoms and a body map', 'Flare mode for difficult days, with streaks paused', 'Energy pacing, based on the spoon idea', 'Medication, appointments and a report for your doctor', 'Optional cycle and menopause tracking', 'Breathing, relaxation and gentle movement'].map(x => `<li class="row"><span>${x}</span></li>`).join('')}</ul></div>
        <div class="block"><p class="sub">Health information is sensitive. It stays in this browser only, isn’t shared with anyone, and you can export or permanently delete it at any time. This isn’t medical advice and doesn’t replace your doctor.</p></div>
        <label class="consent"><input type="checkbox" id="wOk"> I understand and want to turn this on.</label>
        <div class="block"><button class="btn" id="wOn" disabled>Turn on Wellbeing</button></div>`;
     const t = TAB.well || 'today';
     const lab = WLIST.find(x => x[0] === t)[1];
-    const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Spend what you have, not what you wish you had.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Care.', 'Medication, appointments and questions for your doctor.'], calm: ['Slow down.', 'Breathing, rest and gentle movement.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Comfort and privacy.', 'Make the screen easier, and control your data.'] }[t];
-    return head(`Wellness Centre · ${lab}`, H[0], H[1]) + WV[t]();
+    const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Rest and energy. Spend what you have, not what you wish you had.'], movement: ['Move gently.', 'Only what feels right today.'], garden: ['Breathe.', 'Relaxation, breathing and a quiet minute.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Consultation Room.', 'Medication, appointments and a report for your doctor.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Comfort and privacy.', 'Make the screen easier, and control your data.'] }[t];
+    return head(`Command Centre Wellness · ${lab}`, H[0], H[1]) + WV[t]();
   },
   wire() {
     if (!W.enabled) { $('#wOk').onchange = e => $('#wOn').disabled = !e.target.checked; $('#wOn').onclick = () => { W.enabled = true; W.consentAt = new Date().toISOString(); commit('Wellbeing is on'); renderPanel(); }; return; }
@@ -853,7 +858,7 @@ V.wellbeing = {
         try { navigator.clipboard.writeText(ta.value).then(() => toast('Report copied'), () => toast('Select and copy the report')); } catch { toast('Select and copy the report'); }
       });
     }
-    if (t === 'calm') {
+    if (t === 'garden' || t === 'movement') {
       let bi = null; const PH = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
       on('#bStart', () => { clearInterval(BREATH.id); let i = 0; $('#breath').classList.add('go'); const step = () => { const el = $('#bt'); if (!el) return clearInterval(BREATH.id); el.textContent = PH[i % 4]; i++; }; step(); BREATH.id = setInterval(step, 4000); });
       on('#bStop', () => { clearInterval(BREATH.id); $('#breath').classList.remove('go'); $('#bt').textContent = 'Box breathing · 4 in, 4 hold, 4 out, 4 hold'; });
@@ -950,7 +955,7 @@ function go(s) {
 }
 function setMode(m) {
   S.mode = m; save(); spot = null;
-  document.documentElement.dataset.theme = m === 'wellness' ? 'light' : S.theme;
+  applyTheme();
   document.body.classList.toggle('wellmode', m === 'wellness');
   const p = $('#plate'); p.classList.add('swap');
   setTimeout(() => {
@@ -1027,8 +1032,9 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', () => $$('.pill input').forEach(el => el.dispatchEvent(new Event('input'))));
 
 /* Theme + backup */
-const applyTheme = () => { document.documentElement.dataset.theme = WELL() ? 'light' : S.theme; $('#theme').textContent = S.theme === 'dark' ? 'Light' : 'Dark'; };
-$('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); };
+const curTheme = () => WELL() ? (S.wtheme || 'light') : S.theme;
+const applyTheme = () => { document.documentElement.dataset.theme = curTheme(); $('#theme').textContent = curTheme() === 'dark' ? 'Light' : 'Dark'; };
+$('#theme').onclick = () => { const n = curTheme() === 'dark' ? 'light' : 'dark'; if (WELL()) S.wtheme = n; else S.theme = n; save(); applyTheme(); };
 $('#exportBtn').onclick = () => {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), download: `command-centre-${K}.json` });
   document.body.append(a); a.click(); a.remove(); toast('Backup downloaded');
@@ -1040,6 +1046,17 @@ $('#importFile').onchange = async e => {
   e.target.value = '';
 };
 
+/* First visit: choose an experience */
+function chooser() {
+  if (S.chosen) return;
+  const d = document.createElement('div'); d.className = 'chooser'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Choose your experience');
+  d.innerHTML = `<div class="ch-in"><h2>Where would you like to start?</h2><p class="sub">You can switch any time from the top bar.</p>
+    <div class="ch-grid"><button data-choose="command"><img src="images/rooms/gym-thumb.webp" alt=""><b>Command Centre</b><span>Everything in its place. Training, food, money, habits and a journal.</span></button>
+    <button data-choose="wellness"><img src="images/site/wellbeing-lounge-thumb.webp" alt=""><b>Command Centre Wellness</b><span>Life at your own pace. For chronic pain, fatigue and harder days.</span></button></div></div>`;
+  document.body.append(d);
+  d.addEventListener('click', e => { const b = e.target.closest('[data-choose]'); if (!b) return; S.chosen = true; save(); d.remove(); if (b.dataset.choose !== (WELL() ? 'wellness' : 'command')) setMode(b.dataset.choose); });
+}
+
 /* Boot */
 applyTheme();
 const hash = location.hash.slice(1); if (hash === 'wellness' || hash === 'wellbeing') S.mode = 'wellness'; else if (ROOMS.some(r => r.id === hash)) { room = hash; S.mode = 'command'; }
@@ -1048,4 +1065,5 @@ applyTheme();
 document.body.classList.toggle('flare', W.flare); applyComfort();
 const r0 = ROOMS.find(x => x.id === room); if (!WELL()) { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }
 renderStage(); renderPanel(); renderDock();
+if (!location.hash) chooser(); else { S.chosen = true; save(); }
 })();

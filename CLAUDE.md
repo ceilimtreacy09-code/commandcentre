@@ -14,6 +14,7 @@ Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push bac
 
 ```
 index.html          public homepage (hero, residence map, a day in the house, pricing, about)
+wellness.html       Command Centre Wellness landing page (light default, own theme toggle)
 app.html            the app shell: top bar, stage, panel, room dock
 images/site/        photoreal renders for the website (exterior, residence cutaway, foyer, kitchen, gym, bedroom)
 css/styles.css      all styles (design tokens at the top)
@@ -80,3 +81,10 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Mirror and treadmill objects need a regenerated gym image if wanted; currently Mat = progress, Shoes = running.
 - Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing: Core €4.99/month or €39.99/year with 7-day trial; Trader €7.99/month or €59.99/year. Never change prices without the founder.
 - Remaining pages from the full brief: product, journal, changelog, roadmap, help, contact, status, privacy, terms, cookies.
+
+## Dec 2026 additions
+- Wellness spaces (dock): Sanctuary (check-in, body map, flare), Recovery Suite (energy pacing), Movement Studio (gentle stretches + log), Wellness Kitchen (food log, 10 meals, week plan), Consultation Room (meds, appointments, questions, report), Garden Retreat (breathing, relaxation timer), plus Cycle, Journal, Insights, Comfort.
+- First visit to the app shows a chooser: Command Centre or Command Centre Wellness. `S.chosen`.
+- Light/dark: Command uses `S.theme` (default dark), Wellness uses `S.wtheme` (default light). Toggle in the top bar works in both. Site pages have their own toggle.
+- Export / Import live in a small bottom-right corner control, not the top bar.
+- The wellness brief mentions the founder's mother. Don't put her or her health on any public page unless the founder says so.

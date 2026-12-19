@@ -13,6 +13,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
 <style>
 :root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ivory);--bg:var(--ink);--muted:color-mix(in srgb,var(--fg) 62%,var(--bg));--faint:color-mix(in srgb,var(--fg) 38%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;--mono:'Geist Mono Variable',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:dark}
+:root[data-theme=light]{--fg:var(--ink);--bg:var(--ivory);color-scheme:light}
+.tg{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:13px var(--sans);cursor:pointer}
+.nav:not(.solid) .tg{color:#ECE9E2;border-color:rgba(236,233,226,.35)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -49,8 +52,8 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 </style>
 <header class="nav" id="nav"><div class="wrap">
   <a class="mark" href="#top"><i aria-hidden="true"></i>Command Centre</a>
-  <nav aria-label="Main"><a href="#residence">Residence</a><a href="#day">Product</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
-  <div class="end"><a class="signin" href="https://the-command-centre.whop.site">Sign in</a><a class="btn" href="#pricing">Get started</a></div>
+  <nav aria-label="Main"><a href="#residence">Residence</a><a href="#day">Product</a><a href="wellness.html">Wellness</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
+  <div class="end"><button class="tg" id="tg" type="button">Light</button><a class="signin" href="https://the-command-centre.whop.site">Sign in</a><a class="btn" href="#pricing">Get started</a></div>
 </div></header>
 
 <!-- Hero -->
@@ -58,7 +61,9 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:0 0 72px}
 .hero picture,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(23,23,22,.92) 0%,rgba(23,23,22,.35) 45%,rgba(23,23,22,0) 70%)}
-.hero .wrap{position:relative;z-index:1;width:100%}
+.hero .wrap{position:relative;z-index:1;width:100%;color:#ECE9E2}
+.hero .btn{background:#ECE9E2;color:#171716}.hero .btn.ghost{background:none;color:#ECE9E2;border-color:rgba(236,233,226,.45)}
+.nav:not(.solid){color:#ECE9E2}.nav:not(.solid) nav a,.nav:not(.solid) .end a:not(.btn){color:rgba(236,233,226,.75)}.nav:not(.solid) .btn{background:#ECE9E2;color:#171716}
 .hero h1{font-size:clamp(52px,8.4vw,120px);line-height:.95;max-width:9ch}
 .hero p{font-size:clamp(17px,1.5vw,20px);color:color-mix(in srgb,var(--fg) 82%,transparent);max-width:34ch;margin:24px 0 32px}
 .hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
@@ -169,7 +174,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
     <p>The Wellness Centre is a separate space inside Command Centre for people living with chronic pain and fibromyalgia. One switch takes you there, and one switch brings you back. It’s included with every membership.</p>
     <ul><li>Symptoms and a body map, in under a minute</li><li>A food log and ten quick, easy comfort meals</li><li>Flare mode: scores hidden, streaks paused, your comfort plan up front</li><li>Energy pacing, medication and appointment notes, a report for your doctor</li><li>Optional cycle and menopause tracking</li></ul>
     <p class="fine">Command Centre doesn’t diagnose or treat any condition. Health records stay on your device and are never sold or used for advertising.</p>
-    <a class="btn ghost" href="app.html#wellness" style="margin-top:12px">Open the Wellness Centre</a>
+    <a class="btn ghost" href="wellness.html" style="margin-top:12px">Explore Command Centre Wellness</a>
   </div>
 </div></section>
 
@@ -247,7 +252,7 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
 </style>
 <footer><div class="wrap">
   <div><a class="mark" href="#top" style="color:var(--fg)"><i aria-hidden="true"></i>Command Centre</a><p style="color:var(--muted);max-width:30ch;margin-top:12px">Your personal operating system.</p></div>
-  <div><h4>Product</h4><a href="#residence">Residence</a><a href="#day">How it works</a><a href="#wellbeing">Wellness Centre</a><a href="#pricing">Pricing</a><a href="app.html">Open the app</a></div>
+  <div><h4>Product</h4><a href="#residence">Residence</a><a href="#day">How it works</a><a href="wellness.html">Wellness</a><a href="#pricing">Pricing</a><a href="app.html">Open the app</a></div>
   <div><h4>Company</h4><a href="#about">About</a><a href="app.html">The app</a></div>
   <div><h4>Account</h4><a href="https://the-command-centre.whop.site">Sign in</a><a href="https://the-command-centre.whop.site">Manage membership</a></div>
   <div class="base"><span>© 2026 Command Centre. All rights reserved.</span><span>Made in Ireland</span></div>
@@ -272,6 +277,10 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   document.getElementById('roomList').innerHTML = ROOMS.map(([id, n, name, d]) =>
     `<a href="app.html#${id}"><span class="k">${n}</span><span class="n">${name}</span><span class="d">${d}</span></a>`).join('');
 
+  const root = document.documentElement, tg = document.getElementById('tg');
+  const set = t => { root.dataset.theme = t; tg.textContent = t === 'dark' ? 'Light' : 'Dark'; try { localStorage.setItem('cc.site.theme', t); } catch {} };
+  let th = 'dark'; try { th = localStorage.getItem('cc.site.theme') || 'dark'; } catch {}
+  set(th); tg.addEventListener('click', () => set(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   const btns = document.querySelectorAll('.bill button');
   btns.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.b;
