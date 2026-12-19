@@ -435,7 +435,7 @@ const V = {
     html() {
       const s = sleepOn(K), days = last7();
       const avg = days.map(d => sleepOn(dk(d)).h).filter(v => v != null);
-      return head('03 · Bedroom · Sleep', 'Rest.', HANDLED.bedroom() ? 'Seven hours banked. Bedroom’s lit.' : `Aim for ${TARGET.sleep} h. Tap the clock to log last night.`) +
+      return head('03 · Bedroom · Sleep', 'Rest.', W.enabled && wday().sleepq != null ? `Sleep quality ${wday().sleepq}/10 from your wellbeing check-in.` : HANDLED.bedroom() ? 'Seven hours banked. Bedroom’s lit.' : `Aim for ${TARGET.sleep} h. Tap the clock to log last night.`) +
         stats([['Last night', s.h != null ? `${s.h}<small>h</small>` : '—'], ['Energy', s.energy != null ? `${s.energy}<small>/10</small>` : '—'], ['7-day avg', avg.length ? `${(avg.reduce((a, b) => a + b, 0) / avg.length).toFixed(1)}<small>h</small>` : '—']]) +
         block('Sleep, last 7 days', bars(days.map(d => ({ x: wd(d)[0], v: sleepOn(dk(d)).h || 0 })), TARGET.sleep), `Solid = ${TARGET.sleep} h+`);
     }
@@ -617,7 +617,7 @@ SPOTS.wellbeing = [];
 HANDLED.wellbeing = () => W.enabled && SYM.some(([k]) => wday()[k] != null);
 LIVE.wellbeing = () => !W.enabled ? 'Optional' : W.flare ? 'Flare mode on' : wday().pain != null ? `Pain ${wday().pain}/10` : 'No check-in yet';
 
-const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Privacy']], TAB.well || 'today');
+const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Comfort & privacy']], TAB.well || 'today');
 const WV = {
   today() {
     const d = wday(), areas = d.areas || [];
@@ -660,8 +660,11 @@ const WV = {
   meds() {
     const tk = W.taken[K] || [];
     return block('Medication', `<p class="sub" style="margin-bottom:10px">A personal log of what your doctor has prescribed. This app never suggests doses or changes.</p>
-        <ul>${W.meds.map(m => `<li class="row"><button class="check ${tk.includes(m.id) ? 'done' : ''}" data-med="${m.id}" style="padding:0;border:0;width:auto"><span class="box">${TICK}</span><span class="t">${esc(m.name)}</span></button><span class="r num"><span>${esc(m.time || '')}</span>${del('med', m.id)}</span></li>`).join('') || empty('No medications added.')}</ul>
+        <ul>${W.meds.filter(m => !m.end).map(m => { const due = m.time && !tk.includes(m.id) && m.time <= nowHM();
+          return `<li class="row"><button class="check ${tk.includes(m.id) ? 'done' : ''}" data-med="${m.id}" style="padding:0;border:0;width:auto"><span class="box">${TICK}</span><span class="t">${esc(m.name)}</span></button><span class="r num">${due ? '<span class="duetag">Due</span>' : ''}<span>${esc(m.time || '')}</span><button class="tbtn" data-stopmed="${m.id}">Stopped</button></span></li>`; }).join('') || empty('No medications added.')}</ul>
+        <p class="sub" style="margin-top:8px">Times show as “Due” here once they pass. Browsers can’t send reminders when the app is closed, so keep your phone alarms too.</p>
         <div class="three" style="margin-top:10px"><input class="field" id="mdName" placeholder="Name, as prescribed"><input class="field num" id="mdTime" type="time"><button class="btn line" id="mdAdd">Add</button></div>`) +
+      block('Treatment history', `<ul>${[...W.meds].sort((a, b) => (b.start || '').localeCompare(a.start || '')).map(m => `<li class="row"><span>${esc(m.name)}</span><span class="r num"><span>${m.start ? shortDate(m.start) : '—'} – ${m.end ? shortDate(m.end) : 'now'}</span>${del('med', m.id)}</span></li>`).join('') || empty('Medications you add and stop are kept here.')}</ul>`) +
       block('Side effects I’ve noticed', `<ul>${W.side.slice(-5).reverse().map(s => `<li class="row"><span>${esc(s.text)}</span><span class="r num"><span>${shortDate(s.day)}</span>${del('side', s.id)}</span></li>`).join('') || empty('Nothing noted.')}</ul>
         <div class="two" style="margin-top:8px"><input class="field" id="seNew" placeholder="What did you notice?"><button class="btn line" id="seAdd">Note it</button></div>`) +
       block('Appointments', `<ul>${[...W.appts].sort((a, b) => a.date.localeCompare(b.date)).map(a => `<li class="row"><span>${esc(a.who)}</span><span class="r num"><span>${shortDate(a.date)}</span>${del('appt', a.id)}</span></li>`).join('') || empty('No appointments.')}</ul>
@@ -697,7 +700,9 @@ const WV = {
   },
   privacy() {
     return `<div class="block"><p class="sub">Your wellbeing records are stored only in this browser on this device. They are never sent, sold or used for advertising. Command Centre does not diagnose, prescribe or treat any condition. Talk to your doctor about your health.</p></div>
-      <div class="block">${toggle('noScoreT', 'Turn off scores and room lights everywhere', W.noScore)}</div>
+      <div class="block gap">${toggle('noScoreT', 'Turn off scores and room lights everywhere', W.noScore)}
+        ${toggle('calmT', 'Reduce motion across the app', W.calm)}
+        <div><div class="sub" style="margin-bottom:10px">Screen brightness</div><div class="seg" id="softSeg">${['Normal', 'Softer', 'Softest'].map((t, i) => `<button type="button" data-soft="${i}" aria-pressed="${(W.soft || 0) === i}">${t}</button>`).join('')}</div></div></div>
       <div class="block gap"><button class="btn line" id="wExport">Copy my wellbeing data</button><textarea class="field area" id="wJson" readonly hidden></textarea></div>
       <div class="block"><button class="btn line" id="wDel" style="color:var(--fg)">Permanently delete wellbeing data</button><div id="wDelC" hidden style="margin-top:10px"><p class="sub">This can’t be undone. Export first if you want a copy.</p><button class="btn" id="wDelYes" style="margin-top:8px">Yes, delete everything in this room</button></div></div>`;
   }
@@ -719,7 +724,7 @@ V.wellbeing = {
     if (t === 'today') {
       SYM.forEach(([k]) => wirePill('w-' + k, v => `${v}<small>/10</small>`, v => { d[k] = v; save(); renderDock(); renderStage(); }));
       $('#wNote').oninput = e => { d.note = e.target.value; save(); };
-      on('#flareT', () => { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); renderPanel(); });
+      on('#flareT', () => { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); applyComfort(); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); renderPanel(); });
       on('#cAdd', () => { const v = $('#cNew').value.trim(); if (v) { W.comfort.push(v); commit(); renderPanel(); } });
       on('#cmAdd', () => { const v = $('#cmNew').value.trim(); if (v) { W.commits.push({ id: uid(), text: v, day: K }); commit(); renderPanel(); } });
     }
@@ -738,7 +743,7 @@ V.wellbeing = {
       on('#menoT', () => { W.cycle.meno = !W.cycle.meno; commit(); renderPanel(); });
     }
     if (t === 'meds') {
-      on('#mdAdd', () => { const n = $('#mdName').value.trim(); if (!n) return; W.meds.push({ id: uid(), name: n, time: $('#mdTime').value }); commit('Added'); renderPanel(); });
+      on('#mdAdd', () => { const n = $('#mdName').value.trim(); if (!n) return; W.meds.push({ id: uid(), name: n, time: $('#mdTime').value, start: K, end: null }); commit('Added'); renderPanel(); });
       on('#seAdd', () => { const v = $('#seNew').value.trim(); if (v) { W.side.push({ id: uid(), day: K, text: v }); commit('Noted'); renderPanel(); } });
       on('#apAdd', () => { const w = $('#apWho').value.trim(), dt = $('#apDate').value; if (!w || !dt) return toast('Add who and when'); W.appts.push({ id: uid(), who: w, date: dt }); commit('Added'); renderPanel(); });
       on('#qAdd', () => { const v = $('#qNew').value.trim(); if (v) { W.questions.push({ id: uid(), text: v }); commit(); renderPanel(); } });
@@ -746,7 +751,7 @@ V.wellbeing = {
         const days = Array.from({ length: 14 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - 13 + i); return dk(x); }).filter(k => W.days[k]);
         const lines = ['Symptom report · last 14 days · from Command Centre (self-recorded)', ''];
         days.forEach(k => { const x = W.days[k]; lines.push(`${k}${W.flareDays.includes(k) ? ' (flare)' : ''}: ` + SYM.filter(([s]) => x[s] != null).map(([s, l]) => `${l} ${x[s]}/10`).join(', ') + (x.areas?.length ? ` · Areas: ${x.areas.map(areaName).join(', ')}` : '') + (x.note ? ` · Note: ${x.note}` : '')); });
-        if (W.meds.length) lines.push('', 'Medication (as prescribed): ' + W.meds.map(m => m.name).join(', '));
+        if (W.meds.length) lines.push('', 'Medication history (as prescribed): ' + W.meds.map(m => `${m.name} (${m.start || '?'} to ${m.end || 'now'})`).join(', '));
         if (W.side.length) lines.push('Side effects noted: ' + W.side.slice(-10).map(s => `${s.day} ${s.text}`).join('; '));
         if (W.questions.length) lines.push('', 'Questions:', ...W.questions.map(q => '- ' + q.text));
         const ta = $('#rep'); ta.hidden = false; ta.value = lines.join('\n'); ta.select();
@@ -762,6 +767,8 @@ V.wellbeing = {
     }
     if (t === 'privacy') {
       on('#noScoreT', () => { W.noScore = !W.noScore; commit(); renderPanel(); });
+      on('#calmT', () => { W.calm = !W.calm; applyComfort(); commit(); renderPanel(); });
+      $$('[data-soft]').forEach(b => b.onclick = () => { W.soft = +b.dataset.soft; applyComfort(); commit(); renderPanel(); });
       on('#wExport', () => { const ta = $('#wJson'); ta.hidden = false; ta.value = JSON.stringify(W, null, 2); ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => {}); } catch {} });
       on('#wDel', () => { $('#wDelC').hidden = false; });
       on('#wDelYes', () => { Object.keys(W).forEach(k => delete W[k]); Object.assign(W, WDEF()); document.body.classList.remove('flare'); TAB.well = 'today'; commit('Wellbeing data deleted'); renderPanel(); });
@@ -769,6 +776,8 @@ V.wellbeing = {
   }
 };
 const BREATH = { id: null };
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const applyComfort = () => { const r = document.documentElement; r.dataset.soft = W.soft || 0; r.classList.toggle('calm', !!W.calm); };
 
 /* Clicks inside the wellbeing room */
 document.addEventListener('click', e => {
@@ -777,6 +786,7 @@ document.addEventListener('click', e => {
   if (x = q('data-later')) { const c = W.commits.find(y => y.id === x.dataset.later); const d = new Date(); d.setDate(d.getDate() + 1); c.day = dk(d); commit('Moved to tomorrow'); renderPanel(); return; }
   if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
   if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
+  if (x = q('data-stopmed')) { const m = W.meds.find(y => y.id === x.dataset.stopmed); m.end = K; commit('Moved to history'); renderPanel(); return; }
   if (x = q('data-med')) { const tk = W.taken[K] || (W.taken[K] = []); const i = tk.indexOf(x.dataset.med); i > -1 ? tk.splice(i, 1) : tk.push(x.dataset.med); commit(); renderPanel(); return; }
 });
 document.addEventListener('keydown', e => { const a = e.target.closest?.('[data-area]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleArea(a.dataset.area); } });
@@ -800,7 +810,7 @@ function renderStage() {
   $('#roomImg').hidden = wb;
   $('#crumb').textContent = `${r.n} · ${r.name} · ${r.sec}`;
   document.title = `Command Centre — ${r.name}`;
-  $('#spots').innerHTML = wb ? bodyMap() : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
+  $('#spots').innerHTML = wb ? (W.enabled ? bodyMap() : '<img class="wbphoto" src="images/site/wellbeing-lounge-900.webp" alt="A woman resting in an armchair with a blanket and a cup of tea">') : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
   const s = SPOTS[room].find(x => x.id === spot), sc = $('#scene');
   const z = s && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.55 : 1;
   if (s) sc.style.transformOrigin = `${s.x}% ${s.y}%`;
@@ -901,7 +911,7 @@ $('#importFile').onchange = async e => {
 /* Boot */
 applyTheme();
 const hash = location.hash.slice(1); if (ROOMS.some(r => r.id === hash)) room = hash;
-document.body.classList.toggle('flare', W.flare);
+document.body.classList.toggle('flare', W.flare); applyComfort();
 const r0 = ROOMS.find(x => x.id === room); if (room !== 'wellbeing') { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }
 renderStage(); renderPanel(); renderDock();
 })();

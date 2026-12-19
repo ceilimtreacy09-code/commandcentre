@@ -46,7 +46,8 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - **Bedroom, Office, Trading room, Hallway:** first versions; next to be deepened.
 - **07 Wellbeing (optional, free, behind explicit consent):** body map (front/back; front view is mirrored), 9 symptom sliders, flare mode (hides scores, pauses streaks, shows comfort plan, move commitments to tomorrow), energy pacing (spoon-style units), cycle and menopause tracking, medication log, side effects, appointments, doctor questions, copyable 14-day report, breathing, relaxation timer, gentle movement, insights (correlations only), privacy (copy data, permanent delete, scores off). All data in `S.well`.
 - Wellbeing rules: never diagnose, prescribe, suggest doses or medication changes, or claim to prevent or cure flares. Insights always say correlation, not cause. Never assume hormones cause a symptom. Rest is never shown as failure.
-- Wellbeing has no room render yet; the stage shows the body map. Prompt for one is in docs/room-image-brief.md.
+- Wellbeing stage: lounge photo before consent, body map after. Comfort settings: screen brightness (Normal/Softer/Softest) and reduce motion, stored in `S.well.soft` / `S.well.calm`. Medication has start/stop dates (treatment history); 'Due' shows once the time passes (browsers can't notify when closed).
+- Homepage has a Wellbeing section (images/site/wellbeing-*.webp).
 - A planned **Rest** day counts as handled for the gym. Never design anything that rewards training through pain or skipping recovery.
 
 ## Design rules — do not break these

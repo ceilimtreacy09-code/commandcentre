@@ -245,3 +245,9 @@ svg.body text{fill:#171716;font:12px var(--mono);letter-spacing:.1em;text-transf
 body.flare .score b{color:var(--faint)}
 @media (prefers-reduced-motion:reduce){.breath.go .orb{animation:none;transform:scale(.8)}}
 .plate.wb #roomImg{display:none}
+.plate.wb .wbphoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plate.wb #spots:has(.wbphoto){inset:0}
+.duetag{background:var(--fg);color:var(--bg);padding:2px 8px;border-radius:999px;font-size:11px}
+html[data-soft="1"] .app{filter:brightness(.88) contrast(.92)}
+html[data-soft="2"] .app{filter:brightness(.76) contrast(.85)}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}

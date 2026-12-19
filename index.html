@@ -149,6 +149,30 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
     <div><div class="t">21:00 · Hallway</div><h3>Close the day out.</h3><p>Tick off the habits that matter, log the money that moved, and see how many rooms you looked after. Then switch the lights off.</p><a href="app.html#hallway">Open the hallway</a></div></article>
 </div></section>
 
+<!-- Wellbeing -->
+<style>
+.well{padding:120px 0;border-top:1px solid var(--line)}
+.well .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center}
+.well figure{margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/10}
+.well figure img{width:100%;height:100%;object-fit:cover}
+.well h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02;margin-bottom:20px}
+.well p{color:var(--muted);font-size:17px;margin:0 0 16px;max-width:44ch}
+.well ul{list-style:none;padding:0;margin:24px 0 0;font-size:15px}
+.well li{padding:10px 0;border-top:1px solid var(--line)}
+.well .fine{font-size:13px;color:var(--faint);margin-top:20px}
+@media(max-width:860px){.well .wrap{grid-template-columns:1fr;gap:28px}.well{padding:80px 0}}
+</style>
+<section class="well" id="wellbeing"><div class="wrap">
+  <figure><img src="images/site/wellbeing-lounge-900.webp" srcset="images/site/wellbeing-lounge-900.webp 900w, images/site/wellbeing-lounge.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="A woman resting in a cream armchair under a green blanket, holding a cup of tea in morning light"></figure>
+  <div>
+    <h2>A quieter room for harder days.</h2>
+    <p>Wellbeing is an optional room for people living with chronic pain and fibromyalgia. It’s included with every membership.</p>
+    <ul><li>Symptoms and a body map, in under a minute</li><li>Flare mode: scores hidden, streaks paused, your comfort plan up front</li><li>Energy pacing, medication and appointment notes, a report for your doctor</li><li>Optional cycle and menopause tracking</li></ul>
+    <p class="fine">Command Centre doesn’t diagnose or treat any condition. Health records stay on your device and are never sold or used for advertising.</p>
+    <a class="btn ghost" href="app.html#wellbeing" style="margin-top:12px">Open Wellbeing</a>
+  </div>
+</div></section>
+
 <!-- Pricing -->
 <style>
 .pricing{padding:120px 0;border-top:1px solid var(--line)}
@@ -223,7 +247,7 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
 </style>
 <footer><div class="wrap">
   <div><a class="mark" href="#top" style="color:var(--fg)"><i aria-hidden="true"></i>Command Centre</a><p style="color:var(--muted);max-width:30ch;margin-top:12px">Your personal operating system.</p></div>
-  <div><h4>Product</h4><a href="#residence">Residence</a><a href="#day">How it works</a><a href="#pricing">Pricing</a><a href="app.html">Open the app</a></div>
+  <div><h4>Product</h4><a href="#residence">Residence</a><a href="#day">How it works</a><a href="#wellbeing">Wellbeing</a><a href="#pricing">Pricing</a><a href="app.html">Open the app</a></div>
   <div><h4>Company</h4><a href="#about">About</a><a href="app.html">The app</a></div>
   <div><h4>Account</h4><a href="https://the-command-centre.whop.site">Sign in</a><a href="https://the-command-centre.whop.site">Manage membership</a></div>
   <div class="base"><span>© 2026 Command Centre. All rights reserved.</span><span>Made in Ireland</span></div>
