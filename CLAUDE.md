@@ -14,7 +14,7 @@ Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push bac
 
 ```
 index.html          public homepage (hero, residence map, a day in the house, pricing, about)
-wellness.html       Command Centre Wellness landing page (light default, own theme toggle)
+wellness.html       The Wellness Centre landing page (light default, own theme toggle)
 app.html            the app shell: top bar, stage, panel, room dock
 images/site/        photoreal renders for the website (exterior, residence cutaway, foyer, kitchen, gym, bedroom)
 css/styles.css      all styles (design tokens at the top)
@@ -84,7 +84,7 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 
 ## Dec 2026 additions
 - Wellness spaces (dock): Sanctuary (check-in, body map, flare), Recovery Suite (energy pacing), Movement Studio (gentle stretches + log), Wellness Kitchen (food log, 10 meals, week plan), Consultation Room (meds, appointments, questions, report), Garden Retreat (breathing, relaxation timer), plus Cycle, Journal, Insights, Comfort.
-- First visit to the app shows a chooser: Command Centre or Command Centre Wellness. `S.chosen`.
+- First visit to the app shows a chooser: Command Centre or The Wellness Centre. `S.chosen`.
 - Light/dark: Command uses `S.theme` (default dark), Wellness uses `S.wtheme` (default light). Toggle in the top bar works in both. Site pages have their own toggle.
 - Export / Import live in a small bottom-right corner control, not the top bar.
 - The wellness brief mentions the founder's mother. Don't put her or her health on any public page unless the founder says so.
@@ -95,3 +95,4 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Wellness spaces have their own hotspots (`WSPOTS`): tap an object, the image zooms and the matching tool opens or starts (e.g. garden candle starts breathing, kitchen fridge opens the food log).
 - The hall previews each space in the welcome card on hover and zooms into the arch on click.
 - Customisation (Settings → Make it yours, `W.cust`): name in the welcome, which space to open on, which spaces show (hidden ones leave the sidebar, dock and hall), and up to five home shortcuts. Hidden spaces still appear in the hall picture because the arches are part of the image.
+- Name: **The Wellness Centre** (not "Command Centre Wellness"). Logos in images/brand/: command-centre-logo (gold CC on black marble), wellness-centre-logo (bronze lotus on stone), plus cc-icon / wc-icon crops used as favicons, nav marks and the sidebar brand.

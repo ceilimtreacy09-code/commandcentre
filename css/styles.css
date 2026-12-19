@@ -360,3 +360,6 @@ body.retreat .wside{padding:20px 12px 16px}
 .welcome.peek{border-color:var(--fg)}
 .welcome #wdesc b{color:var(--fg);font-weight:500}
 .plate.wb .hs{z-index:3}
+
+.bico{width:26px;height:26px;border-radius:6px;display:block}
+.wbrand img{width:40px;height:40px;border-radius:10px;flex:none}

@@ -661,7 +661,7 @@ function renderRetreat() {
   document.body.classList.toggle('retreat', on);
   if (!on) { $('#wside').innerHTML = ''; $('#whome').innerHTML = ''; document.body.classList.remove('athome'); return; }
   document.body.classList.toggle('athome', t === 'home');
-  $('#wside').innerHTML = `<a class="wbrand" href="wellness.html"><i class="ph-light ph-leaf"></i><span>Command Centre<b>Wellness</b></span></a>` +
+  $('#wside').innerHTML = `<a class="wbrand" href="wellness.html"><img src="images/brand/wc-icon.webp" width="40" height="40" alt=""><span>The<b>Wellness Centre</b></span></a>` +
     SIDE_NAV.map(([g, items]) => `<div class="sg">${g}</div><nav>${items.filter(i => i[0] === 'home' || !W.cust.hidden.includes(i[0])).map(([id, l, ic]) => `<button data-wtab="${id}" aria-current="${id === t}"><i class="ph-light ph-${ic}"></i><span>${l}</span></button>`).join('')}</nav>`).join('') +
     `<div class="sfoot"><button data-flarequick class="${W.flare ? 'on' : ''}"><i class="ph-light ph-leaf"></i><span>${W.flare ? 'Flare mode on' : 'Flare mode'}</span></button>
      <button data-layout><i class="ph-light ph-layout"></i><span>Simple view</span></button>
@@ -867,7 +867,7 @@ WV.nourish = () => {
 
 V.wellbeing = {
   html() {
-    if (!W.enabled) return head('Command Centre Wellness', 'Life at your own pace.', 'A separate, optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
+    if (!W.enabled) return head('The Wellness Centre', 'Life at your own pace.', 'A separate, optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
       `<div class="block"><ul>${['Daily symptoms and a body map', 'Flare mode for difficult days, with streaks paused', 'Energy pacing, based on the spoon idea', 'Medication, appointments and a report for your doctor', 'Optional cycle and menopause tracking', 'Breathing, relaxation and gentle movement'].map(x => `<li class="row"><span>${x}</span></li>`).join('')}</ul></div>
        <div class="block"><p class="sub">Health information is sensitive. It stays in this browser only, isn’t shared with anyone, and you can export or permanently delete it at any time. This isn’t medical advice and doesn’t replace your doctor.</p></div>
        <label class="consent"><input type="checkbox" id="wOk"> I understand and want to turn this on.</label>
@@ -875,7 +875,7 @@ V.wellbeing = {
     const t = TAB.well && TAB.well !== 'home' ? TAB.well : 'today';
     const lab = WLIST.find(x => x[0] === t)[1];
     const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Rest and energy. Spend what you have, not what you wish you had.'], movement: ['Move gently.', 'Only what feels right today.'], garden: ['Breathe.', 'Relaxation, breathing and a quiet minute.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Consultation Room.', 'Medication, appointments and a report for your doctor.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Settings.', 'Make it yours, make the screen easier, and control your data.'] }[t];
-    return head(`Command Centre Wellness · ${lab}`, H[0], H[1]) + WV[t]();
+    return head(`The Wellness Centre · ${lab}`, H[0], H[1]) + WV[t]();
   },
   wire() {
     if (!W.enabled) { $('#wOk').onchange = e => $('#wOn').disabled = !e.target.checked; $('#wOn').onclick = () => { W.enabled = true; W.consentAt = new Date().toISOString(); TAB.well = 'home'; commit('Welcome in'); renderStage(); renderPanel(); renderDock(); }; return; }
@@ -996,7 +996,7 @@ function renderStage() {
   const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: TAB.well === 'home' ? 'Home' : (WLIST.find(x => x[0] === (TAB.well || 'today')) || WLIST[0])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
   const lb = $('#layoutBtn'); if (lb) { lb.hidden = !(WELL() && W.enabled); lb.textContent = W.simple ? 'Retreat view' : 'Simple view'; }
-  $('#roomTag').textContent = wb ? `Wellness · ${r.sec}` : `${r.n} · ${r.name}`;
+  $('#roomTag').textContent = wb ? `Wellness Centre · ${r.sec}` : `${r.n} · ${r.name}`;
   $('#roomState').hidden = wb && W.enabled && (TAB.well || 'today') !== 'today' && !W.flare;
   $('#roomState').textContent = wb ? (W.flare ? 'Flare mode' : W.enabled ? 'Tap where it hurts' : 'Optional') : easy() ? (W.flare ? 'Go easy' : 'Open') : done ? 'Handled' : 'Not yet';
   $('#roomState').classList.toggle('on', !easy() && done && !wb);
@@ -1133,8 +1133,8 @@ function chooser() {
   if (S.chosen) return;
   const d = document.createElement('div'); d.className = 'chooser'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Choose your experience');
   d.innerHTML = `<div class="ch-in"><h2>Where would you like to start?</h2><p class="sub">You can switch any time from the top bar.</p>
-    <div class="ch-grid"><button data-choose="command"><img src="images/rooms/gym-thumb.webp" alt=""><b>Command Centre</b><span>Everything in its place. Training, food, money, habits and a journal.</span></button>
-    <button data-choose="wellness"><img src="images/site/wellbeing-lounge-thumb.webp" alt=""><b>Command Centre Wellness</b><span>Life at your own pace. For chronic pain, fatigue and harder days.</span></button></div></div>`;
+    <div class="ch-grid"><button data-choose="command"><img src="images/brand/cc-icon.webp" alt=""><b>Command Centre</b><span>Everything in its place. Training, food, money, habits and a journal.</span></button>
+    <button data-choose="wellness"><img src="images/brand/wc-icon.webp" alt=""><b>The Wellness Centre</b><span>Life at your own pace. For chronic pain, fatigue and harder days.</span></button></div></div>`;
   document.body.append(d);
   d.addEventListener('click', e => { const b = e.target.closest('[data-choose]'); if (!b) return; S.chosen = true; save(); d.remove(); if (b.dataset.choose !== (WELL() ? 'wellness' : 'command')) setMode(b.dataset.choose); });
 }
