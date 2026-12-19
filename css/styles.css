@@ -221,3 +221,27 @@ ul{list-style:none;margin:0;padding:0}
 .mrow .bar{grid-column:1/-1;margin-top:2px}
 select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 16px,calc(100% - 11px) 16px;background-size:4px 4px;background-repeat:no-repeat;padding-right:28px}
 select.field option{background:var(--bg);color:var(--fg)}
+
+/* ---------- Wellbeing ---------- */
+.plate.wb{display:flex;align-items:center;justify-content:center}
+.plate.wb #spots{position:absolute;inset:8% 6% 6%}
+svg.body{width:100%;height:100%}
+svg.body .bp{fill:rgba(23,23,22,.06);stroke:#171716;stroke-width:1.2;cursor:pointer;transition:fill .2s}
+svg.body .bp:hover{fill:rgba(23,23,22,.18)}
+svg.body .bp.on{fill:#171716}
+svg.body .bp:focus-visible{outline:none;stroke-width:3}
+svg.body text{fill:#171716;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.flarebox{margin-top:24px;padding:20px;border:1px solid var(--fg);border-radius:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.consent{display:flex;gap:10px;align-items:center;margin-top:24px;font-size:14px;cursor:pointer}
+.consent input{width:18px;height:18px;accent-color:var(--fg)}
+.breath{display:grid;place-items:center;gap:18px;padding:24px 0}
+.breath .orb{width:120px;height:120px;border-radius:50%;border:1px solid var(--fg);transform:scale(.6)}
+.breath.go .orb{animation:box 16s linear infinite}
+@keyframes box{0%{transform:scale(.6)}25%{transform:scale(1)}50%{transform:scale(1)}75%{transform:scale(.6)}100%{transform:scale(.6)}}
+.breath .bt{font-size:14px;color:var(--muted);text-align:center}
+body.flare .score b{color:var(--faint)}
+@media (prefers-reduced-motion:reduce){.breath.go .orb{animation:none;transform:scale(.8)}}
+.plate.wb #roomImg{display:none}

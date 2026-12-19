@@ -63,7 +63,7 @@ const kcalOn = k => S.meals.filter(m => m.day === k).reduce((a, m) => a + m.kcal
 const sleepOn = k => S.sleep[k] || {};
 const monthTx = () => S.tx.filter(t => t.day.startsWith(MONTH));
 const sumTx = (list, kind) => list.filter(t => t.kind === kind).reduce((a, t) => a + t.amt, 0);
-const trainedMins = k => S.workouts.filter(w => w.day === k).reduce((a, w) => a + (w.mins || 1), 0) + S.sessions.filter(s => s.day === k).reduce((a, s) => a + s.mins, 0) + S.runs.filter(r => r.day === k).reduce((a, r) => a + Math.round(sec(r.time) / 60), 0);
+const trainedMins = k => (S.well ? S.well.moves.filter(m => m.day === k).reduce((a, m) => a + m.mins, 0) : 0) + S.workouts.filter(w => w.day === k).reduce((a, w) => a + (w.mins || 1), 0) + S.sessions.filter(s => s.day === k).reduce((a, s) => a + s.mins, 0) + S.runs.filter(r => r.day === k).reduce((a, r) => a + Math.round(sec(r.time) / 60), 0);
 const dayMacros = k => S.meals.filter(m => m.day === k).reduce((a, m) => ({ kcal: a.kcal + (m.kcal || 0), prot: a.prot + (m.prot || 0), carb: a.carb + (m.carb || 0), fat: a.fat + (m.fat || 0) }), { kcal: 0, prot: 0, carb: 0, fat: 0 });
 const LIB = ['Bench press', 'Incline dumbbell press', 'Overhead press', 'Pull-up', 'Barbell row', 'Lat pulldown', 'Back squat', 'Romanian deadlift', 'Deadlift', 'Lunge', 'Dip', 'Bicep curl', 'Tricep pushdown', 'Plank'];
 const PLAN = ['Upper', 'Lower', 'Push', 'Pull', 'Legs', 'Full body', 'Run', 'Conditioning', 'Mobility', 'Rest'];
@@ -75,7 +75,7 @@ const weekVolume = i => { let v = 0; for (let j = 0; j < 7; j++) { const d = new
 const TAB = {}, OPEN = {};
 let DRAFT = { name: '', mins: 45, ex: [] };
 const TIMER = { left: 0, id: null };
-const streak = h => { let s = 0; for (let t = new Date(); ; t.setDate(t.getDate() - 1)) { const k = dk(t); if (h.done.includes(k)) s++; else if (k !== K) break; if (s > 365) break; } return s; };
+const streak = h => { let s = 0; for (let t = new Date(); ; t.setDate(t.getDate() - 1)) { const k = dk(t); if (h.done.includes(k)) s++; else if (k !== K && !(S.well && S.well.flareDays.includes(k))) break; if (s > 365) break; } return s; };
 
 /* ================= Rooms ================= */
 const ROOMS = [
@@ -304,7 +304,7 @@ const V = {
       const strip = last7().map(d => { const k = dk(d), m = trainedMins(k); if (m) { n++; mins += m; }
         return `<div class="day ${m ? 'on' : ''} ${k === K ? 'today' : ''}"><div class="d">${wd(d)}</div><div class="n num">${d.getDate()}</div><div class="m num">${m ? m + 'm' : schedFor(d) === 'Rest' ? 'rest' : ''}</div></div>`; }).join('');
       const recent = [...S.workouts.map(w => ({ ...w, kind: 'workout' })), ...S.runs.map(r => ({ ...r, kind: 'run' }))].sort((a, b) => b.at - a.at).slice(0, 6);
-      return head('02 · Gym · Performance', 'Train.', HANDLED.gym() ? (today === 'Rest' && !trainedMins(K) ? 'Planned rest day. Recovery counts.' : 'Today’s handled. Gym’s lit.') : `Today’s plan: ${today}. Tap the bench to start.`) +
+      return head('02 · Gym · Performance', 'Train.', W.flare ? 'Flare day. Training is optional. Gentle movement lives in Wellbeing.' : HANDLED.gym() ? (today === 'Rest' && !trainedMins(K) ? 'Planned rest day. Recovery counts.' : 'Today’s handled. Gym’s lit.') : `Today’s plan: ${today}. Tap the bench to start.`) +
         stats([['This week', `${n}<small>/7</small>`], ['Minutes', mins], ['Volume', `${fmt(weekVolume(0))}<small>kg</small>`]]) +
         block('Last 7 days', `<div class="week">${strip}</div>`) +
         block('Recent', `<ul>${recent.length ? recent.map(r => `<li class="row"><span>${r.kind === 'workout' ? esc(r.name) : 'Run'}</span><span class="r num"><span>${r.kind === 'workout' ? `${r.ex.length} ex · ${r.mins} min` : `${r.km} km · ${r.time}`}</span><span>${shortDate(r.at)}</span>${del(r.kind, r.id)}</span></li>`).join('') : empty('Nothing logged yet.')}</ul>`);
@@ -564,6 +564,225 @@ function checklist() {
 }
 function wireChecklist() {}
 
+/* ================= 07 Wellbeing & Recovery ================= */
+/* Optional room. Health data is sensitive: it stays in this browser, behind explicit consent,
+   and can be exported or permanently deleted. Nothing here diagnoses, prescribes or advises on medication. */
+const WDEF = () => ({
+  enabled: false, consentAt: null, noScore: false, flare: false, flareDays: [],
+  days: {}, comfort: ['Heat pack on the sore spots', 'Lie down for 20 minutes', 'Warm drink and quiet', 'Text someone instead of calling'],
+  commits: [], spoons: {}, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
+  cycle: { on: false, meno: false, periods: [], days: {} }
+});
+S.well = Object.assign(WDEF(), S.well || {});
+const W = S.well;
+const SYM = [['pain', 'Pain'], ['fatigue', 'Fatigue'], ['fog', 'Brain fog'], ['stiff', 'Muscle stiffness'], ['head', 'Headache'], ['sleepq', 'Sleep quality'], ['stress', 'Stress'], ['digest', 'Digestive symptoms'], ['sensory', 'Sensory sensitivity']];
+const wday = (k = K) => W.days[k] || (W.days[k] = {});
+const easy = () => W.flare || W.noScore;
+const cycleDay = () => { const p = [...W.cycle.periods].sort((a, b) => b.start.localeCompare(a.start))[0]; if (!p) return null; return Math.floor((new Date(K) - new Date(p.start)) / 864e5) + 1; };
+const onPeriod = k => W.cycle.periods.some(p => k >= p.start && k <= (p.end || p.start));
+
+/* Body map: front and back figures built from simple parts. */
+const PARTS = [
+  ['head', 'circle', 0, 50, 18], ['neck', 'rect', -7, 68, 14, 12, 3],
+  ['shoulderL', 'rect', -48, 80, 22, 20, 8], ['shoulderR', 'rect', 26, 80, 22, 20, 8],
+  ['upper', 'rect', -24, 80, 48, 46, 6], ['lower', 'rect', -22, 128, 44, 38, 6],
+  ['armL', 'rect', -50, 102, 16, 48, 7], ['armR', 'rect', 34, 102, 16, 48, 7],
+  ['forearmL', 'rect', -54, 152, 15, 46, 7], ['forearmR', 'rect', 39, 152, 15, 46, 7],
+  ['handL', 'rect', -56, 200, 15, 20, 6], ['handR', 'rect', 41, 200, 15, 20, 6],
+  ['hips', 'rect', -24, 168, 48, 28, 8],
+  ['thighL', 'rect', -23, 198, 21, 62, 8], ['thighR', 'rect', 2, 198, 21, 62, 8],
+  ['kneeL', 'rect', -22, 262, 19, 18, 8], ['kneeR', 'rect', 3, 262, 19, 18, 8],
+  ['shinL', 'rect', -21, 282, 17, 58, 7], ['shinR', 'rect', 4, 282, 17, 58, 7],
+  ['footL', 'rect', -24, 342, 20, 12, 5], ['footR', 'rect', 4, 342, 20, 12, 5]
+];
+const PNAME = { head: 'Head', neck: 'Neck', shoulderL: 'Left shoulder', shoulderR: 'Right shoulder', armL: 'Left upper arm', armR: 'Right upper arm', forearmL: 'Left forearm', forearmR: 'Right forearm', handL: 'Left hand', handR: 'Right hand', thighL: 'Left thigh', thighR: 'Right thigh', kneeL: 'Left knee', kneeR: 'Right knee', shinL: 'Left lower leg', shinR: 'Right lower leg', footL: 'Left foot', footR: 'Right foot' };
+const SIDE = { f: { upper: 'Chest', lower: 'Abdomen', hips: 'Hips' }, b: { upper: 'Upper back', lower: 'Lower back', hips: 'Glutes' } };
+/* Front view is a mirror: the figure's left side is on the viewer's right. */
+const areaName = id => { const [s, p] = id.split('-'); if (SIDE[s][p]) return SIDE[s][p]; let n = PNAME[p]; if (s === 'f') n = n.replace(/^Left|^Right/, m => m === 'Left' ? 'Right' : 'Left'); return n + (s === 'b' ? ' (back)' : ''); };
+function bodyMap() {
+  const sel = new Set(wday().areas || []);
+  const fig = (side, cx) => PARTS.map(([p, t, dx, y, a, b, rx]) => {
+    const id = `${side}-${p}`, on = sel.has(id), cls = `bp${on ? ' on' : ''}`, lab = areaName(id);
+    const attrs = `class="${cls}" data-area="${id}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${lab}"`;
+    return t === 'circle' ? `<circle ${attrs} cx="${cx + dx}" cy="${y}" r="${a}"><title>${lab}</title></circle>`
+      : `<rect ${attrs} x="${cx + dx}" y="${y}" width="${a}" height="${b}" rx="${rx}"><title>${lab}</title></rect>`;
+  }).join('');
+  return `<svg class="body" viewBox="0 0 400 390" role="group" aria-label="Body map. Tap where it hurts today.">
+    ${fig('f', 110)}${fig('b', 290)}
+    <text x="110" y="378" text-anchor="middle">Front</text><text x="290" y="378" text-anchor="middle">Back</text></svg>`;
+}
+
+ROOMS.push({ id: 'wellbeing', n: '07', name: 'Wellbeing', sec: 'Recovery', alt: 'Body map' });
+SPOTS.wellbeing = [];
+HANDLED.wellbeing = () => W.enabled && SYM.some(([k]) => wday()[k] != null);
+LIVE.wellbeing = () => !W.enabled ? 'Optional' : W.flare ? 'Flare mode on' : wday().pain != null ? `Pain ${wday().pain}/10` : 'No check-in yet';
+
+const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Privacy']], TAB.well || 'today');
+const WV = {
+  today() {
+    const d = wday(), areas = d.areas || [];
+    return (W.flare ? `<div class="flarebox"><div class="lbl">Flare mode</div><h2 style="margin:6px 0 10px">Go easy today.</h2>
+        <p class="sub" style="margin-bottom:12px">Scores are hidden and streaks are paused. Rest is part of the plan, not a failure.</p>
+        <ul>${W.comfort.map((c, i) => `<li class="row"><span>${esc(c)}</span><span class="r">${del('comfort', i)}</span></li>`).join('')}</ul>
+        <div class="two" style="margin-top:10px"><input class="field" id="cNew" placeholder="Add to your comfort plan"><button class="btn line" id="cAdd">Add</button></div></div>` : '') +
+      `<div class="block">${toggle('flareT', W.flare ? 'Flare mode is on' : 'Having a difficult day? Turn on flare mode', W.flare)}</div>` +
+      block('Where it hurts', `<p class="sub">${areas.length ? areas.map(areaName).join(' · ') : 'Tap the body map to mark areas.'}</p>`) +
+      `<div class="block gap">${SYM.map(([k, l]) => pill({ id: 'w-' + k, min: 0, max: 10, step: 1, value: d[k] ?? 0, fmt: v => `${v}<small>/10</small>`, label: l + (k === 'sleepq' ? ' (10 = slept well)' : ''), ticks: ['0', '5', '10'] })).join('')}</div>
+       <div class="block"><textarea class="field area" id="wNote" placeholder="Anything else about today">${esc(d.note || '')}</textarea></div>` +
+      (W.commits.length || W.flare ? block('Commitments', `<ul>${W.commits.filter(c => c.day <= K).map(c => `<li class="row"><span>${esc(c.text)}</span><span class="r"><button class="tbtn" data-later="${c.id}">Move to tomorrow</button>${del('wcommit', c.id)}</span></li>`).join('') || empty('Nothing due.')}</ul>
+        <div class="two" style="margin-top:8px"><input class="field" id="cmNew" placeholder="Add a commitment"><button class="btn line" id="cmAdd">Add</button></div>`) : '');
+  },
+  energy() {
+    const e = W.spoons[K] || (W.spoons[K] = { avail: 10, acts: [], rests: [] });
+    const used = e.acts.reduce((a, x) => a + x.cost, 0), left = e.avail - used;
+    const over = Object.entries(W.spoons).filter(([k, v]) => k !== K && v.acts.reduce((a, x) => a + x.cost, 0) > v.avail).length;
+    return `<p class="sub" style="margin-top:20px">Energy units are your own estimate, based on the spoon idea: each task costs some of what you have. They’re observations, not measurements.</p>
+      <div class="block">${pill({ id: 'spn', min: 0, max: 20, step: 1, value: e.avail, fmt: v => `${v}<small>units today</small>`, label: 'Energy I have', ticks: ['0', '10', '20'] })}</div>
+      ${stats([['Planned', used], ['Left', `<span class="${left < 0 ? 'warn' : ''}">${left}</span>`], ['Rest breaks', e.rests.length]])}
+      ${left < 0 ? '<p class="sub" style="margin-top:12px">You’ve planned more than you have. Could anything move to tomorrow?</p>' : ''}
+      <div class="block gap"><div class="three"><input class="field" id="aName" placeholder="Activity"><input class="field num" id="aCost" type="number" min="1" max="10" placeholder="Cost"><button class="btn line" id="aAdd">Add</button></div></div>
+      <div class="block"><ul>${e.acts.map(a => `<li class="row"><button class="check ${a.done ? 'done' : ''}" data-act="${a.id}" style="padding:0;border:0;width:auto"><span class="box">${TICK}</span><span class="t">${esc(a.name)}</span></button><span class="r num"><span>${a.cost}</span>${del('wact', a.id)}</span></li>`).join('') || empty('Add what today asks of you, with a rough cost.')}</ul></div>
+      <div class="block"><button class="btn line" id="restAdd">Log a rest break</button></div>
+      ${over ? `<p class="sub" style="margin-top:16px">On ${over} past ${over === 1 ? 'day' : 'days'} you planned more than you had. Worth noticing what those days had in common.</p>` : ''}`;
+  },
+  cycle() {
+    const c = W.cycle, cd = cycleDay();
+    if (!c.on) return `<div class="block"><p class="sub">Optional. Track your cycle to see how pain and fatigue change across it. Changes around your cycle may or may not be related to your symptoms; this just shows the pattern.</p></div><div class="block"><button class="btn" id="cyOn">Turn on cycle tracking</button></div>`;
+    const today = c.days[K] || {};
+    const SYMS = ['Cramps', 'Bloating', 'Breast tenderness', 'Mood changes', 'Hot flushes', 'Night sweats', 'Irregular bleeding', 'Low mood'];
+    return stats([['Cycle day', cd ?? '—'], ['Periods logged', c.periods.length], ['Today', onPeriod(K) ? 'Period' : '—']]) +
+      `<div class="block two"><button class="btn" id="pStart">Period started today</button><button class="btn line" id="pEnd" ${c.periods.some(p => !p.end) ? '' : 'disabled'}>Period ended today</button></div>` +
+      block('Symptoms today', `<div class="chips">${SYMS.map(s => `<button class="chip" data-cs="${s}" aria-pressed="${(today.s || []).includes(s)}">${s}</button>`).join('')}</div>`) +
+      `<div class="block">${toggle('menoT', 'Track perimenopause or menopause symptoms', c.meno)}</div>` +
+      block('History', `<ul>${[...c.periods].reverse().slice(0, 6).map(p => `<li class="row"><span class="num">${shortDate(p.start)}${p.end ? ' – ' + shortDate(p.end) : ' – ongoing'}</span><span class="r">${del('period', p.start)}</span></li>`).join('') || empty('No periods logged yet.')}</ul>`) +
+      `<div class="block"><button class="tbtn" id="cyOff">Turn off cycle tracking</button></div>`;
+  },
+  meds() {
+    const tk = W.taken[K] || [];
+    return block('Medication', `<p class="sub" style="margin-bottom:10px">A personal log of what your doctor has prescribed. This app never suggests doses or changes.</p>
+        <ul>${W.meds.map(m => `<li class="row"><button class="check ${tk.includes(m.id) ? 'done' : ''}" data-med="${m.id}" style="padding:0;border:0;width:auto"><span class="box">${TICK}</span><span class="t">${esc(m.name)}</span></button><span class="r num"><span>${esc(m.time || '')}</span>${del('med', m.id)}</span></li>`).join('') || empty('No medications added.')}</ul>
+        <div class="three" style="margin-top:10px"><input class="field" id="mdName" placeholder="Name, as prescribed"><input class="field num" id="mdTime" type="time"><button class="btn line" id="mdAdd">Add</button></div>`) +
+      block('Side effects I’ve noticed', `<ul>${W.side.slice(-5).reverse().map(s => `<li class="row"><span>${esc(s.text)}</span><span class="r num"><span>${shortDate(s.day)}</span>${del('side', s.id)}</span></li>`).join('') || empty('Nothing noted.')}</ul>
+        <div class="two" style="margin-top:8px"><input class="field" id="seNew" placeholder="What did you notice?"><button class="btn line" id="seAdd">Note it</button></div>`) +
+      block('Appointments', `<ul>${[...W.appts].sort((a, b) => a.date.localeCompare(b.date)).map(a => `<li class="row"><span>${esc(a.who)}</span><span class="r num"><span>${shortDate(a.date)}</span>${del('appt', a.id)}</span></li>`).join('') || empty('No appointments.')}</ul>
+        <div class="three" style="margin-top:8px"><input class="field" id="apWho" placeholder="Who / where"><input class="field num" id="apDate" type="date"><button class="btn line" id="apAdd">Add</button></div>`) +
+      block('Questions for my doctor', `<ul>${W.questions.map(q => `<li class="row"><span>${esc(q.text)}</span><span class="r">${del('question', q.id)}</span></li>`).join('') || empty('Write questions down as they come up.')}</ul>
+        <div class="two" style="margin-top:8px"><input class="field" id="qNew" placeholder="Add a question"><button class="btn line" id="qAdd">Add</button></div>`) +
+      block('Report for appointments', `<p class="sub" style="margin-bottom:10px">A plain summary of the last 14 days to bring with you.</p><button class="btn" id="repMake">Create report</button><textarea class="field area" id="rep" readonly hidden style="margin-top:10px;min-height:220px"></textarea>`);
+  },
+  calm() {
+    const today = W.moves.filter(m => m.day === K);
+    return `<div class="block"><div class="breath" id="breath"><div class="orb"></div><div class="bt" id="bt">Box breathing · 4 in, 4 hold, 4 out, 4 hold</div></div>
+        <div class="quick" style="justify-content:center;margin-top:14px"><button class="tbtn" id="bStart">Start</button><button class="tbtn" id="bStop">Stop</button></div></div>` +
+      block('Relaxation timer', `<div class="timer num" id="timer">${mmss(TIMER.left)}</div><div class="quick">${[300, 600, 900].map(s => `<button class="tbtn num" data-rest="${s}">${s / 60} min</button>`).join('')}<button class="tbtn" id="stopT">Stop</button></div>`) +
+      block('Gentle movement', `<p class="sub" style="margin-bottom:10px">Only what feels right today. Stop if anything hurts more.</p>
+        <div class="three"><select class="field" id="mvType">${['Gentle stretching', 'Walk', 'Yoga', 'Swim', 'Meditation', 'Rest session'].map(t => `<option>${t}</option>`).join('')}</select><input class="field num" id="mvMins" type="number" min="1" max="120" placeholder="Minutes"><button class="btn line" id="mvAdd">Log</button></div>
+        <ul style="margin-top:10px">${today.map(m => `<li class="row"><span>${esc(m.type)}</span><span class="r num"><span>${m.mins} min</span>${del('move', m.id)}</span></li>`).join('') || empty('Nothing logged today. That’s fine too.')}</ul>`);
+  },
+  insights() {
+    const ks = Object.keys(W.days).filter(k => W.days[k].pain != null);
+    if (ks.length < 7) return `<div class="block"><p class="sub">Check in on at least 7 days and patterns will start to show here. You have ${ks.length}.</p></div>`;
+    const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null;
+    const cmp = (label, test) => { const y = [], n = []; ks.forEach(k => (test(k) ? y : n).push(W.days[k].pain)); return { label, a: avg(y), b: avg(n), ny: y.length, nn: n.length }; };
+    const rows = [
+      cmp('After poor sleep (4/10 or less)', k => (W.days[k].sleepq ?? 10) <= 4),
+      cmp('On high-stress days (7/10 or more)', k => (W.days[k].stress ?? 0) >= 7),
+      cmp('After 30+ minutes of activity', k => trainedMins(k) + W.moves.filter(m => m.day === k).reduce((a, m) => a + m.mins, 0) >= 30),
+      ...(W.cycle.on ? [cmp('During your period', onPeriod)] : []),
+      cmp('On flare-mode days', k => W.flareDays.includes(k))
+    ];
+    return `<p class="sub" style="margin-top:20px">These compare your own average pain on different kinds of days. A pattern here is a correlation, not a cause. Bring anything that stands out to your doctor.</p>` +
+      `<div class="block"><ul>${rows.map(r => `<li class="row" style="flex-wrap:wrap"><span>${r.label}</span><span class="r num">${r.ny >= 3 && r.nn >= 3 ? `<span>${r.a} vs ${r.b}</span>` : '<span>not enough data</span>'}</span>${r.ny >= 3 && r.nn >= 3 ? `<span class="sub num" style="width:100%">${r.ny} days vs ${r.nn} days</span>` : ''}</li>`).join('')}</ul></div>` +
+      `<p class="sub">Weather patterns need a reliable weather source, which isn’t connected yet.</p>`;
+  },
+  privacy() {
+    return `<div class="block"><p class="sub">Your wellbeing records are stored only in this browser on this device. They are never sent, sold or used for advertising. Command Centre does not diagnose, prescribe or treat any condition. Talk to your doctor about your health.</p></div>
+      <div class="block">${toggle('noScoreT', 'Turn off scores and room lights everywhere', W.noScore)}</div>
+      <div class="block gap"><button class="btn line" id="wExport">Copy my wellbeing data</button><textarea class="field area" id="wJson" readonly hidden></textarea></div>
+      <div class="block"><button class="btn line" id="wDel" style="color:var(--fg)">Permanently delete wellbeing data</button><div id="wDelC" hidden style="margin-top:10px"><p class="sub">This can’t be undone. Export first if you want a copy.</p><button class="btn" id="wDelYes" style="margin-top:8px">Yes, delete everything in this room</button></div></div>`;
+  }
+};
+
+V.wellbeing = {
+  html() {
+    if (!W.enabled) return head('07 · Wellbeing · Recovery', 'Wellbeing.', 'An optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
+      `<div class="block"><ul>${['Daily symptoms and a body map', 'Flare mode for difficult days, with streaks paused', 'Energy pacing, based on the spoon idea', 'Medication, appointments and a report for your doctor', 'Optional cycle and menopause tracking', 'Breathing, relaxation and gentle movement'].map(x => `<li class="row"><span>${x}</span></li>`).join('')}</ul></div>
+       <div class="block"><p class="sub">Health information is sensitive. It stays in this browser only, isn’t shared with anyone, and you can export or permanently delete it at any time. This isn’t medical advice and doesn’t replace your doctor.</p></div>
+       <label class="consent"><input type="checkbox" id="wOk"> I understand and want to turn this on.</label>
+       <div class="block"><button class="btn" id="wOn" disabled>Turn on Wellbeing</button></div>`;
+    const t = TAB.well || 'today';
+    return head('07 · Wellbeing · Recovery', W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.') + wTabs() + WV[t]();
+  },
+  wire() {
+    if (!W.enabled) { $('#wOk').onchange = e => $('#wOn').disabled = !e.target.checked; $('#wOn').onclick = () => { W.enabled = true; W.consentAt = new Date().toISOString(); commit('Wellbeing is on'); renderPanel(); }; return; }
+    const t = TAB.well || 'today', d = wday(), on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+    if (t === 'today') {
+      SYM.forEach(([k]) => wirePill('w-' + k, v => `${v}<small>/10</small>`, v => { d[k] = v; save(); renderDock(); renderStage(); }));
+      $('#wNote').oninput = e => { d.note = e.target.value; save(); };
+      on('#flareT', () => { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); renderPanel(); });
+      on('#cAdd', () => { const v = $('#cNew').value.trim(); if (v) { W.comfort.push(v); commit(); renderPanel(); } });
+      on('#cmAdd', () => { const v = $('#cmNew').value.trim(); if (v) { W.commits.push({ id: uid(), text: v, day: K }); commit(); renderPanel(); } });
+    }
+    if (t === 'energy') {
+      const e = W.spoons[K];
+      wirePill('spn', v => `${v}<small>units today</small>`, v => { e.avail = v; save(); });
+      $('#spn').addEventListener('change', () => renderPanel());
+      on('#aAdd', () => { const n = $('#aName').value.trim(), c = +$('#aCost').value; if (!n || !c) return toast('Add an activity and a cost'); e.acts.push({ id: uid(), name: n, cost: c, done: false }); commit(); renderPanel(); });
+      on('#restAdd', () => { e.rests.push(Date.now()); commit('Rest break logged'); renderPanel(); });
+    }
+    if (t === 'cycle') {
+      on('#cyOn', () => { W.cycle.on = true; commit(); renderPanel(); });
+      on('#cyOff', () => { W.cycle.on = false; commit(); renderPanel(); });
+      on('#pStart', () => { if (!W.cycle.periods.some(p => p.start === K)) W.cycle.periods.push({ start: K, end: null }); commit('Logged'); renderPanel(); });
+      on('#pEnd', () => { const p = W.cycle.periods.find(x => !x.end); if (p) p.end = K; commit('Logged'); renderPanel(); });
+      on('#menoT', () => { W.cycle.meno = !W.cycle.meno; commit(); renderPanel(); });
+    }
+    if (t === 'meds') {
+      on('#mdAdd', () => { const n = $('#mdName').value.trim(); if (!n) return; W.meds.push({ id: uid(), name: n, time: $('#mdTime').value }); commit('Added'); renderPanel(); });
+      on('#seAdd', () => { const v = $('#seNew').value.trim(); if (v) { W.side.push({ id: uid(), day: K, text: v }); commit('Noted'); renderPanel(); } });
+      on('#apAdd', () => { const w = $('#apWho').value.trim(), dt = $('#apDate').value; if (!w || !dt) return toast('Add who and when'); W.appts.push({ id: uid(), who: w, date: dt }); commit('Added'); renderPanel(); });
+      on('#qAdd', () => { const v = $('#qNew').value.trim(); if (v) { W.questions.push({ id: uid(), text: v }); commit(); renderPanel(); } });
+      on('#repMake', () => {
+        const days = Array.from({ length: 14 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - 13 + i); return dk(x); }).filter(k => W.days[k]);
+        const lines = ['Symptom report · last 14 days · from Command Centre (self-recorded)', ''];
+        days.forEach(k => { const x = W.days[k]; lines.push(`${k}${W.flareDays.includes(k) ? ' (flare)' : ''}: ` + SYM.filter(([s]) => x[s] != null).map(([s, l]) => `${l} ${x[s]}/10`).join(', ') + (x.areas?.length ? ` · Areas: ${x.areas.map(areaName).join(', ')}` : '') + (x.note ? ` · Note: ${x.note}` : '')); });
+        if (W.meds.length) lines.push('', 'Medication (as prescribed): ' + W.meds.map(m => m.name).join(', '));
+        if (W.side.length) lines.push('Side effects noted: ' + W.side.slice(-10).map(s => `${s.day} ${s.text}`).join('; '));
+        if (W.questions.length) lines.push('', 'Questions:', ...W.questions.map(q => '- ' + q.text));
+        const ta = $('#rep'); ta.hidden = false; ta.value = lines.join('\n'); ta.select();
+        try { navigator.clipboard.writeText(ta.value).then(() => toast('Report copied'), () => toast('Select and copy the report')); } catch { toast('Select and copy the report'); }
+      });
+    }
+    if (t === 'calm') {
+      let bi = null; const PH = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
+      on('#bStart', () => { clearInterval(BREATH.id); let i = 0; $('#breath').classList.add('go'); const step = () => { const el = $('#bt'); if (!el) return clearInterval(BREATH.id); el.textContent = PH[i % 4]; i++; }; step(); BREATH.id = setInterval(step, 4000); });
+      on('#bStop', () => { clearInterval(BREATH.id); $('#breath').classList.remove('go'); $('#bt').textContent = 'Box breathing · 4 in, 4 hold, 4 out, 4 hold'; });
+      on('#stopT', () => { clearInterval(TIMER.id); TIMER.left = 0; $('#timer').textContent = '0:00'; });
+      on('#mvAdd', () => { const m = +$('#mvMins').value; if (!m) return toast('Add minutes'); W.moves.push({ id: uid(), day: K, type: $('#mvType').value, mins: m }); commit('Logged'); renderPanel(); });
+    }
+    if (t === 'privacy') {
+      on('#noScoreT', () => { W.noScore = !W.noScore; commit(); renderPanel(); });
+      on('#wExport', () => { const ta = $('#wJson'); ta.hidden = false; ta.value = JSON.stringify(W, null, 2); ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => {}); } catch {} });
+      on('#wDel', () => { $('#wDelC').hidden = false; });
+      on('#wDelYes', () => { Object.keys(W).forEach(k => delete W[k]); Object.assign(W, WDEF()); document.body.classList.remove('flare'); TAB.well = 'today'; commit('Wellbeing data deleted'); renderPanel(); });
+    }
+  }
+};
+const BREATH = { id: null };
+
+/* Clicks inside the wellbeing room */
+document.addEventListener('click', e => {
+  const t = e.target, q = a => t.closest(`[${a}]`); let x;
+  if (x = q('data-area')) { toggleArea(x.dataset.area); return; }
+  if (x = q('data-later')) { const c = W.commits.find(y => y.id === x.dataset.later); const d = new Date(); d.setDate(d.getDate() + 1); c.day = dk(d); commit('Moved to tomorrow'); renderPanel(); return; }
+  if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
+  if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
+  if (x = q('data-med')) { const tk = W.taken[K] || (W.taken[K] = []); const i = tk.indexOf(x.dataset.med); i > -1 ? tk.splice(i, 1) : tk.push(x.dataset.med); commit(); renderPanel(); return; }
+});
+document.addEventListener('keydown', e => { const a = e.target.closest?.('[data-area]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleArea(a.dataset.area); } });
+function toggleArea(id) { if (!W.enabled) return toast('Turn on Wellbeing first'); const d = wday(); d.areas = d.areas || []; const i = d.areas.indexOf(id); i > -1 ? d.areas.splice(i, 1) : d.areas.push(id); save(); renderStage(); if ((TAB.well || 'today') === 'today') renderPanel(); }
+const WDEL = { comfort: i => W.comfort.splice(+i, 1), wcommit: id => W.commits = W.commits.filter(c => c.id !== id), wact: id => W.spoons[K].acts = W.spoons[K].acts.filter(a => a.id !== id), period: s => W.cycle.periods = W.cycle.periods.filter(p => p.start !== s), med: id => W.meds = W.meds.filter(m => m.id !== id), side: id => W.side = W.side.filter(m => m.id !== id), appt: id => W.appts = W.appts.filter(m => m.id !== id), question: id => W.questions = W.questions.filter(m => m.id !== id), move: id => W.moves = W.moves.filter(m => m.id !== id) };
+
 /* ================= Render ================= */
 function renderPanel() {
   const v = V[spot || room];
@@ -572,27 +791,29 @@ function renderPanel() {
 }
 
 function renderStage() {
-  const r = ROOMS.find(x => x.id === room), done = HANDLED[room]();
+  const r = ROOMS.find(x => x.id === room), done = HANDLED[room](), wb = room === 'wellbeing';
   $('#roomTag').textContent = `${r.n} · ${r.name}`;
-  $('#roomState').textContent = done ? 'Handled' : 'Not yet';
-  $('#roomState').classList.toggle('on', done);
-  $('#plate').classList.toggle('dim', !done);
+  $('#roomState').textContent = wb ? (W.flare ? 'Flare mode' : W.enabled ? 'Tap where it hurts' : 'Optional') : easy() ? (W.flare ? 'Go easy' : 'Open') : done ? 'Handled' : 'Not yet';
+  $('#roomState').classList.toggle('on', !easy() && done && !wb);
+  $('#plate').classList.toggle('dim', !done && !easy() && !wb);
+  $('#plate').classList.toggle('wb', wb);
+  $('#roomImg').hidden = wb;
   $('#crumb').textContent = `${r.n} · ${r.name} · ${r.sec}`;
   document.title = `Command Centre — ${r.name}`;
-  $('#spots').innerHTML = SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
+  $('#spots').innerHTML = wb ? bodyMap() : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
   const s = SPOTS[room].find(x => x.id === spot), sc = $('#scene');
   const z = s && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.55 : 1;
   if (s) sc.style.transformOrigin = `${s.x}% ${s.y}%`;
   sc.style.transform = `scale(${z})`; sc.style.setProperty('--z', z);
   $('#plate').classList.toggle('zoomed', !!s);
-  $('#scoreTop').textContent = `${ROOMS.filter(x => HANDLED[x.id]()).length}/6`;
+  $('#scoreTop').textContent = easy() ? '—' : `${ROOMS.filter(x => x.id !== 'wellbeing' && HANDLED[x.id]()).length}/6`;
 }
 
 function renderDock() {
   $('#dock').innerHTML = '<span class="lbl lab">Rooms</span>' + ROOMS.map(r => {
-    const done = HANDLED[r.id]();
+    const done = HANDLED[r.id]() || easy() || r.id === 'wellbeing';
     return `<button class="room ${done ? '' : 'locked'}" data-room="${r.id}" aria-current="${r.id === room}" aria-label="${r.n} ${r.name}, ${done ? 'handled' : 'not yet'}">
-      <img src="images/rooms/${r.id}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${r.n}</span><br><span class="nm">${r.name}</span><br><span class="s num">${LIVE[r.id]()}</span></span></button>`;
+      <img src="images/rooms/${r.id}-thumb.${r.id === 'wellbeing' ? 'svg' : 'webp'}" width="52" height="52" alt=""><span class="meta"><span class="k num">${r.n}</span><br><span class="nm">${r.name}</span><br><span class="s num">${LIVE[r.id]()}</span></span></button>`;
   }).join('');
 }
 
@@ -607,7 +828,7 @@ function pick(id) {
   setTimeout(() => {
     room = id; const img = $('#roomImg');
     img.onload = () => p.classList.remove('swap');
-    img.src = `images/rooms/${id}.webp`; img.alt = r.alt;
+    if (id === 'wellbeing') setTimeout(() => p.classList.remove('swap'), 40); else { img.src = `images/rooms/${id}.webp`; img.alt = r.alt; }
     renderStage(); renderPanel(); renderDock();
     history.replaceState(null, '', '#' + id);
   }, 260);
@@ -638,6 +859,7 @@ document.addEventListener('click', e => {
   if (x = q('data-dset')) { const [i, j] = x.dataset.dset.split('.').map(Number); DRAFT.ex[i].sets.splice(j, 1); if (!DRAFT.ex[i].sets.length) DRAFT.ex.splice(i, 1); renderPanel(); return; }
   if (x = q('data-rest')) { clearInterval(TIMER.id); TIMER.left = +x.dataset.rest; const tick = () => { const el = $('#timer'); if (el) el.textContent = mmss(TIMER.left); if (TIMER.left <= 0) { clearInterval(TIMER.id); if (el) toast('Rest over. Next set.'); } TIMER.left--; }; tick(); TIMER.id = setInterval(tick, 1000); return; }
   const d = t.closest('[data-del]');
+  if (d && WDEL[d.dataset.del]) { WDEL[d.dataset.del](d.dataset.id); commit('Removed'); renderPanel(); return; }
   if (d) { const arr = DEL[d.dataset.del]; S[arr] = S[arr].filter(x => x.id !== d.dataset.id); commit('Removed'); renderPanel(); }
 });
 $('#back').onclick = () => go(null);
@@ -655,9 +877,9 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'Escape' && spot) go(null);
-  if (/^[1-6]$/.test(e.key)) pick(ROOMS[+e.key - 1].id);
+  if (/^[1-7]$/.test(e.key)) pick(ROOMS[+e.key - 1].id);
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-    const i = ROOMS.findIndex(r => r.id === room), n = (i + (e.key === 'ArrowRight' ? 1 : 5)) % 6; pick(ROOMS[n].id);
+    const i = ROOMS.findIndex(r => r.id === room), n = (i + (e.key === 'ArrowRight' ? 1 : ROOMS.length - 1)) % ROOMS.length; pick(ROOMS[n].id);
   }
 });
 addEventListener('resize', () => $$('.pill input').forEach(el => el.dispatchEvent(new Event('input'))));
@@ -679,6 +901,7 @@ $('#importFile').onchange = async e => {
 /* Boot */
 applyTheme();
 const hash = location.hash.slice(1); if (ROOMS.some(r => r.id === hash)) room = hash;
-const r0 = ROOMS.find(x => x.id === room); $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt;
+document.body.classList.toggle('flare', W.flare);
+const r0 = ROOMS.find(x => x.id === room); if (room !== 'wellbeing') { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }
 renderStage(); renderPanel(); renderDock();
 })();

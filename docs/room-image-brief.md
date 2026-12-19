@@ -59,3 +59,7 @@ A narrow entry hall. A black coat hook with one jacket. A pair of boots on a sli
 
 Save as WebP or PNG, one file per room:
 `kitchen.webp`, `gym.webp`, `office.webp`, `bedroom.webp`, `trading.webp`, `hallway.webp`
+
+## 7. Wellbeing — "Recovery"  (optional extra room)
+
+A calm recovery room. A deep, comfortable armchair in sage linen with a folded wool throw, a low oak side table with a cup of tea and a closed journal, a rolled yoga mat and a bolster cushion on a soft rug, a heat pack folded on the chair arm, a floor lamp with a linen shade, one large leafy plant. Sage is allowed as the only extra colour in this room, used on the textiles only.
