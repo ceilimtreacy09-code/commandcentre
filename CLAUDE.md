@@ -16,7 +16,7 @@ Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push bac
 index.html          public homepage (hero, residence map, a day in the house, pricing, about)
 wellness.html       The Wellness Centre landing page (light default, own theme toggle)
 paywall.html        membership / checkout page. Edit `window.CC_CHECKOUT` at the top: plan IDs and checkout links from Whop, prices, trial days
-signin.html         sign-in page: "Continue with Whop" (URL in `window.CC_SIGNIN`), or open the app on this device without an account
+signin.html         sign-in page on Supabase Auth (`window.CC_AUTH`): email + password, magic link, Google, forgot/reset password, or use without an account
 app.html            the app shell: top bar, stage, panel, room dock
 images/site/        photoreal renders for the website (exterior, residence cutaway, foyer, kitchen, gym, bedroom)
 css/styles.css      all styles (design tokens at the top)
@@ -99,3 +99,4 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Customisation (Settings → Make it yours, `W.cust`): name in the welcome, which space to open on, which spaces show (hidden ones leave the sidebar, dock and hall), and up to five home shortcuts. Hidden spaces still appear in the hall picture because the arches are part of the image.
 - Name: **The Wellness Centre** (not "Command Centre Wellness"). Logos in images/brand/: command-centre-logo (gold CC on black marble), wellness-centre-logo (bronze lotus on stone), plus cc-icon / wc-icon crops used as favicons, nav marks and the sidebar brand.
 - Paywall (Dec 2026): all "Start free trial / Get started" buttons go to paywall.html, not the old Whop storefront. With a Whop plan ID set, checkout embeds on the page (Whop loader); with only a checkout link, it opens that; with neither, the trial button opens app.html (never the old whop.site storefront). The app itself is not locked: real gating needs Whop sign-in plus a small server.
+- Auth (Dec 2026): Supabase project "Command Centre" (ref zbkzdaiemtmusvbqzckd, eu-west-1), separate from Sassy's. Table public.profiles (id, full_name) with RLS, filled by a trigger on sign-up. Whop still handles payments. The app is not yet locked behind sign-in, and app data is still localStorage, not synced.

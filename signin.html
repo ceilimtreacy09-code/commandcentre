@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in — Command Centre</title>
-<meta name="claude:search" content="Sign-in page for Command Centre, a personal operating system. Members continue with their Whop account; anyone can open the app on this device without an account, with data kept privately in the browser. Links to start a free trial. Charcoal and ivory design with a photo of the house foyer.">
+<meta name="claude:search" content="Sign-in page for Command Centre, a personal operating system. Members sign in with email and password, a magic link or Google, or create an account; anyone can also use the app without an account, with data kept privately in the browser. Links to start a free trial. Charcoal and ivory design with a photo of the house foyer.">
 <link rel="icon" href="images/brand/cc-icon-64.png">
 <link rel="apple-touch-icon" href="images/brand/cc-icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <script>
 /* ============ SIGN-IN SETTINGS ============
-   whopLogin: where "Continue with Whop" goes. Today it opens the buyer's Whop account.
-   When a small server (e.g. a Cloudflare Worker) handles "Sign in with Whop", put its start URL here,
-   e.g. 'https://auth.yourdomain.com/login', and members will come back signed in. */
-window.CC_SIGNIN = {
-  whopLogin: 'https://whop.com/login',
-  memberships: 'https://whop.com/@me/settings/memberships/'
+   Supabase project "Command Centre". The publishable key is safe to be public; the database is protected by row-level security. */
+window.CC_AUTH = {
+  url: 'https://zbkzdaiemtmusvbqzckd.supabase.co',
+  key: 'sb_publishable_bh7pVVyxq2XsOyeVdV0_iA_wCkgjK8t',
+  after: 'app.html',
+  google: true
 };
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ivory);--bg:var(--ink);--muted:color-mix(in srgb,var(--fg) 62%,var(--bg));--faint:color-mix(in srgb,var(--fg) 40%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -38,6 +39,20 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
 .btn.ghost{background:none;color:var(--fg);border-color:var(--line);margin-top:12px}
 .btn:hover{opacity:.9}.btn.ghost:hover{border-color:var(--fg);opacity:1}
 .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:24px}
+.seg button{flex:1;height:36px;border:0;border-radius:999px;background:none;color:var(--muted);font:14px var(--sans);cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.fld{display:block;margin-bottom:16px}
+.fld span{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.fld span a{color:var(--muted);text-decoration:none}.fld span a:hover{color:var(--fg)}
+.fld input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:15px var(--sans);padding:0 14px}
+.fld input:focus{outline:none;border-color:var(--fg)}
+.msg{font-size:13.5px;color:var(--muted);min-height:20px;margin:0 0 12px}
+.msg.err{color:var(--fg)}.msg.err::before{content:"— ";color:var(--faint)}
+.link{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font:13.5px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--fg)}
+.btn[disabled]{opacity:.5;cursor:default}
+[hidden]{display:none!important}
 .or{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12px;margin:24px 0 12px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .note{font-size:13px;color:var(--faint);margin:12px 0 0;line-height:1.5}
@@ -58,23 +73,119 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
   <section class="side">
     <a class="mark" href="index.html"><img src="images/brand/cc-icon.webp" alt="">Command Centre</a>
     <div class="form">
-      <p class="label">Members · Sign in</p>
-      <h1>Welcome home.</h1>
-      <p class="lead">Sign in with the Whop account you used to join.</p>
-      <a class="btn primary" id="whop" href="#"><svg viewBox="0 0 16 16"><path d="M6 3h7v10H6M9.5 8H2M7 5l3 3-3 3"/></svg>Continue with Whop</a>
-      <p class="note">Whop handles accounts and payments. Command Centre never sees your password or card.</p>
+      <p class="label" id="lbl">Members · Sign in</p>
+      <h1 id="ttl">Welcome home.</h1>
+      <p class="lead" id="lead">Sign in to pick up where you left off.</p>
+      <div class="seg" role="tablist"><button type="button" data-m="in" aria-selected="true">Sign in</button><button type="button" data-m="up" aria-selected="false">Create account</button></div>
+      <form id="f" novalidate>
+        <label class="fld" data-only="up"><span>Name</span><input id="name" autocomplete="name"></label>
+        <label class="fld"><span>Email</span><input id="email" type="email" autocomplete="email" required></label>
+        <label class="fld" data-hide="magic"><span>Password <a href="#" id="forgot" data-only="in">Forgot?</a></span><input id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+        <button class="btn primary" id="sub" type="submit">Sign in</button>
+      </form>
+      <button class="link" type="button" id="magic">Email me a sign-in link instead</button>
       <div class="or">or</div>
-      <a class="btn ghost" href="app.html">Open on this device</a>
-      <p class="note">No account needed. Everything you log stays in this browser, and you can export it any time.</p>
-      <div class="links"><span>New here? <a href="paywall.html"><b>Start free trial</b></a></span><a id="manage" href="#" target="_blank" rel="noopener">Manage membership</a></div>
+      <button class="btn ghost" type="button" id="google"><svg viewBox="0 0 16 16"><path d="M14.5 8.2c0-.5 0-.9-.1-1.3H8v2.5h3.7a3.2 3.2 0 0 1-1.4 2.1v1.7h2.2c1.3-1.2 2-3 2-5zM8 15c1.8 0 3.4-.6 4.5-1.7l-2.2-1.7c-.6.4-1.4.7-2.3.7-1.8 0-3.3-1.2-3.8-2.8H1.9v1.8A7 7 0 0 0 8 15zM4.2 9.5a4.2 4.2 0 0 1 0-2.7V5H1.9a7 7 0 0 0 0 6.3zM8 3.8c1 0 1.9.4 2.6 1l1.9-2A7 7 0 0 0 1.9 5l2.3 1.8C4.7 5 6.2 3.8 8 3.8z"/></svg>Continue with Google</button>
+      <a class="btn ghost" href="app.html">Use without an account</a>
+      <div class="signed" id="signed" hidden><p class="lead" id="who"></p><a class="btn primary" href="app.html">Open the app</a><button class="btn ghost" type="button" id="out">Sign out</button></div>
+      <div class="links"><span>New here? <a href="paywall.html"><b>Start free trial</b></a></span><a href="index.html#pricing">Pricing</a></div>
     </div>
     <div class="foot"><span>© 2026 Command Centre</span><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a></span></div>
   </section>
   <figure class="art" aria-hidden="true"><img src="images/site/foyer.webp" alt=""><figcaption><span>The foyer</span><span>Everything in its place</span></figcaption></figure>
 </div>
 <script>
-document.getElementById('whop').href = CC_SIGNIN.whopLogin;
-document.getElementById('manage').href = CC_SIGNIN.memberships;
+{
+  const $ = s => document.getElementById(s), C = window.CC_AUTH;
+  const msg = (t, err) => { $('msg').textContent = t || ''; $('msg').className = 'msg' + (err ? ' err' : ''); };
+  if (!window.supabase) { msg('Sign-in couldn’t load. Check your connection and refresh.', true); }
+  const sb = window.supabase && window.supabase.createClient(C.url, C.key);
+  const here = location.href.split('#')[0].split('?')[0];
+  const dest = new URL(C.after, here).href;
+  let mode = 'in', magic = false, resetting = false;
+  const paint = () => {
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === mode));
+    document.querySelectorAll('[data-only]').forEach(e => e.hidden = e.dataset.only !== mode);
+    document.querySelectorAll('[data-hide=magic]').forEach(e => e.hidden = magic);
+    $('pw').autocomplete = mode === 'up' ? 'new-password' : 'current-password';
+    $('ttl').textContent = mode === 'up' ? 'Move in.' : 'Welcome home.';
+    $('lbl').textContent = mode === 'up' ? 'New member · Create account' : 'Members · Sign in';
+    $('lead').textContent = magic ? 'We’ll email you a link. Open it on this device to sign in.' : mode === 'up' ? 'One account for the Command Centre and the Wellness Centre.' : 'Sign in to pick up where you left off.';
+    $('sub').textContent = magic ? 'Email me a link' : mode === 'up' ? 'Create account' : 'Sign in';
+    $('magic').textContent = magic ? 'Use a password instead' : 'Email me a sign-in link instead';
+    $('google').hidden = !C.google; msg('');
+  };
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; magic = false; paint(); });
+  $('magic').onclick = () => { magic = !magic; paint(); };
+  const busy = on => { $('sub').disabled = on; $('google').disabled = on; };
+  const nice = e => {
+    const m = (e && e.message) || 'Something went wrong. Try again.';
+    if (/invalid login/i.test(m)) return 'That email and password don’t match.';
+    if (/already registered/i.test(m)) return 'There’s already an account with that email. Sign in instead.';
+    if (/email not confirmed/i.test(m)) return 'Confirm your email first. Check your inbox for the link.';
+    if (/rate limit/i.test(m)) return 'Too many emails sent. Wait a few minutes and try again.';
+    return m;
+  };
+  $('f').onsubmit = async ev => {
+    ev.preventDefault(); if (!sb) return;
+    if (resetting) {
+      if ($('pw').value.length < 8) return msg('Passwords need at least 8 characters.', true);
+      busy(true); const r = await sb.auth.updateUser({ password: $('pw').value }); busy(false);
+      if (r.error) return msg(nice(r.error), true);
+      return location.href = dest;
+    }
+    const email = $('email').value.trim(), pw = $('pw').value;
+    if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Enter a valid email address.', true);
+    if (!magic && pw.length < 8) return msg('Passwords need at least 8 characters.', true);
+    busy(true); msg(magic ? 'Sending…' : mode === 'up' ? 'Creating your account…' : 'Signing in…');
+    try {
+      let r;
+      if (magic) {
+        r = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: dest } });
+        if (!r.error) msg('Check your email for your sign-in link.');
+      } else if (mode === 'up') {
+        r = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: dest, data: { full_name: $('name').value.trim() } } });
+        if (!r.error) { if (r.data.session) location.href = dest; else msg('Almost there. Check your email to confirm your account.'); }
+      } else {
+        r = await sb.auth.signInWithPassword({ email, password: pw });
+        if (!r.error) location.href = dest;
+      }
+      if (r.error) msg(nice(r.error), true);
+    } catch (e) { msg(nice(e), true); }
+    busy(false);
+  };
+  $('forgot').onclick = async e => {
+    e.preventDefault(); const email = $('email').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Enter your email above, then tap Forgot.', true);
+    const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: here + '?reset=1' });
+    msg(r.error ? nice(r.error) : 'If there’s an account for that email, a reset link is on its way.', !!r.error);
+  };
+  $('google').onclick = async () => { if (!sb) return; busy(true); const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: dest } }); if (r.error) { msg(nice(r.error), true); busy(false); } };
+  const showSigned = user => {
+    ['f','magic','google'].forEach(i => $(i).hidden = true);
+    document.querySelectorAll('.seg,.or,.form > a.btn.ghost').forEach(e => e.hidden = true);
+    $('signed').hidden = false; $('ttl').textContent = 'You’re in.'; $('lbl').textContent = 'Members · Signed in';
+    $('lead').textContent = ''; $('who').textContent = 'Signed in as ' + user.email;
+  };
+  $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  paint();
+  if (sb) {
+    if (new URLSearchParams(location.search).get('reset')) {
+      sb.auth.onAuthStateChange(ev => {
+        if (ev !== 'PASSWORD_RECOVERY') return;
+        resetting = true;
+        document.querySelectorAll('.seg,.or,.form > a.btn.ghost,#magic,#google,#signed').forEach(e => e.hidden = true);
+        $('email').closest('.fld').hidden = true; $('f').hidden = false; $('pw').closest('.fld').hidden = false; $('forgot').hidden = true;
+        $('pw').autocomplete = 'new-password'; $('pw').value = '';
+        $('lbl').textContent = 'Members · Reset'; $('ttl').textContent = 'New password.'; $('lead').textContent = 'Choose a new password with at least 8 characters.';
+        $('sub').textContent = 'Save password'; msg('');
+      });
+
+    }
+    sb.auth.getSession().then(({ data }) => { if (data.session && !resetting && !new URLSearchParams(location.search).get('reset')) showSigned(data.session.user); });
+  }
+}
 </script>
 </body>
 </html>
