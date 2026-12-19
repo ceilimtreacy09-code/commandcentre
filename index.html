@@ -62,7 +62,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 <header class="nav" id="nav"><div class="wrap">
   <a class="mark" href="#top"><img src="images/brand/cc-icon.webp" width="28" height="28" alt="" style="border-radius:7px">Command Centre</a>
   <nav aria-label="Main"><a href="#residence">Residence</a><a href="#day">Product</a><a href="wellness.html">Wellness</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
-  <div class="end"><button class="themesw" id="tg" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span class="sw-t" aria-hidden="true"><svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg><svg class="moon" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg><i></i></span></button><a class="signin" href="https://the-command-centre.whop.site">Sign in</a><a class="btn" href="paywall.html">Get started</a></div>
+  <div class="end"><a class="signin" href="https://the-command-centre.whop.site">Sign in</a><a class="btn" href="paywall.html">Get started</a></div>
 </div></header>
 
 <!-- Hero -->
@@ -286,10 +286,6 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   document.getElementById('roomList').innerHTML = ROOMS.map(([id, n, name, d]) =>
     `<a href="app.html#${id}"><span class="k">${n}</span><span class="n">${name}</span><span class="d">${d}</span></a>`).join('');
 
-  const root = document.documentElement, tg = document.getElementById('tg');
-  const set = t => { root.dataset.theme = t; tg.setAttribute('aria-checked', t === 'dark'); try { localStorage.setItem('cc.site.theme', t); } catch {} };
-  let th = 'dark'; try { th = localStorage.getItem('cc.site.theme') || 'dark'; } catch {}
-  set(th); tg.addEventListener('click', () => set(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   const btns = document.querySelectorAll('.bill button');
   btns.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.b;
