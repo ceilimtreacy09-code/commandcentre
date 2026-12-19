@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Command Centre</title>
+<meta name="claude:search" content="A personal discipline dashboard where each part of the day is a room in a home: kitchen, gym, bedroom, office, trading room and hallway. Tap objects in photoreal isometric room renders to log meals, workouts, sleep, money, trades and habits. Black and warm stone design with dot-pill sliders; rooms light up when handled. Similar to a habit tracker or life dashboard.">
+<meta name="description" content="Your day, room by room. Data stays on your device.">
+<meta name="theme-color" content="#171716">
+<link rel="preload" as="image" href="images/rooms/gym.webp">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="index.html" style="text-decoration:none;color:inherit"><i aria-hidden="true"></i>Command Centre</a>
+    <span class="lbl crumb" id="crumb"></span>
+    <span class="sp"></span>
+    <div class="score"><span class="lbl">Today</span><b class="num" id="scoreTop">0/6</b></div>
+    <div class="foot">
+      <button class="tbtn" id="exportBtn">Export</button>
+      <button class="tbtn" id="importBtn">Import</button>
+      <button class="tbtn" id="theme">Light</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </header>
+
+  <main class="main">
+    <section class="stage" aria-label="Room">
+      <div class="plate" id="plate">
+        <div class="tag"><span id="roomTag"></span><span class="st" id="roomState"></span></div>
+        <button class="back" id="back">Step back · Esc</button>
+        <div class="scene" id="scene">
+          <img id="roomImg" src="images/rooms/gym.webp" width="1254" height="1254" alt="">
+          <div id="spots"></div>
+        </div>
+      </div>
+    </section>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="Rooms"></nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/app.js"></script>
+</body>
+</html>

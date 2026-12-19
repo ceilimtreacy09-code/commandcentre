@@ -2,48 +2,259 @@
 <html lang="en-IE">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Command Centre</title>
-<meta name="claude:search" content="A personal discipline dashboard where each part of the day is a room in a home: kitchen, gym, bedroom, office, trading room and hallway. Tap objects in photoreal isometric room renders to log meals, workouts, sleep, money, trades and habits. Black and warm stone design with dot-pill sliders; rooms light up when handled. Similar to a habit tracker or life dashboard.">
-<meta name="description" content="Your day, room by room. Data stays on your device.">
-<meta name="theme-color" content="#171716">
-<link rel="preload" as="image" href="images/rooms/gym.webp">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Centre — Everything in its place</title>
+<meta name="claude:search" content="Marketing homepage for Command Centre, a private personal operating system laid out as a residence with six rooms: kitchen, gym, bedroom, office, trading room and hallway. Visitors see architectural renders, explore a clickable cutaway floor plan of the house, read how a day moves through the rooms, and compare monthly and annual membership plans. Dark charcoal and warm ivory editorial design, like a premium architecture studio site.">
+<meta name="description" content="Your health, money, routines and ambitions. One private space to manage it all.">
+<link rel="preload" as="image" href="images/site/exterior.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
-<link rel="stylesheet" href="css/styles.css">
+<style>
+:root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ivory);--bg:var(--ink);--muted:color-mix(in srgb,var(--fg) 62%,var(--bg));--faint:color-mix(in srgb,var(--fg) 38%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;--mono:'Geist Mono Variable',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-size:15px;font-weight:500;transition:opacity .2s}
+.btn:hover{opacity:.88}
+.btn.ghost{background:none;color:var(--fg);border:1px solid color-mix(in srgb,var(--fg) 40%,transparent)}
+.btn.ghost:hover{border-color:var(--fg);opacity:1}
+:focus-visible{outline:1.5px solid var(--fg);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <div class="brand"><i aria-hidden="true"></i>Command Centre</div>
-    <span class="lbl crumb" id="crumb"></span>
-    <span class="sp"></span>
-    <div class="score"><span class="lbl">Today</span><b class="num" id="scoreTop">0/6</b></div>
-    <div class="foot">
-      <button class="tbtn" id="exportBtn">Export</button>
-      <button class="tbtn" id="importBtn">Import</button>
-      <button class="tbtn" id="theme">Light</button>
-    </div>
-    <input type="file" id="importFile" accept="application/json" hidden>
-  </header>
 
-  <main class="main">
-    <section class="stage" aria-label="Room">
-      <div class="plate" id="plate">
-        <div class="tag"><span id="roomTag"></span><span class="st" id="roomState"></span></div>
-        <button class="back" id="back">Step back · Esc</button>
-        <div class="scene" id="scene">
-          <img id="roomImg" src="images/rooms/gym.webp" width="1254" height="1254" alt="">
-          <div id="spots"></div>
-        </div>
-      </div>
-    </section>
-    <aside class="panel" id="panel" aria-live="polite"></aside>
-  </main>
+<!-- Nav -->
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:32px;height:68px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.mark i{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;position:relative}
+.mark i::after{content:"";position:absolute;inset:3.5px;background:currentColor;border-radius:1px}
+.nav nav{display:flex;gap:28px;font-size:14px}
+.nav nav a{text-decoration:none;color:var(--muted)}
+.nav nav a:hover{color:var(--fg)}
+.nav .end{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:14px}
+.nav .end a:not(.btn){text-decoration:none;color:var(--muted)}
+.nav .btn{height:38px;padding:0 16px;font-size:14px}
+@media(max-width:760px){.nav nav,.nav .end .signin{display:none}.wrap{padding:0 18px}}
+</style>
+<header class="nav" id="nav"><div class="wrap">
+  <a class="mark" href="#top"><i aria-hidden="true"></i>Command Centre</a>
+  <nav aria-label="Main"><a href="#residence">Residence</a><a href="#day">Product</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
+  <div class="end"><a class="signin" href="https://the-command-centre.whop.site">Sign in</a><a class="btn" href="#pricing">Get started</a></div>
+</div></header>
 
-  <nav class="dock" id="dock" aria-label="Rooms"></nav>
-</div>
-<div class="toast" id="toast" role="status"></div>
-<script src="js/app.js"></script>
+<!-- Hero -->
+<style>
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:0 0 72px}
+.hero picture,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(23,23,22,.92) 0%,rgba(23,23,22,.35) 45%,rgba(23,23,22,0) 70%)}
+.hero .wrap{position:relative;z-index:1;width:100%}
+.hero h1{font-size:clamp(52px,8.4vw,120px);line-height:.95;max-width:9ch}
+.hero p{font-size:clamp(17px,1.5vw,20px);color:color-mix(in srgb,var(--fg) 82%,transparent);max-width:34ch;margin:24px 0 32px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+<section class="hero" id="top">
+  <img src="images/site/exterior.webp" srcset="images/site/exterior-900.webp 900w, images/site/exterior.webp 1672w" sizes="100vw" width="1672" height="941" alt="The Command Centre residence at sunrise: limestone wall, walnut door and glass front">
+  <div class="wrap">
+    <h1>Everything in its place.</h1>
+    <p>Your health, money, routines and ambitions. One private space to manage it all.</p>
+    <div class="ctas"><a class="btn" href="app.html">Enter Command Centre</a><a class="btn ghost" href="#residence">Explore the residence</a></div>
+  </div>
+</section>
+
+<!-- Problem -->
+<style>
+.problem{padding:140px 0 120px;border-bottom:1px solid var(--line)}
+.problem .wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end}
+.problem h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02}
+.problem p{color:var(--muted);font-size:18px;max-width:46ch;margin:0 0 16px}
+.problem p b{color:var(--fg);font-weight:500}
+@media(max-width:860px){.problem .wrap{grid-template-columns:1fr;gap:28px}.problem{padding:96px 0 80px}}
+</style>
+<section class="problem"><div class="wrap">
+  <h2>A food app, a gym app, a banking app, two notebooks and a spreadsheet.</h2>
+  <div>
+    <p>That’s how most people run their life. None of it talks to each other, and none of it tells you whether today was a good day.</p>
+    <p><b>Command Centre puts it all in one house.</b> Each part of your life is a room. Walk in, log what happened, walk out. By the evening, you can see exactly which rooms you looked after.</p>
+  </div>
+</div></section>
+
+<!-- Residence -->
+<style>
+.res{padding:120px 0}
+.res-head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:40px;flex-wrap:wrap}
+.res h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02;max-width:14ch}
+.res-head p{color:var(--muted);max-width:38ch;margin:0}
+.plan{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.plan img{width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;text-decoration:none;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(23,23,22,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(236,233,226,.22);font-size:13px;white-space:nowrap;transition:background .2s,transform .3s var(--ease)}
+.pin b{width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font:500 11px var(--mono)}
+.pin:hover{background:rgba(23,23,22,.95);transform:translate(-50%,-50%) scale(1.04)}
+.rooms{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:24px}
+.rooms a{background:var(--bg);padding:18px 16px;text-decoration:none;transition:background .2s}
+.rooms a:hover{background:color-mix(in srgb,var(--bg) 90%,var(--fg))}
+.rooms .k{font:12px var(--mono);color:var(--faint)}
+.rooms .n{display:block;margin:6px 0 2px;font-size:15px}
+.rooms .d{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--faint);margin-top:16px}
+@media(max-width:860px){.pin span{display:none}.pin{padding:6px}.rooms{grid-template-columns:repeat(2,1fr)}.res{padding:80px 0}}
+</style>
+<section class="res" id="residence"><div class="wrap">
+  <div class="res-head">
+    <h2>Six rooms. One for every part of your day.</h2>
+    <p>Tap a room to walk in. Every object inside does something: the fridge holds your food, the bench builds your workout, the desk counts your money.</p>
+  </div>
+  <div class="plan">
+    <img src="images/site/residence.webp" srcset="images/site/residence-900.webp 900w, images/site/residence.webp 1672w" sizes="(max-width:1240px) 100vw, 1176px" width="1672" height="941" loading="lazy" alt="Cutaway floor plan of the residence showing the kitchen, gym, bedroom, office, hallway and trading room">
+    <div id="pins"></div>
+  </div>
+  <div class="rooms" id="roomList"></div>
+  <p class="note">The rooms open in the live app. It starts empty: anything you log stays on your device.</p>
+</div></section>
+
+<!-- A day -->
+<style>
+.day{padding:120px 0;border-top:1px solid var(--line)}
+.day>.wrap>h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02;margin-bottom:64px;max-width:16ch}
+.step{display:grid;grid-template-columns:1.3fr 1fr;gap:56px;align-items:center;padding:40px 0;border-top:1px solid var(--line)}
+.step:nth-of-type(even) figure{order:2}
+.step figure{margin:0;border-radius:14px;overflow:hidden;aspect-ratio:16/10}
+.step figure img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.step:hover figure img{transform:scale(1.025)}
+.step .t{font:13px var(--mono);color:var(--faint)}
+.step h3{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3vw,42px);line-height:1.05;margin:10px 0 14px}
+.step p{color:var(--muted);margin:0;max-width:40ch}
+.step a{display:inline-block;margin-top:18px;font-size:14px;text-underline-offset:4px;text-decoration-color:var(--faint)}
+@media(max-width:860px){.step{grid-template-columns:1fr;gap:24px}.step:nth-of-type(even) figure{order:0}.day{padding:80px 0}}
+</style>
+<section class="day" id="day"><div class="wrap">
+  <h2>How a day moves through the house.</h2>
+  <article class="step"><figure><img src="images/site/bedroom-photo-900.webp" srcset="images/site/bedroom-photo-900.webp 900w, images/site/bedroom-photo.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="Bedroom at sunrise with an analogue clock on the bedside table"></figure>
+    <div><div class="t">06:00 · Bedroom</div><h3>Check in before the day checks you.</h3><p>How long you slept and how much energy you have. Two sliders, ten seconds, and the bedroom lights up once you’ve had your seven hours.</p><a href="app.html#bedroom">Open the bedroom</a></div></article>
+  <article class="step"><figure><img src="images/site/kitchen-photo-900.webp" srcset="images/site/kitchen-photo-900.webp 900w, images/site/kitchen-photo.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="Kitchen with a stone island, open cookbook and stainless fridge in evening light"></figure>
+    <div><div class="t">08:00 · Kitchen</div><h3>Fuel, counted properly.</h3><p>Meals with calories, protein, carbs and fat. What’s in the fridge and when it goes off. Recipes that rescale as you change the servings.</p><a href="app.html#kitchen">Open the kitchen</a></div></article>
+  <article class="step"><figure><img src="images/site/gym-photo-900.webp" srcset="images/site/gym-photo-900.webp 900w, images/site/gym-photo.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="Home gym with a power rack, adjustable bench, dumbbells and treadmill"></figure>
+    <div><div class="t">17:00 · Gym</div><h3>Every set, every record.</h3><p>Build the workout as you go. Personal records and progressive overload for each lift, a rest timer, runs and benchmarks. Planned rest days count too.</p><a href="app.html#gym">Open the gym</a></div></article>
+  <article class="step"><figure><img src="images/site/foyer-900.webp" srcset="images/site/foyer-900.webp 900w, images/site/foyer.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="Limestone entrance hall with a round stone table and a floating staircase"></figure>
+    <div><div class="t">21:00 · Hallway</div><h3>Close the day out.</h3><p>Tick off the habits that matter, log the money that moved, and see how many rooms you looked after. Then switch the lights off.</p><a href="app.html#hallway">Open the hallway</a></div></article>
+</div></section>
+
+<!-- Pricing -->
+<style>
+.pricing{padding:120px 0;border-top:1px solid var(--line)}
+.p-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.pricing h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02}
+.bill{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.bill button{border:0;background:none;color:var(--muted);height:36px;padding:0 16px;border-radius:999px;font:14px var(--sans);cursor:pointer}
+.bill button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.plan-c{background:var(--bg);padding:36px;display:flex;flex-direction:column}
+.plan-c h3{font-size:15px;font-weight:600;margin:0}
+.plan-c .who{color:var(--muted);font-size:14px;margin:4px 0 28px}
+.price{font:400 56px/1 var(--mono);letter-spacing:-.04em}
+.price small{font:15px var(--sans);color:var(--muted);letter-spacing:0;margin-left:6px}
+.plan-c .sub{color:var(--faint);font-size:13px;margin:10px 0 28px;min-height:20px}
+.plan-c ul{list-style:none;margin:0 0 32px;padding:0;font-size:14.5px}
+.plan-c li{padding:10px 0;border-top:1px solid var(--line)}
+.plan-c .btn{margin-top:auto;justify-content:center}
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:40px;font-size:14px;color:var(--muted)}
+.terms b{display:block;color:var(--fg);font-weight:500;margin-bottom:4px}
+@media(max-width:860px){.plans,.terms{grid-template-columns:1fr}.pricing{padding:80px 0}.plan-c{padding:28px}}
+</style>
+<section class="pricing" id="pricing"><div class="wrap">
+  <div class="p-head"><h2>Membership.</h2>
+    <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Annual</button></div></div>
+  <div class="plans">
+    <div class="plan-c"><h3>Command Centre</h3><p class="who">The full residence.</p>
+      <div class="price" data-m="€4.99" data-y="€39.99"><span>€4.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <p class="sub">7-day free trial</p>
+      <ul><li>Kitchen, gym, bedroom, office and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, savings and habits</li></ul>
+      <a class="btn" href="https://the-command-centre.whop.site">Start free trial</a></div>
+    <div class="plan-c"><h3>Command Centre Trader</h3><p class="who">Everything, plus the trading room.</p>
+      <div class="price" data-m="€7.99" data-y="€59.99"><span>€7.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <p class="sub">&nbsp;</p>
+      <ul><li>Everything in Command Centre</li><li>Trading journal in R</li><li>Win rate, average R and equity curve</li><li>No-trade day tracking</li></ul>
+      <a class="btn ghost" href="https://the-command-centre-1.whop.site">Get Trader</a></div>
+  </div>
+  <div class="terms">
+    <div><b>Payments by Whop</b>Checkout, billing and receipts are handled securely by Whop.</div>
+    <div><b>Cancel from your account</b>Manage or cancel your membership any time from your Whop account.</div>
+    <div><b>Private by design</b>What you log stays in your browser. Export a backup whenever you like.</div>
+  </div>
+</div></section>
+
+<!-- About -->
+<style>
+.about{padding:120px 0;border-top:1px solid var(--line)}
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.about h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02}
+.about p{color:var(--muted);font-size:17px;margin:0 0 16px;max-width:48ch}
+.about .sig{color:var(--fg);margin-top:24px}
+@media(max-width:860px){.about .wrap{grid-template-columns:1fr;gap:24px}.about{padding:80px 0}}
+</style>
+<section class="about" id="about"><div class="wrap">
+  <h2>Built by someone who needed it.</h2>
+  <div>
+    <p>I was tracking training in one app, food in another, money in a spreadsheet and habits on paper. None of it gave me a straight answer to the only question that mattered: did I look after today?</p>
+    <p>Command Centre is the answer I built for myself. A calm, private place where every part of your day has a room, and nothing is louder than it needs to be.</p>
+    <p class="sig">Céilim Treacy, founder · Ireland</p>
+  </div>
+</div></section>
+
+<!-- Footer -->
+<style>
+footer{border-top:1px solid var(--line);padding:64px 0 40px;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px}
+footer h4{font-size:13px;font-weight:500;color:var(--faint);margin:0 0 12px}
+footer a{display:block;text-decoration:none;color:var(--muted);padding:4px 0}
+footer a:hover{color:var(--fg)}
+footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--faint);font-size:13px;padding-top:32px;margin-top:16px;border-top:1px solid var(--line)}
+@media(max-width:760px){footer .wrap{grid-template-columns:1fr 1fr}}
+</style>
+<footer><div class="wrap">
+  <div><a class="mark" href="#top" style="color:var(--fg)"><i aria-hidden="true"></i>Command Centre</a><p style="color:var(--muted);max-width:30ch;margin-top:12px">Your personal operating system.</p></div>
+  <div><h4>Product</h4><a href="#residence">Residence</a><a href="#day">How it works</a><a href="#pricing">Pricing</a><a href="app.html">Open the app</a></div>
+  <div><h4>Company</h4><a href="#about">About</a><a href="app.html">The app</a></div>
+  <div><h4>Account</h4><a href="https://the-command-centre.whop.site">Sign in</a><a href="https://the-command-centre.whop.site">Manage membership</a></div>
+  <div class="base"><span>© 2026 Command Centre. All rights reserved.</span><span>Made in Ireland</span></div>
+</div></footer>
+
+<script>
+{
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const ROOMS = [
+    ['kitchen', '01', 'Kitchen', 'Nutrition', 22, 24],
+    ['gym', '02', 'Gym', 'Training', 51, 17],
+    ['bedroom', '03', 'Bedroom', 'Sleep', 80, 26],
+    ['office', '04', 'Office', 'Money', 21, 64],
+    ['trading', '05', 'Trading room', 'Journal', 79, 62],
+    ['hallway', '06', 'Hallway', 'Habits', 50, 52]
+  ];
+  document.getElementById('pins').innerHTML = ROOMS.map(([id, n, name, , x, y]) =>
+    `<a class="pin" href="app.html#${id}" style="left:${x}%;top:${y}%"><b>${n}</b><span>${name}</span></a>`).join('');
+  document.getElementById('roomList').innerHTML = ROOMS.map(([id, n, name, d]) =>
+    `<a href="app.html#${id}"><span class="k">${n}</span><span class="n">${name}</span><span class="d">${d}</span></a>`).join('');
+
+  const btns = document.querySelectorAll('.bill button');
+  btns.forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.b;
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('.price').forEach(p => { p.querySelector('span').textContent = p.dataset[k]; const s = p.querySelector('small'); s.textContent = s.dataset[k]; });
+  }));
+}
+</script>
 </body>
 </html>

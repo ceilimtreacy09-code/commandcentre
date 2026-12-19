@@ -13,7 +13,9 @@ Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push bac
 ## Files
 
 ```
-index.html          page shell: top bar, stage, panel, room dock
+index.html          public homepage (hero, residence map, a day in the house, pricing, about)
+app.html            the app shell: top bar, stage, panel, room dock
+images/site/        photoreal renders for the website (exterior, residence cutaway, foyer, kitchen, gym, bedroom)
 css/styles.css      all styles (design tokens at the top)
 js/app.js           everything else: data, rooms, hotspots, views, events
 images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
@@ -69,4 +71,5 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Office laptop and trading monitors show small logos. Regenerate without them.
 - Progress photos (needs IndexedDB, never localStorage).
 - Mirror and treadmill objects need a regenerated gym image if wanted; currently Mat = progress, Shoes = running.
-- Whop checkout embed on a separate landing page (not inside the dashboard).
+- Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing: Core €4.99/month or €39.99/year with 7-day trial; Trader €7.99/month or €59.99/year. Never change prices without the founder.
+- Remaining pages from the full brief: product, journal, changelog, roadmap, help, contact, status, privacy, terms, cookies.
