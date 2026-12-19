@@ -1,0 +1,64 @@
+# Command Centre 2.0
+
+A personal discipline dashboard where **the home is the interface**. Each part of the day is a room, shown as a photoreal isometric render. Tap an object in the room and the camera zooms in and opens that tool.
+
+Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push back when something is a bad idea.
+
+## Stack
+
+- Plain HTML, CSS and JavaScript. **No framework, no build step.** Open `index.html` to run it.
+- Deploys as a static site (Vercel or GitHub Pages).
+- Data lives in `localStorage` under the key `cc.rooms.v1`. Export / Import buttons save and restore it as JSON. Nothing is sent anywhere.
+
+## Files
+
+```
+index.html          page shell: top bar, stage, panel, room dock
+css/styles.css      all styles (design tokens at the top)
+js/app.js           everything else: data, rooms, hotspots, views, events
+images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
+```
+
+## How `js/app.js` is organised
+
+- `TARGET` — daily targets (kcal, protein, water, sleep, savings goal).
+- `ROOMS` — the six rooms in order: kitchen, gym, bedroom, office, trading, hallway.
+- `SPOTS` — hotspots per room. `x` / `y` are **percentages of the image**, so they hold at any size.
+- `HANDLED` — the rule for when each room is "handled" today. This drives the lights (dimmed vs full brightness), the room tag and the score in the top bar.
+- `LIVE` — the one live number shown under each room in the dock.
+- `V` — views. Every room id and every hotspot id has an entry with `html()` and an optional `wire()` that hooks up its events after render.
+- `pill()` / `wirePill()` — the dot-pill slider. Every slider uses it.
+
+### Adding a hotspot
+1. Add `{ id, x, y, label }` to the room in `SPOTS`.
+2. Add a view with the same `id` to `V`.
+
+### Adding a room
+1. Generate the image with the same style as the others (see `docs/room-image-brief.md`), save as `images/rooms/<id>.webp` plus a 240px `<id>-thumb.webp`.
+2. Add it to `ROOMS`, `SPOTS`, `HANDLED`, `LIVE` and give it an overview view in `V`.
+
+## Design rules — do not break these
+
+- **Two colours only:** near-black `#171716` and warm stone `#ECE9E2`. All greys are one mixed into the other with `color-mix`. The room images bring the only other tones (oak, jute).
+- **No accent colours, no gradients, no glow, no neon, no glassmorphism, no stacked shadows.** If it looks like an AI landing page, it's wrong.
+- Dark mode is the default; light mode swaps the two colours.
+- One typeface: **Geist**. Numbers use **Geist Mono** with tabular figures.
+- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96 px.
+- Labels are small uppercase, letter-spaced, separated by ` · `.
+- No emoji, no fake names, no sample data. Empty states are short and honest.
+- Motion is calm: ease-out, no bounce, nothing looping except the faint hotspot ring. Always respect `prefers-reduced-motion`.
+- Images are separate files. **Never embed images as base64.**
+
+## Working agreements
+
+- Keep it dependency-free unless there's a strong reason.
+- Test every change at 1440px and 390px wide, in dark and light mode.
+- Don't add logins, payment or bank connections inside the app. External tools (Revolut, Stripe, TradingView) are plain links that open in a new tab.
+- Keep the room images untouched; fix image problems by regenerating them, not with CSS filters.
+
+## Known to-dos
+
+- Kitchen image has warmer walls than the other five. Regenerate it to match the gym.
+- Office laptop and trading monitors show small logos. Regenerate without them.
+- Settings screen for editing `TARGET` values in the app.
+- Whop checkout embed on a separate landing page (not inside the dashboard).
