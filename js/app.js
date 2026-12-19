@@ -576,10 +576,10 @@ function wireChecklist() {}
 const WDEF = () => ({
   enabled: false, consentAt: null, noScore: false, flare: false, flareDays: [],
   days: {}, comfort: ['Heat pack on the sore spots', 'Lie down for 20 minutes', 'Warm drink and quiet', 'Text someone instead of calling'],
-  commits: [], spoons: {}, food: [], week: {}, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
+  commits: [], spoons: {}, food: [], week: {}, cust: { hidden: [], tiles: ['checkin', 'energy', 'appts', 'meds', 'flare'], greet: '', start: 'home' }, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
   cycle: { on: false, meno: false, periods: [], days: {} }
 });
-S.well = Object.assign(WDEF(), S.well || {});
+S.well = Object.assign(WDEF(), S.well || {}); S.well.cust = Object.assign(WDEF().cust, S.well.cust || {});
 const W = S.well;
 const SYM = [['pain', 'Pain'], ['fatigue', 'Fatigue'], ['fog', 'Brain fog'], ['stiff', 'Muscle stiffness'], ['head', 'Headache'], ['sleepq', 'Sleep quality'], ['stress', 'Stress'], ['digest', 'Digestive symptoms'], ['sensory', 'Sensory sensitivity']];
 const SYM_GROUPS = [['Body', ['pain', 'stiff', 'head']], ['Energy and mind', ['fatigue', 'fog', 'stress', 'sensory']], ['Sleep and digestion', ['sleepq', 'digest']]];
@@ -625,6 +625,22 @@ LIVE.wellbeing = () => !W.enabled ? 'Optional' : W.flare ? 'Flare mode on' : wda
 
 const WLIST = [['today', 'Sanctuary', 'lounge'], ['energy', 'Recovery Suite', 'suite'], ['movement', 'Movement Studio', 'spa'], ['nourish', 'Wellness Kitchen', 'kitchen'], ['meds', 'Consultation Room', 'entry'], ['garden', 'Garden Retreat', 'garden'], ['cycle', 'Cycle', 'suite'], ['journal', 'Journal', 'lounge'], ['insights', 'Insights', 'kitchen2'], ['privacy', 'Comfort', 'lobby']];
 const WELL = () => S.mode === 'wellness';
+const WSPOTS = {
+  nourish: [{ id: 'k-fridge', x: 79, y: 36, label: 'Food log', act: () => { TAB.nourish = 'log'; OPEN.meal = null; renderPanel(); $('#fName')?.focus(); } },
+            { id: 'k-island', x: 40, y: 62, label: '10 easy meals', act: () => { TAB.nourish = 'meals'; OPEN.meal = null; renderPanel(); } },
+            { id: 'k-bowl', x: 55, y: 47, label: 'Week plan', act: () => { TAB.nourish = 'week'; OPEN.meal = null; renderPanel(); } }],
+  garden: [{ id: 'g-candle', x: 45, y: 59, label: 'Breathe with me', act: () => $('#bStart')?.click() },
+           { id: 'g-bench', x: 9, y: 58, label: 'Rest for 10 minutes', act: () => document.querySelector('[data-rest="600"]')?.click() },
+           { id: 'g-pond', x: 92, y: 66, label: 'A quiet minute', act: () => $('#panel').scrollTo({ top: $('#panel').scrollHeight, behavior: 'smooth' }) }],
+  energy: [{ id: 'e-chair', x: 18, y: 68, label: 'Log a rest break', act: () => $('#restAdd')?.click() },
+           { id: 'e-tea', x: 67, y: 63, label: 'Plan an activity', act: () => $('#aName')?.focus() },
+           { id: 'e-bed', x: 89, y: 53, label: 'Energy I have', act: () => $('#spn')?.focus() }],
+  movement: [{ id: 'm-tree', x: 75, y: 33, label: 'Gentle stretches', act: () => $('#panel').scrollTo({ top: 0, behavior: 'smooth' }) },
+             { id: 'm-mat', x: 94, y: 52, label: 'Log movement', act: () => $('#mvMins')?.focus() }],
+  meds: [{ id: 'c-door', x: 57, y: 42, label: 'Add an appointment', act: () => $('#apWho')?.focus() },
+         { id: 'c-books', x: 42, y: 30, label: 'Questions for my doctor', act: () => $('#qNew')?.focus() }]
+};
+let WSPOT = null;
 const RETREAT = () => WELL() && W.enabled && !W.simple;
 const ARCH = [
   ['today', 'The Sanctuary', 5, 155, 172, 365], ['energy', 'Recovery Suite', 203, 185, 149, 310], ['movement', 'Movement Studio', 376, 200, 146, 285],
@@ -634,13 +650,19 @@ const SIDE_NAV = [
   ['Spaces', [['home', 'Home', 'house'], ['today', 'The Sanctuary', 'flower-lotus'], ['energy', 'Recovery Suite', 'moon'], ['movement', 'Movement Studio', 'person-simple-walk'], ['nourish', 'Wellness Kitchen', 'bowl-food'], ['meds', 'Consultation Room', 'calendar-plus'], ['garden', 'Garden Retreat', 'leaf']]],
   ['Your records', [['cycle', 'Cycle', 'drop'], ['journal', 'Journal', 'book-open-text'], ['insights', 'Insights', 'chart-line']]]
 ];
+const TILES = {
+  checkin: ['today', 'Symptom check-in', 'heart'], energy: ['energy', 'Energy & pacing', 'battery-charging'], appts: ['meds', 'Appointments', 'calendar-dots'],
+  meds: ['meds', 'Medication', 'pill'], flare: ['flare', 'Flare-up support', 'leaf'], food: ['nourish', 'Food log', 'bowl-food'], breathe: ['garden', 'Breathe', 'wind'],
+  journal: ['journal', 'Journal', 'book-open-text'], move: ['movement', 'Gentle movement', 'person-simple-walk'], cycle: ['cycle', 'Cycle', 'drop']
+};
+const ADESC = { today: 'Check in with a body map, track symptoms and switch on flare mode.', energy: 'Pace your energy, plan rest and notice overexertion.', movement: 'Gentle stretches and a movement log, only if it feels right.', nourish: 'A simple food log, ten easy comfort meals and a week plan.', meds: 'Medication, appointments, questions and a report for your doctor.', garden: 'Breathing, a relaxation timer and a quiet minute.' };
 function renderRetreat() {
   const on = RETREAT(), t = TAB.well || 'home';
   document.body.classList.toggle('retreat', on);
   if (!on) { $('#wside').innerHTML = ''; $('#whome').innerHTML = ''; document.body.classList.remove('athome'); return; }
   document.body.classList.toggle('athome', t === 'home');
   $('#wside').innerHTML = `<a class="wbrand" href="wellness.html"><i class="ph-light ph-leaf"></i><span>Command Centre<b>Wellness</b></span></a>` +
-    SIDE_NAV.map(([g, items]) => `<div class="sg">${g}</div><nav>${items.map(([id, l, ic]) => `<button data-wtab="${id}" aria-current="${id === t}"><i class="ph-light ph-${ic}"></i><span>${l}</span></button>`).join('')}</nav>`).join('') +
+    SIDE_NAV.map(([g, items]) => `<div class="sg">${g}</div><nav>${items.filter(i => i[0] === 'home' || !W.cust.hidden.includes(i[0])).map(([id, l, ic]) => `<button data-wtab="${id}" aria-current="${id === t}"><i class="ph-light ph-${ic}"></i><span>${l}</span></button>`).join('')}</nav>`).join('') +
     `<div class="sfoot"><button data-flarequick class="${W.flare ? 'on' : ''}"><i class="ph-light ph-leaf"></i><span>${W.flare ? 'Flare mode on' : 'Flare mode'}</span></button>
      <button data-layout><i class="ph-light ph-layout"></i><span>Simple view</span></button>
      <button data-wtab="privacy" aria-current="${t === 'privacy'}"><i class="ph-light ph-gear-six"></i><span>Settings</span></button></div>`;
@@ -649,9 +671,9 @@ function renderRetreat() {
   const next = [...W.appts].filter(a => a.date >= K).sort((a, b) => a.date.localeCompare(b.date))[0];
   const status = W.flare ? 'Flare mode is on. Go gently today.' : wday().pain != null ? `You’ve checked in today. Pain ${wday().pain}/10.` : 'You haven’t checked in yet today. No rush.';
   $('#whome').innerHTML = `<div class="hall"><img src="images/site/wellness-hall.webp" srcset="images/site/wellness-hall-900.webp 900w, images/site/wellness-hall.webp 1440w" sizes="(max-width:900px) 100vw, 1200px" width="1440" height="665" alt="The Wellness Centre hall with six arched rooms around a garden doorway">` +
-    ARCH.map(([id, name, x, y, w, h]) => `<button class="arch" data-wtab="${id}" style="left:${x / 14.4}%;top:${y / 6.65}%;width:${w / 14.4}%;height:${h / 6.65}%" aria-label="Enter ${name}"><span>Enter</span></button>`).join('') + `</div>
-    <div class="hbar"><div class="welcome"><div class="wt"><i class="ph-light ph-sun"></i><h2>Welcome</h2></div><p>Your personal wellness space. Move at your own pace, on your own terms.</p><p class="st">${status}${due ? ` · ${due} medication${due > 1 ? 's' : ''} due` : ''}${next ? ` · Next appointment ${shortDate(next.date)}` : ''}</p></div>
-    <div class="qt">${[['today', 'Symptom check-in', 'heart'], ['energy', 'Energy & pacing', 'battery-charging'], ['meds', 'Appointments', 'calendar-dots'], ['meds', 'Medication', 'pill'], ['flare', W.flare ? 'Flare mode on' : 'Flare-up support', 'leaf']].map(([id, l, ic]) => `<button ${id === 'flare' ? 'data-flarequick' : `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${l}</button>`).join('')}</div></div>`;
+    ARCH.filter(a => !W.cust.hidden.includes(a[0])).map(([id, name, x, y, w, h]) => `<button class="arch" data-wtab="${id}" data-arch="${id}" data-ax="${(x + w / 2) / 14.4}" data-ay="${(y + h / 2) / 6.65}" style="left:${x / 14.4}%;top:${y / 6.65}%;width:${w / 14.4}%;height:${h / 6.65}%" aria-label="Enter ${name}"><span>Enter</span></button>`).join('') + `</div>
+    <div class="hbar"><div class="welcome" id="welcome"><div class="wt"><i class="ph-light ph-sun"></i><h2>${W.cust.greet ? 'Welcome, ' + esc(W.cust.greet) : 'Welcome'}</h2></div><p id="wdesc">Your personal wellness space. Move at your own pace, on your own terms.</p><p class="st">${status}${due ? ` · ${due} medication${due > 1 ? 's' : ''} due` : ''}${next ? ` · Next appointment ${shortDate(next.date)}` : ''}</p></div>
+    <div class="qt">${W.cust.tiles.map(k => TILES[k]).filter(Boolean).map(([id, l, ic]) => `<button ${id === 'flare' ? 'data-flarequick' : `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${id === 'flare' && W.flare ? 'Flare mode on' : l}</button>`).join('')}</div></div>`;
 }
 const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Comfort & privacy']], TAB.well || 'today');
 const WV = {
@@ -742,7 +764,13 @@ const WV = {
       `<p class="sub">Weather patterns need a reliable weather source, which isn’t connected yet.</p>`;
   },
   privacy() {
-    return `<div class="block"><p class="sub">Your wellbeing records are stored only in this browser on this device. They are never sent, sold or used for advertising. Command Centre does not diagnose, prescribe or treat any condition. Talk to your doctor about your health.</p></div>
+    const SP = WLIST.filter(x => x[0] !== 'privacy');
+    return block('Make it yours', `<div class="gap">
+        <label class="trow" style="grid-template-columns:1fr 200px"><span>Name in the welcome</span><input class="field" id="cGreet" maxlength="24" placeholder="Optional" value="${esc(W.cust.greet)}"></label>
+        <label class="trow" style="grid-template-columns:1fr 200px"><span>Open on</span><select class="field" id="cStart">${[['home', 'Home (the hall)'], ...SP.map(x => [x[0], x[1]])].map(([v, l]) => `<option value="${v}" ${W.cust.start === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <div><div class="sub" style="margin:6px 0 10px">Spaces to show</div><div class="chips">${SP.map(([id, l]) => `<button class="chip" data-hide="${id}" aria-pressed="${!W.cust.hidden.includes(id)}">${l}</button>`).join('')}</div></div>
+        <div><div class="sub" style="margin:6px 0 10px">Home shortcuts · pick up to five</div><div class="chips">${Object.entries(TILES).map(([k, t]) => `<button class="chip" data-tile="${k}" aria-pressed="${W.cust.tiles.includes(k)}">${t[1]}</button>`).join('')}</div></div></div>`) +
+      `<div class="block"><p class="sub">Your wellbeing records are stored only in this browser on this device. They are never sent, sold or used for advertising. Command Centre does not diagnose, prescribe or treat any condition. Talk to your doctor about your health.</p></div>
       <div class="block gap">${toggle('noScoreT', 'Turn off scores and room lights everywhere', W.noScore)}
         ${toggle('calmT', 'Reduce motion across the app', W.calm)}
         ${toggle('simpleT', 'Simple layout (no hall, rooms along the bottom)', W.simple)}
@@ -846,7 +874,7 @@ V.wellbeing = {
        <div class="block"><button class="btn" id="wOn" disabled>Turn on Wellbeing</button></div>`;
     const t = TAB.well && TAB.well !== 'home' ? TAB.well : 'today';
     const lab = WLIST.find(x => x[0] === t)[1];
-    const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Rest and energy. Spend what you have, not what you wish you had.'], movement: ['Move gently.', 'Only what feels right today.'], garden: ['Breathe.', 'Relaxation, breathing and a quiet minute.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Consultation Room.', 'Medication, appointments and a report for your doctor.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Comfort and privacy.', 'Make the screen easier, and control your data.'] }[t];
+    const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Rest and energy. Spend what you have, not what you wish you had.'], movement: ['Move gently.', 'Only what feels right today.'], garden: ['Breathe.', 'Relaxation, breathing and a quiet minute.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Consultation Room.', 'Medication, appointments and a report for your doctor.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Settings.', 'Make it yours, make the screen easier, and control your data.'] }[t];
     return head(`Command Centre Wellness · ${lab}`, H[0], H[1]) + WV[t]();
   },
   wire() {
@@ -905,6 +933,8 @@ V.wellbeing = {
     }
     if (t === 'privacy') {
       on('#noScoreT', () => { W.noScore = !W.noScore; commit(); renderPanel(); });
+      $('#cGreet').oninput = e => { W.cust.greet = e.target.value.trim(); save(); };
+      $('#cStart').onchange = e => { W.cust.start = e.target.value; commit('Saved'); };
       on('#simpleT', () => { W.simple = !W.simple; commit(); renderStage(); renderPanel(); renderDock(); });
       on('#calmT', () => { W.calm = !W.calm; applyComfort(); commit(); renderPanel(); });
       $$('[data-soft]').forEach(b => b.onclick = () => { W.soft = +b.dataset.soft; applyComfort(); commit(); renderPanel(); });
@@ -919,6 +949,15 @@ const addToList = ids => { let n = 0; ids.forEach(id => MEALS.find(m => m.id ===
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const applyComfort = () => { const r = document.documentElement; r.dataset.soft = W.soft || 0; r.classList.toggle('calm', !!W.calm); };
 
+/* Hall: hover an arch to preview it in the welcome card; clicking zooms into the arch */
+document.addEventListener('mouseover', e => { const a = e.target.closest?.('[data-arch]'); const d = $('#wdesc'); if (!d) return;
+  if (a) { const n = ARCH.find(x => x[0] === a.dataset.arch); d.innerHTML = `<b>${n[1]}</b> · ${ADESC[n[0]]}`; $('#welcome').classList.add('peek'); }
+  else if (e.target.closest?.('.hall') === null && $('#welcome').classList.contains('peek')) { d.textContent = 'Your personal wellness space. Move at your own pace, on your own terms.'; $('#welcome').classList.remove('peek'); } });
+document.addEventListener('click', e => { const a = e.target.closest('[data-arch]'); if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches || W.calm) return;
+  e.stopImmediatePropagation(); const hall = a.closest('.hall'), img = hall.querySelector('img'); hall.classList.add('zooming');
+  img.style.transformOrigin = `${a.dataset.ax}% ${a.dataset.ay}%`; img.style.transform = 'scale(2.4)';
+  setTimeout(() => { TAB.well = a.dataset.arch; WSPOT = null; renderStage(); renderPanel(); renderDock(); }, 520); }, true);
+
 /* Clicks inside the wellbeing room */
 document.addEventListener('click', e => {
   const t = e.target, q = a => t.closest(`[${a}]`); let x;
@@ -926,7 +965,10 @@ document.addEventListener('click', e => {
   if (x = q('data-later')) { const c = W.commits.find(y => y.id === x.dataset.later); const d = new Date(); d.setDate(d.getDate() + 1); c.day = dk(d); commit('Moved to tomorrow'); renderPanel(); return; }
   if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
   if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
-  if (x = q('data-wtab')) { TAB.well = x.dataset.wtab; OPEN.meal = null; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-wtab')) { WSPOT = null; TAB.well = x.dataset.wtab; OPEN.meal = null; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-hide')) { const id = x.dataset.hide, h = W.cust.hidden, i = h.indexOf(id); if (i > -1) h.splice(i, 1); else { if (WLIST.filter(y => y[0] !== 'privacy' && !h.includes(y[0])).length <= 1) return toast('Keep at least one space'); h.push(id); } commit(); renderStage(); renderPanel(); renderDock(); return; }
+  if (x = q('data-tile')) { const t = W.cust.tiles, i = t.indexOf(x.dataset.tile); if (i > -1) t.splice(i, 1); else { if (t.length >= 5) return toast('Five shortcuts at most'); t.push(x.dataset.tile); } commit(); renderPanel(); return; }
+  if (x = q('data-wspot')) { const h = Object.values(WSPOTS).flat().find(y => y.id === x.dataset.wspot); WSPOT = WSPOT === h.id ? null : h.id; renderStage(); if (WSPOT) h.act(); return; }
   if (x = q('data-layout')) { W.simple = !W.simple; if (!W.simple) TAB.well = 'home'; commit(W.simple ? 'Simple view' : 'Retreat view'); renderStage(); renderPanel(); renderDock(); return; }
   if (x = q('data-flarequick')) { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); if (W.flare) TAB.well = 'today'; renderStage(); renderPanel(); return; }
   if (x = q('data-mode')) { setMode(x.dataset.mode); return; }
@@ -964,8 +1006,10 @@ function renderStage() {
   $('#crumb').textContent = wb ? `Wellness Centre · ${r.sec}` : `${r.n} · ${r.name} · ${r.sec}`;
   document.title = `Command Centre — ${r.name}`;
   const wt = TAB.well && TAB.well !== 'home' ? TAB.well : 'today', wimg = (WLIST.find(x => x[0] === wt) || WLIST[0])[2];
-  $('#spots').innerHTML = wb ? (W.enabled && wt === 'today' ? bodyMap() : `<img class="wbphoto" src="images/site/wellbeing-${W.enabled ? wimg : 'lounge'}-900.webp" alt="A calm, sunlit wellness lounge with soft chairs and plants">`) : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
-  const s = SPOTS[room].find(x => x.id === spot), sc = $('#scene');
+  const wsp = W.enabled ? (WSPOTS[wt] || []) : [];
+  $('#spots').innerHTML = wb ? (W.enabled && wt === 'today' ? bodyMap() : `<img class="wbphoto" src="images/site/wellbeing-${W.enabled ? wimg : 'lounge'}-900.webp" alt="A calm, sunlit wellness lounge with soft chairs and plants">` +
+    wsp.map(h => `<button class="hs ${WSPOT === h.id ? 'active' : ''}" style="left:${h.x}%;top:${h.y}%" data-wspot="${h.id}" aria-label="${h.label}"><span>${h.label}</span></button>`).join('')) : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
+  const s = wb ? (WSPOTS[wt] || []).find(x => x.id === WSPOT) : SPOTS[room].find(x => x.id === spot), sc = $('#scene');
   const z = s && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.55 : 1;
   if (s) sc.style.transformOrigin = `${s.x}% ${s.y}%`;
   sc.style.transform = `scale(${z})`; sc.style.setProperty('--z', z);
@@ -976,7 +1020,7 @@ function renderStage() {
 function renderDock() {
   if (WELL()) {
     const t = TAB.well || 'today';
-    $('#dock').innerHTML = '<span class="lbl lab">Wellness</span>' + (W.enabled ? (W.simple ? WLIST : [['home', 'Home', 'lobby'], ...WLIST]) : WLIST.slice(0, 1)).map(([id, name, img], i) => `<button class="room" data-wtab="${id}" aria-current="${id === t}"><img src="images/site/wellbeing-${img}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${pad(i + 1)}</span><br><span class="nm">${name}</span></span></button>`).join('');
+    $('#dock').innerHTML = '<span class="lbl lab">Wellness</span>' + (W.enabled ? (W.simple ? WLIST : [['home', 'Home', 'lobby'], ...WLIST]).filter(x => x[0] === 'privacy' || !W.cust.hidden.includes(x[0])) : WLIST.slice(0, 1)).map(([id, name, img], i) => `<button class="room" data-wtab="${id}" aria-current="${id === t}"><img src="images/site/wellbeing-${img}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${pad(i + 1)}</span><br><span class="nm">${name}</span></span></button>`).join('');
     return;
   }
   $('#dock').innerHTML = '<span class="lbl lab">Rooms</span>' + ROOMS.map(r => {
@@ -991,7 +1035,7 @@ function go(s) {
   if (window.innerWidth <= 900 && s) $('#panel').scrollIntoView({ behavior: 'smooth' });
 }
 function setMode(m) {
-  S.mode = m; save(); spot = null; if (m === 'wellness') TAB.well = 'home';
+  S.mode = m; save(); spot = null; if (m === 'wellness') TAB.well = W.cust.start || 'home';
   applyTheme();
   document.body.classList.toggle('wellmode', m === 'wellness');
   const p = $('#plate'); p.classList.add('swap');
@@ -1044,7 +1088,7 @@ document.addEventListener('click', e => {
   if (d && WDEL[d.dataset.del]) { WDEL[d.dataset.del](d.dataset.id); commit('Removed'); renderPanel(); return; }
   if (d) { const arr = DEL[d.dataset.del]; S[arr] = S[arr].filter(x => x.id !== d.dataset.id); commit('Removed'); renderPanel(); }
 });
-$('#back').onclick = () => go(null);
+$('#back').onclick = () => { if (WELL()) { WSPOT = null; renderStage(); } else go(null); };
 document.addEventListener('change', e => {
   const ds = e.target.dataset;
   if (ds.target) { const v = +e.target.value; if (v > 0) { TARGET[ds.target] = v; commit('Target saved'); } return; }
@@ -1059,6 +1103,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'Escape' && WELL() && WSPOT) { WSPOT = null; renderStage(); }
   if (e.key === 'Escape' && spot) go(null);
   if (WELL()) { if (/^[1-9]$/.test(e.key) && W.enabled && WLIST[+e.key - 1]) { TAB.well = WLIST[+e.key - 1][0]; renderStage(); renderPanel(); renderDock(); } return; }
   if (/^[1-6]$/.test(e.key)) pick(ROOMS[+e.key - 1].id);
@@ -1070,7 +1115,7 @@ addEventListener('resize', () => $$('.pill input').forEach(el => el.dispatchEven
 
 /* Theme + backup */
 const curTheme = () => WELL() ? (S.wtheme || 'light') : S.theme;
-const applyTheme = () => { document.documentElement.dataset.theme = curTheme(); $('#theme').textContent = curTheme() === 'dark' ? 'Light' : 'Dark'; };
+const applyTheme = () => { document.documentElement.dataset.theme = curTheme(); $('#theme').setAttribute('aria-checked', curTheme() === 'dark'); };
 $('#theme').onclick = () => { const n = curTheme() === 'dark' ? 'light' : 'dark'; if (WELL()) S.wtheme = n; else S.theme = n; save(); applyTheme(); };
 $('#exportBtn').onclick = () => {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), download: `command-centre-${K}.json` });
@@ -1097,7 +1142,7 @@ function chooser() {
 /* Boot */
 applyTheme();
 const hash = location.hash.slice(1); if (hash === 'wellness' || hash === 'wellbeing') S.mode = 'wellness'; else if (ROOMS.some(r => r.id === hash)) { room = hash; S.mode = 'command'; }
-if (WELL()) { room = 'wellbeing'; document.body.classList.add('wellmode'); TAB.well = 'home'; }
+if (WELL()) { room = 'wellbeing'; document.body.classList.add('wellmode'); TAB.well = W.cust.start || 'home'; }
 applyTheme();
 document.body.classList.toggle('flare', W.flare); applyComfort();
 const r0 = ROOMS.find(x => x.id === room); if (!WELL()) { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }

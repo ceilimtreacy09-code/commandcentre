@@ -347,3 +347,16 @@ body.retreat .wside{padding:20px 12px 16px}
 .sgroup .pill .fill{width:calc(30px + (100% - 30px) * var(--f,0))}
 .sgroup .pill .fill::after{right:8px;width:14px;height:14px;margin-top:-7px}
 .sgroup .ticks{margin-bottom:12px}
+
+.themesw{display:inline-flex;align-items:center;border:0;background:none;padding:0;cursor:pointer}
+.sw-t{position:relative;width:58px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--surface, transparent);display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.sw-t svg{width:13px;height:13px;fill:none;stroke:var(--muted);stroke-width:1.4;stroke-linecap:round;position:relative;z-index:1;transition:stroke .2s}
+.sw-t i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--fg);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.themesw[aria-checked="true"] .sw-t i{transform:translateX(28px)}
+.themesw[aria-checked="false"] .sun,.themesw[aria-checked="true"] .moon{stroke:var(--bg)}
+.hall img{transition:transform .55s cubic-bezier(.5,0,.2,1)}
+.hall.zooming .arch{opacity:0}
+.welcome{transition:border-color .2s}
+.welcome.peek{border-color:var(--fg)}
+.welcome #wdesc b{color:var(--fg);font-weight:500}
+.plate.wb .hs{z-index:3}

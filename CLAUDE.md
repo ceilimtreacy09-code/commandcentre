@@ -91,3 +91,7 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - One-click "Simple view / Retreat view" button in the top bar and sidebar footer (W.simple). Sidebar grouped: Spaces, Your records, footer with Flare mode, Simple view, Settings. Sanctuary sliders grouped: Body, Energy and mind, Sleep and digestion.
 - Wellness dashboard ("retreat" layout, default): left sidebar like the founder's mockup, Home = the Wellness hall image (images/site/wellness-hall.webp, cropped from the mockup so no fake UI remains) with six clickable arches, a Welcome card with today's status, and five quick tiles. Comfort → "Simple layout" switches back to the bottom dock. Phones always use the dock.
 - Space images: Sanctuary body map; Recovery Suite = wellbeing-suite; Movement = spa; Kitchen = wellbeing-kitchen; Consultation = entry; Garden = wellbeing-garden.
+- Light/dark is a sliding switch (sun/moon) in the app top bar and on both site pages.
+- Wellness spaces have their own hotspots (`WSPOTS`): tap an object, the image zooms and the matching tool opens or starts (e.g. garden candle starts breathing, kitchen fridge opens the food log).
+- The hall previews each space in the welcome card on hover and zooms into the arch on click.
+- Customisation (Settings → Make it yours, `W.cust`): name in the welcome, which space to open on, which spaces show (hidden ones leave the sidebar, dock and hall), and up to five home shortcuts. Hidden spaces still appear in the hall picture because the arches are part of the image.
