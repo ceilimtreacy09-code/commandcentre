@@ -13,23 +13,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-/* ===================== CHECKOUT SETTINGS — the only part you need to edit =====================
-   For each plan, paste the Whop plan ID (Dashboard → product → Pricing → open the plan → starts with plan_).
-   With a plan ID, checkout opens inside this page. With only a checkout link, it opens that link.
-   With neither, the button opens the app on this site (nobody is charged).
-   Prices here are display only: the real charge is whatever the Whop plan is set to, so keep them the same. */
-window.CC_CHECKOUT = {
-  currency: '€',
-  trialDays: 7,                       // free trial shown on monthly plans; set 0 for none
-  returnUrl: 'https://ceilimtreacy09-code.github.io/commandcentre/paywall.html',
-  plans: {
-    command:  { name: 'Command Centre',      monthly: { price: 9.99,  planId: '', link: '' }, yearly: { price: 95.90,  planId: '', link: '' } },
-    combined: { name: 'Combined membership', monthly: { price: 14.99, planId: '', link: '' }, yearly: { price: 143.90, planId: '', link: '' } },
-    wellness: { name: 'The Wellness Centre', monthly: { price: 9.99,  planId: '', link: '' }, yearly: { price: 95.90,  planId: '', link: '' } }
-  }
-};
-</script>
+<script src="js/plans.js"></script>
 <style>
 :root{
   --ink:#171716;--ivory:#ECE9E2;
@@ -214,8 +198,8 @@ p{margin:0}
 </style>
 <div class="wrap"><div class="assure">
   <div><svg viewBox="0 0 32 32"><path d="M16 4l10 4v7c0 6.5-4.2 11-10 13-5.8-2-10-6.5-10-13V8z"/><path d="M11.5 16l3 3 6-6"/></svg><p><b>Secure &amp; Private</b><span>Your data is always protected</span></p></div>
-  <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="14" rx="2"/><path d="M2 25h28"/></svg><p><b>Use Anywhere</b><span>Web, tablet &amp; mobile</span></p></div>
-  <div><svg viewBox="0 0 32 32"><path d="M6 11h18l-4-4M26 21H8l4 4"/></svg><p><b>Switch Anytime</b><span>Move between Centres freely</span></p></div>
+  <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="14" rx="2"/><path d="M2 25h28"/></svg><p><b>Use Anywhere</b><span>Web, tablet &amp; mobile. Records stay on each device</span></p></div>
+  <div><svg viewBox="0 0 32 32"><path d="M6 11h18l-4-4M26 21H8l4 4"/></svg><p><b>Switch with Combined</b><span>Move between Centres in one tap</span></p></div>
   <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 13h22M11 4v6M21 4v6M12 18l8 6M20 18l-8 6"/></svg><p><b>Cancel Anytime</b><span>No long-term commitment</span></p></div>
 </div></div>
 
@@ -238,7 +222,7 @@ p{margin:0}
 <section class="faq"><div class="wrap">
   <div><p class="label">Questions</p><h2>Before you join.</h2></div>
   <div>
-    <details><summary>How does the free trial work?</summary><p id="qTrial"></p></details>
+    <details><summary id="qTrialQ">How does the free trial work?</summary><p id="qTrial"></p></details>
     <details><summary>Can I change plan later?</summary><p>Yes. Start with one centre and move to Combined whenever you like, or switch the other way. Changes are handled in your Whop account.</p></details>
     <details><summary>How do I cancel?</summary><p>From your Whop account, under your memberships. Cancelling stops the next payment, and you keep access until the end of the period you’ve paid for.</p></details>
     <details><summary>Who takes the payment?</summary><p>Whop processes checkout, billing and receipts. Command Centre never sees your card details.</p></details>
@@ -324,7 +308,8 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   let period = (q.get('period') === 'yearly' || q.get('plan') === 'annual') ? 'yearly' : 'monthly';
   let chosen = C.plans[q.get('plan')] ? q.get('plan') : 'combined';
   const wasPrice = p => C.plans.command[p].price + C.plans.wellness[p].price;
-  const trialFor = p => (p === 'monthly' ? C.trialDays : 0);
+  const OPEN = C.isOpen();   // false while checkout is off: pricing is a preview, no trial is offered
+  const trialFor = p => (OPEN && p === 'monthly' ? C.trialDays : 0);
   const per = () => period === 'monthly' ? 'month' : 'year';
 
   const paintPlans = () => {
@@ -336,8 +321,8 @@ dialog.co[open]{animation:rise .45s var(--ease)}
       const was = card.querySelector('[data-was]');
       if (was) was.textContent = eur(period === 'monthly' ? wasPrice('monthly') : wasPrice('yearly') / 12);
       card.querySelector('[data-note]').textContent = period === 'monthly'
-        ? (trialFor('monthly') ? `${trialFor('monthly')}-day free trial · billed monthly` : 'Billed monthly')
-        : `${eur(pr.price)} billed once a year`;
+        ? (!OPEN ? 'Preview price · checkout not open yet' : trialFor('monthly') ? `${trialFor('monthly')}-day free trial · billed monthly` : 'Billed monthly')
+        : (OPEN ? `${eur(pr.price)} billed once a year` : `Preview price · ${eur(pr.price)} a year`);
       
     });
     
@@ -371,15 +356,15 @@ dialog.co[open]{animation:rise .45s var(--ease)}
     $('#lnPlan').textContent = period === 'monthly' ? 'Billed monthly' : 'Billed yearly';
     $('#lnPrice').textContent = `${eur(pr.price)} / ${per()}`;
     $('#lnTrialRow').hidden = !t; $('#lnTrial').textContent = `${t} days`;
-    $('#lnToday').textContent = eur(t ? 0 : pr.price);
-    $('#coTerms').textContent = (t ? `After your ${t}-day free trial you’ll be charged ${eur(pr.price)} every ${per()} until you cancel. Cancel before the trial ends and you won’t be charged.` : `You’ll be charged ${eur(pr.price)} today and every ${per()} after until you cancel.`) + ' VAT may apply depending on where you live.';
+    $('#lnToday').textContent = live() ? eur(t ? 0 : pr.price) : 'Nothing · preview';
+    if (!live()) $('#coTerms').textContent = 'Preview only. Checkout is off, so nothing will be charged and no trial will start.'; else $('#coTerms').textContent = (t ? `After your ${t}-day free trial you’ll be charged ${eur(pr.price)} every ${per()} until you cancel. Cancel before the trial ends and you won’t be charged.` : `You’ll be charged ${eur(pr.price)} today and every ${per()} after until you cancel.`) + ' VAT may apply depending on where you live.';
     $('#go').hidden = false; $('#go').disabled = false; $('#embed').innerHTML = '';
     if (!user) {
       $('#go').textContent = 'Create account to continue';
       $('#coLead').textContent = 'First, create your account or sign in. Your membership is linked to it, so you can open the app on any device.';
     } else if (!live()) {
-      $('#go').textContent = 'Payment opens soon'; $('#go').disabled = true;
-      $('#coLead').textContent = 'Online payment isn’t switched on yet. Check back shortly.';
+      $('#go').textContent = 'Checkout not open yet'; $('#go').disabled = true;
+      $('#coLead').textContent = 'This is a pricing preview. Online payment isn’t switched on yet, so nothing can be charged.';
     } else {
       $('#go').textContent = t ? 'Start free trial' : `Pay ${eur(pr.price)}`;
       $('#coLead').textContent = `Signed in as ${user.email}. Use this same email at checkout so your membership unlocks the app.`;
@@ -402,8 +387,10 @@ dialog.co[open]{animation:rise .45s var(--ease)}
 
   const st = q.get('status');
   if (st) banner(st === 'success' ? '<span>Payment received. Welcome home.</span><a href="app.html">Open the app</a>' : '<span>Payment wasn’t completed. Nothing was charged.</span><a href="#plans">Try again</a>');
-  $('#qTrial').textContent = C.trialDays ? `Monthly plans start with ${C.trialDays} days free. Your first payment is taken when the trial ends, unless you cancel before then. Yearly plans are paid up front.` : 'There’s no free trial at the moment.';
+  if (!OPEN) $('#qTrialQ').textContent = 'Is there a free trial?';
+  $('#qTrial').textContent = !OPEN ? 'Checkout isn’t open yet, so there’s no free trial running and nobody can be charged. Prices on this page are a preview.' : C.trialDays ? `Monthly plans start with ${C.trialDays} days free. Your first payment is taken when the trial ends, unless you cancel before then. Yearly plans are paid up front.` : 'There’s no free trial at the moment.';
   paintPlans();
+  if (!OPEN && !st) banner('<span>Pricing preview. Checkout isn’t open yet, so no one can be charged and no free trial is running.</span><a href="index.html">Back home</a>');
   ready.then(() => {
     if (dlg.open) paintCo();
     if (member && !st) banner(`<span>You’re a member: ${NAMES[member.plan]}.</span><a href="app.html">Open the app</a>`);

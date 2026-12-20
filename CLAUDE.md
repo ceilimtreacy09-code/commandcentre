@@ -105,3 +105,10 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Membership page now matches the founder's mockup exactly in look (gold #D9C39A hairlines and ticks, cream #F1E9DA, green #1F2D23 Combined button, Sign In + Get Started in the nav, card photos cropped from the mockup as images/site/plan-*.webp). This page is the one exception to the two-colour rule, by the founder's choice. Feature lines that the app can't do yet (device sync, family sharing, files) are swapped for real ones.
 - Paywall on the app (Dec 2026): app.html is members only. Not signed in → signin.html?next=…; signed in without an active row in public.memberships → paywall.html?locked=1. Plan decides access: command or wellness members can't switch centres; combined can. Checkout asks people to create an account first and to use the same email at Whop. The check runs in the browser (data is local anyway); harden later.
 - Whop → Supabase: Edge Function whop-webhook (verify_jwt off, checks Whop's signature with secret WHOP_WEBHOOK_SECRET, or ?token=) upserts memberships by email. Fill public.whop_plans with each Whop plan ID → plan, or unknown plans default to combined. Founder row (note = 'founder') is never changed by the webhook.
+
+## Notes (Dec 2026)
+- Saved records are per signed-in account: localStorage `cc.rooms.v1.user.<supabase uid>` (access.js sets `window.CC_UID`). The old browser-wide key `cc.rooms.v1` is never auto-attached; app.js offers Download / Move into this account / Hide.
+- Records live in this browser only. They do not sync between devices and are not server storage.
+- Office demo on index.html uses sessionStorage `cc.demo.office.v1` only. No sign-in, no network.
+- Plan config lives in js/plans.js (shared by index.html and paywall.html). Checkout stays off until a planId or link is filled in; while off, prices show as a preview and no trial is offered.
+- Plan rule in use: Command = rooms only, Wellness = Wellness only, Combined = both. Founder to confirm.

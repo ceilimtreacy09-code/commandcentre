@@ -361,3 +361,15 @@ body.retreat .wside{padding:20px 12px 16px}
 
 .bico{width:26px;height:26px;border-radius:6px;display:block}
 .wbrand img{width:40px;height:40px;border-radius:10px;flex:none}
+
+/* Restore / migration dialogs (Dec 2026) */
+dialog.ask{max-width:440px;width:calc(100% - 32px);padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg)}
+dialog.ask::backdrop{background:color-mix(in srgb,var(--ink,#171716) 60%,transparent)}
+dialog.ask h2{margin:0 0 8px;font-size:20px;font-weight:600}
+dialog.ask p{margin:0 0 24px;color:var(--muted);line-height:1.55}
+.ask-b{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.ask-b .btn,.legacy .btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--fg);font:500 14px var(--sans,inherit);cursor:pointer}
+.ask-b .btn:not(.ghost){background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.legacy{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:640px;margin:0 auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg)}
+.legacy p{margin:0 0 12px;font-size:14px;color:var(--muted)}.legacy p b{color:var(--fg);font-weight:500}
+.legacy div{display:flex;gap:8px;flex-wrap:wrap}

@@ -1,11 +1,14 @@
 /* Command Centre 2.0 — your day, room by room.
-   Plain JS, no build step. All data lives in localStorage under KEY. */
+   Plain JS, no build step. Records live in this browser's localStorage under KEY,
+   one key per signed-in account (js/access.js sets window.CC_UID). They do not sync between devices. */
 (() => {
 'use strict';
 const ACC = ['command', 'wellness', 'combined'].includes(window.CC_ACCESS) ? window.CC_ACCESS : 'combined';
 
 /* ================= Config ================= */
-const KEY = 'cc.rooms.v1';
+const LEGACY_KEY = 'cc.rooms.v1';            // browser-wide records saved before accounts existed; never auto-attached
+const UID = typeof window.CC_UID === 'string' && /^[0-9a-f-]{16,64}$/i.test(window.CC_UID) ? window.CC_UID : null;
+const KEY = UID ? `cc.rooms.v1.user.${UID}` : 'cc.rooms.v1.local';
 
 /* ================= Data ================= */
 const fresh = () => ({
@@ -32,11 +35,58 @@ const fresh = () => ({
     { id: 'h3', name: 'Phone away by 10 pm', done: [] }
   ]
 });
-let S;
-try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = fresh(); }
-S.targets = Object.assign(fresh().targets, S.targets);
-const TARGET = S.targets;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+/* Optional room. Health data is sensitive: it stays in this browser, behind explicit consent,
+   and can be exported or permanently deleted. Nothing here diagnoses, prescribes or advises on medication. */
+const WDEF = () => ({
+  enabled: false, consentAt: null, noScore: false, flare: false, flareDays: [],
+  days: {}, comfort: ['Heat pack on the sore spots', 'Lie down for 20 minutes', 'Warm drink and quiet', 'Text someone instead of calling'],
+  commits: [], spoons: {}, food: [], week: {}, cust: { hidden: [], tiles: ['checkin', 'energy', 'appts', 'meds', 'flare'], greet: '', start: 'home' }, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
+  cycle: { on: false, meno: false, periods: [], days: {} }
+});
+
+/* Validate and normalise a whole record set (stored data or an imported backup) without touching S.
+   Throws with a plain-English reason if anything is the wrong shape. Returns a fresh, independent copy. */
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const isNum = v => typeof v === 'number' && isFinite(v);
+function normalise(input) {
+  if (!isObj(input)) throw new Error('This file isn’t a Command Centre backup.');
+  if (!['bench', 'targets', 'tx', 'meals', 'habits', 'well', 'workouts'].some(k => k in input)) throw new Error('This file isn’t a Command Centre backup.');
+  let d; try { d = JSON.parse(JSON.stringify(input)); } catch { throw new Error('This backup can’t be read.'); }
+  const base = fresh();
+  for (const [k, v] of Object.entries(base)) {
+    if (!(k in d) || d[k] === null) { d[k] = v; continue; }
+    if (Array.isArray(v) && !Array.isArray(d[k])) throw new Error(`The backup’s “${k}” section is damaged.`);
+    if (isObj(v) && !isObj(d[k])) throw new Error(`The backup’s “${k}” section is damaged.`);
+  }
+  const t = Object.assign(base.targets, d.targets);
+  for (const k of Object.keys(base.targets)) { const n = Number(t[k]); if (!(n > 0)) throw new Error('The backup’s targets are damaged.'); t[k] = n; }
+  d.targets = t;
+  for (const x of d.tx) { if (!isObj(x) || typeof x.day !== 'string' || !isNum(Number(x.amt)) || typeof x.kind !== 'string') throw new Error('A money entry in the backup is damaged.'); x.amt = Number(x.amt); if (!isNum(x.at)) x.at = Date.parse(x.day) || Date.now(); }
+  for (const m of d.meals) { if (!isObj(m) || typeof m.day !== 'string') throw new Error('A meal in the backup is damaged.'); for (const k of ['kcal', 'prot', 'carb', 'fat']) m[k] = Number(m[k]) || 0; }
+  for (const h of d.habits) { if (!isObj(h) || !Array.isArray(h.done)) throw new Error('A habit in the backup is damaged.'); }
+  for (const k of ['water', 'sleep', 'nospend', 'notrade', 'plan', 'journal']) if (!isObj(d[k])) throw new Error(`The backup’s “${k}” section is damaged.`);
+  if ('well' in d && d.well != null && !isObj(d.well)) throw new Error('The backup’s Wellness section is damaged.');
+  const wb = WDEF(), w = Object.assign(wb, d.well || {});
+  for (const [k, v] of Object.entries(WDEF())) {
+    if (Array.isArray(v) && !Array.isArray(w[k])) throw new Error('The backup’s Wellness section is damaged.');
+    if (isObj(v) && !isObj(w[k])) throw new Error('The backup’s Wellness section is damaged.');
+  }
+  w.cust = Object.assign(WDEF().cust, w.cust); if (!Array.isArray(w.cust.hidden) || !Array.isArray(w.cust.tiles)) throw new Error('The backup’s Wellness settings are damaged.');
+  w.cycle = Object.assign(WDEF().cycle, w.cycle); if (!Array.isArray(w.cycle.periods) || !isObj(w.cycle.days)) throw new Error('The backup’s cycle records are damaged.');
+  d.well = w;
+  if (!['dark', 'light'].includes(d.theme)) d.theme = 'dark';
+  if (!['command', 'wellness'].includes(d.mode)) d.mode = 'command';
+  return d;
+}
+const loadState = () => {
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch {}
+  if (!raw) return normalise(fresh());
+  try { return normalise(JSON.parse(raw)); }
+  catch { try { localStorage.setItem(KEY + '.unreadable.' + Date.now(), raw); } catch {} return normalise(fresh()); }   // keep a copy, never lose it silently
+};
+let S = loadState();
+let TARGET = S.targets;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
 
 /* ================= Helpers ================= */
 const $ = s => document.querySelector(s);
@@ -572,16 +622,7 @@ function checklist() {
 function wireChecklist() {}
 
 /* ================= 07 Wellbeing & Recovery ================= */
-/* Optional room. Health data is sensitive: it stays in this browser, behind explicit consent,
-   and can be exported or permanently deleted. Nothing here diagnoses, prescribes or advises on medication. */
-const WDEF = () => ({
-  enabled: false, consentAt: null, noScore: false, flare: false, flareDays: [],
-  days: {}, comfort: ['Heat pack on the sore spots', 'Lie down for 20 minutes', 'Warm drink and quiet', 'Text someone instead of calling'],
-  commits: [], spoons: {}, food: [], week: {}, cust: { hidden: [], tiles: ['checkin', 'energy', 'appts', 'meds', 'flare'], greet: '', start: 'home' }, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
-  cycle: { on: false, meno: false, periods: [], days: {} }
-});
-S.well = Object.assign(WDEF(), S.well || {}); S.well.cust = Object.assign(WDEF().cust, S.well.cust || {});
-const W = S.well;
+let W = S.well;
 const SYM = [['pain', 'Pain'], ['fatigue', 'Fatigue'], ['fog', 'Brain fog'], ['stiff', 'Muscle stiffness'], ['head', 'Headache'], ['sleepq', 'Sleep quality'], ['stress', 'Stress'], ['digest', 'Digestive symptoms'], ['sensory', 'Sensory sensitivity']];
 const SYM_GROUPS = [['Body', ['pain', 'stiff', 'head']], ['Energy and mind', ['fatigue', 'fog', 'stress', 'sensory']], ['Sleep and digestion', ['sleepq', 'digest']]];
 const wday = (k = K) => W.days[k] || (W.days[k] = {});
@@ -1116,6 +1157,7 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', () => $$('.pill input').forEach(el => el.dispatchEvent(new Event('input'))));
 
 /* Theme + backup */
+$('#localInfo')?.addEventListener('click', () => ask({ title: 'Saved on this device only', ok: 'Got it', cancel: 'Close', body: 'Your records are kept in this browser, under this account. They don’t sync to your other devices, and clearing your browser data deletes them. This isn’t a replacement for private account storage on a server. Export a backup regularly to keep a copy.' }));
 const curTheme = () => WELL() ? (S.wtheme || 'light') : S.theme;
 const applyTheme = () => { document.documentElement.dataset.theme = curTheme(); $('#theme').setAttribute('aria-checked', curTheme() === 'dark'); };
 $('#theme').onclick = () => { const n = curTheme() === 'dark' ? 'light' : 'dark'; if (WELL()) S.wtheme = n; else S.theme = n; save(); applyTheme(); };
@@ -1124,11 +1166,73 @@ $('#exportBtn').onclick = () => {
   document.body.append(a); a.click(); a.remove(); toast('Backup downloaded');
 };
 $('#importBtn').onclick = () => $('#importFile').click();
+/* Restore: read → validate the whole file → ask → swap state in one step → save → re-render → confirm what was saved.
+   Malformed or cancelled imports never touch the current records. */
+function ask({ title, body, ok, cancel = 'Cancel' }) {
+  return new Promise(res => {
+    const d = document.createElement('dialog'); d.className = 'ask';
+    d.innerHTML = `<h2>${esc(title)}</h2><p>${body}</p><div class="ask-b"><button type="button" class="btn ghost" data-a="no">${esc(cancel)}</button><button type="button" class="btn" data-a="yes">${esc(ok)}</button></div>`;
+    document.body.append(d);
+    const done = v => { d.close(); d.remove(); res(v); };
+    d.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) done(b.dataset.a === 'yes'); });
+    d.addEventListener('cancel', e => { e.preventDefault(); done(false); });
+    d.showModal(); d.querySelector('[data-a="no"]').focus();
+  });
+}
+function swapState(next) {
+  const prev = S;
+  S = next; TARGET = S.targets; W = S.well;
+  if (ACC !== 'combined') { S.mode = ACC; S.chosen = true; }
+  if (!save()) { S = prev; TARGET = S.targets; W = S.well; return false; }
+  let stored; try { stored = localStorage.getItem(KEY); } catch {}
+  if (stored !== JSON.stringify(S)) { S = prev; TARGET = S.targets; W = S.well; save(); return false; }
+  spot = null; WSPOT = null;
+  if (WELL()) { room = 'wellbeing'; TAB.well = W.cust.start || 'home'; } else if (room === 'wellbeing' || !ROOMS.some(r => r.id === room)) room = 'gym';
+  document.body.classList.toggle('wellmode', WELL()); document.body.classList.toggle('flare', !!W.flare);
+  applyComfort(); applyTheme();
+  if (!WELL()) { const r = ROOMS.find(x => x.id === room), img = $('#roomImg'); img.src = `images/rooms/${room}.webp`; img.alt = r.alt; }
+  renderStage(); renderPanel(); renderDock();
+  return true;
+}
+async function restoreFrom(data, { title = 'Restore this backup?', what = 'this backup' } = {}) {
+  let next;
+  try { next = normalise(data); } catch (err) { toast(`${err.message} Nothing was changed.`); return false; }
+  const n = next.tx.length + next.meals.length + next.workouts.length;
+  const ok = await ask({ title, ok: 'Replace my records', body: `Restoring replaces everything currently saved for this account on this browser with ${esc(what)} (${n} money, meal and workout entries, plus targets and Wellness settings). This can’t be undone, so export a backup first if you might need today’s records.` });
+  if (!ok) { toast('Restore cancelled. Nothing was changed.'); return false; }
+  if (!swapState(next)) { toast('Couldn’t save the backup on this device. Your records are unchanged.'); return false; }
+  toast('Backup restored');
+  return true;
+}
 $('#importFile').onchange = async e => {
-  try { const d = JSON.parse(await e.target.files[0].text()); if (!d.bench) throw 0; S = Object.assign(fresh(), d); save(); applyTheme(); pick(room); renderStage(); renderPanel(); renderDock(); toast('Backup restored'); }
-  catch { toast('Not a Command Centre backup'); }
-  e.target.value = '';
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch { toast('That file isn’t a readable backup. Nothing was changed.'); return; }
+  await restoreFrom(data);
 };
+
+/* Records saved on this browser before accounts existed belong to no one: never attach them automatically.
+   Offer a download, or an explicit move into this account (which then removes the unattached copy). */
+function legacyOffer() {
+  if (!UID) return;
+  let raw; try { raw = localStorage.getItem(LEGACY_KEY); } catch {}
+  if (!raw || localStorage.getItem(KEY + '.legacySeen')) return;
+  const bar = document.createElement('div'); bar.className = 'legacy'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Older records on this browser');
+  bar.innerHTML = `<p><b>Older records found on this browser.</b> They were saved before sign-in and aren’t linked to any account, so they’re not shown here.</p>
+    <div><button type="button" class="btn ghost" data-l="dl">Download a copy</button><button type="button" class="btn ghost" data-l="move">Move into this account</button><button type="button" class="btn ghost" data-l="hide">Not mine, hide</button></div>`;
+  document.body.append(bar);
+  bar.addEventListener('click', async e => {
+    const b = e.target.closest('[data-l]'); if (!b) return;
+    if (b.dataset.l === 'dl') { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([raw], { type: 'application/json' })), download: 'command-centre-older-records.json' }); document.body.append(a); a.click(); a.remove(); return; }
+    if (b.dataset.l === 'hide') { try { localStorage.setItem(KEY + '.legacySeen', '1'); } catch {} bar.remove(); return; }
+    let data; try { data = JSON.parse(raw); } catch { toast('Those older records can’t be read. Download a copy to keep them.'); return; }
+    if (await restoreFrom(data, { title: 'Move the older records into this account?', what: 'the older records from this browser' })) {
+      try { localStorage.removeItem(LEGACY_KEY); localStorage.setItem(KEY + '.legacySeen', '1'); } catch {}
+      bar.remove(); toast('Older records moved into this account');
+    }
+  });
+}
 
 /* First visit: choose an experience */
 function chooser() {
@@ -1152,4 +1256,6 @@ document.body.classList.toggle('flare', W.flare); applyComfort();
 const r0 = ROOMS.find(x => x.id === room); if (!WELL()) { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }
 renderStage(); renderPanel(); renderDock();
 if (!location.hash && ACC === 'combined') chooser(); else { S.chosen = true; save(); }
+legacyOffer();
+if (/[?&]cctest=1\b/.test(location.search)) window.CC_TEST = { state: () => S, target: () => TARGET, well: () => W, key: KEY, restore: d => restoreFrom(d), normalise };
 })();

@@ -30,6 +30,7 @@
     const { data: m, error } = await sb.from('memberships').select('plan,status').maybeSingle();
     if (error) return fail('We couldn’t check your membership just now. Please try again in a moment.');
     if (!m || m.status !== 'active') return go('paywall.html?locked=1');
+    window.CC_UID = session.user.id;   // records are stored per account (see js/app.js)
     start(m.plan);
   }).catch(() => fail('The app couldn’t connect. Check your internet connection and try again.'));
 })();

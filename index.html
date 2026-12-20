@@ -74,6 +74,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 .nav:not(.solid){color:#ECE9E2}.nav:not(.solid) nav a,.nav:not(.solid) .end a:not(.btn){color:rgba(236,233,226,.75)}.nav:not(.solid) .btn{background:#ECE9E2;color:#171716}
 .hero h1{font-size:clamp(52px,8.4vw,120px);line-height:.95;max-width:9ch}
 .hero p{font-size:clamp(17px,1.5vw,20px);color:color-mix(in srgb,var(--fg) 82%,transparent);max-width:34ch;margin:24px 0 32px}
+.hero p.what{font-size:clamp(15px,1.2vw,17px);margin:-16px 0 32px;color:color-mix(in srgb,#ECE9E2 70%,transparent)}
 .hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
 </style>
 <section class="hero" id="top">
@@ -81,6 +82,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
   <div class="wrap">
     <h1>Everything in its place.</h1>
     <p>Your health, money, routines and ambitions. One private space to manage it all.</p>
+    <p class="what">Log a meal in the Kitchen, a workout in the Gym, or a payment in the Office.</p>
     <div class="ctas"><a class="btn" href="app.html#kitchen">Enter Command Centre</a><a class="btn ghost" href="#residence">Explore the residence</a></div>
   </div>
 </section>
@@ -120,6 +122,45 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 .rooms .n{display:block;margin:6px 0 2px;font-size:15px}
 .rooms .d{font-size:13px;color:var(--muted)}
 .note{font-size:13px;color:var(--faint);margin-top:16px}
+.rooms .rc{background:var(--bg);display:flex;flex-direction:column}
+.rooms .rc a{flex:1}
+.try{margin:0 16px 16px;height:36px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fg) 40%,transparent);background:none;color:var(--fg);font:500 13px var(--sans);cursor:pointer;white-space:nowrap}
+.try:hover{border-color:var(--fg)}
+dialog.demo{width:min(560px,calc(100% - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);overflow:auto}
+dialog.demo::backdrop{background:rgba(23,23,22,.72)}
+.demo .dh{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;padding:24px 24px 0}
+.demo .dh img{width:72px;height:72px;border-radius:10px;object-fit:cover}
+.demo .lab{font:12px var(--mono);color:var(--faint);letter-spacing:.04em;text-transform:uppercase}
+.demo h3{font:400 34px/1.05 var(--serif);margin:4px 0 0}
+.demo .intro{color:var(--muted);font-size:15px;margin:16px 24px 0}
+.demo .tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:24px 24px 0}
+.demo .tot div{background:var(--bg);padding:12px 16px}
+.demo .tot span{display:block;font-size:13px;color:var(--muted)}
+.demo .tot b{display:block;font:400 24px/1.2 var(--mono);font-variant-numeric:tabular-nums;margin-top:4px}
+.demo .tot .left b{font-size:28px}
+.demo form{display:grid;grid-template-columns:auto 1fr 120px auto;gap:8px;align-items:end;margin:24px 24px 0}
+.demo fieldset{border:0;padding:0;margin:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;height:44px}
+.demo legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.demo fieldset label{display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.demo fieldset input{position:absolute;opacity:0;width:1px;height:1px}
+.demo fieldset label:has(input:checked){background:var(--fg);color:var(--bg)}
+.demo fieldset label:has(input:focus-visible){outline:1.5px solid var(--fg);outline-offset:2px}
+.demo .fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.demo .fl input{height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);padding:0 12px;font:16px var(--sans)}
+.demo .fl input.num{font-family:var(--mono)}
+.demo .add{height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--fg);color:var(--bg);font:500 14px var(--sans);cursor:pointer;white-space:nowrap}
+.demo .err{min-height:20px;margin:8px 24px 0;font-size:13px;color:var(--fg)}
+.demo ul{list-style:none;margin:8px 24px 0;padding:0;font-size:14px}
+.demo li{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--line)}
+.demo li span{flex:1}.demo li b{font:400 14px var(--mono);font-variant-numeric:tabular-nums}
+.demo li button{width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+.demo li button:hover{color:var(--fg)}
+.demo .empty{color:var(--faint);font-size:14px;padding:12px 0;border-top:1px solid var(--line)}
+.demo .df{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:24px;margin-top:16px;border-top:1px solid var(--line)}
+.demo .df .fine{flex-basis:100%;font-size:13px;color:var(--faint);margin:0 0 4px}
+.demo .df .btn{height:40px;font-size:14px;padding:0 16px}
+@media(max-width:560px){.demo form{grid-template-columns:1fr 1fr}.demo fieldset{grid-column:1/-1;justify-self:start}.demo .fl.lbl{grid-column:1/-1}.demo .add{align-self:end}.demo .tot b{font-size:20px}.demo .tot .left b{font-size:22px}.demo .tot div{padding:12px}}
+
 @media(max-width:860px){.pin span{display:none}.pin{padding:6px}.rooms{grid-template-columns:repeat(2,1fr)}.res{padding:80px 0}}
 </style>
 <section class="res" id="residence"><div class="wrap">
@@ -132,7 +173,23 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
     <div id="pins"></div>
   </div>
   <div class="rooms" id="roomList"></div>
-  <p class="note">Alongside the house there’s a separate Wellness Centre for harder days, included with every membership. The rooms open in the live app. It starts empty: anything you log stays on your device.</p>
+  <dialog class="demo" id="demo" aria-labelledby="demoT" aria-describedby="demoD">
+    <div class="dh"><img src="images/rooms/office-thumb.webp" width="240" height="240" alt="The office: walnut desk, laptop and a savings jar"><div><span class="lab">Demo · fictional numbers · no sign-in</span><h3 id="demoT">The Office</h3></div></div>
+    <p class="intro" id="demoD">Add made-up money in and money out, and watch what’s left update. This is a demo: it isn’t linked to any account and nothing is sent anywhere.</p>
+    <div class="tot" aria-live="polite"><div><span>Money in</span><b id="dIn">€0</b></div><div><span>Money out</span><b id="dOut">€0</b></div><div class="left"><span>Left</span><b id="dLeft">€0</b></div></div>
+    <form id="dForm" novalidate>
+      <fieldset><legend>Type</legend><label><input type="radio" name="kind" value="in" checked>Money in</label><label><input type="radio" name="kind" value="out">Money out</label></fieldset>
+      <label class="fl lbl">What for (optional)<input id="dWhat" maxlength="40" autocomplete="off" placeholder="e.g. Saturday shift"></label>
+      <label class="fl">Amount (€)<input id="dAmt" class="num" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" required></label>
+      <button class="add" type="submit">Add</button>
+    </form>
+    <p class="err" id="dErr" role="alert"></p>
+    <div id="dList"></div>
+    <div class="df"><p class="fine">Demo entries are kept only in this browser tab, apart from any real records, and disappear when you close it or press Reset.</p>
+      <button type="button" class="btn ghost" id="dReset">Reset demo</button>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="app.html#office">Open the real Office</a><button type="button" class="btn" id="dClose">Close</button></span></div>
+  </dialog>
+  <p class="note">Alongside the house there’s a separate Wellness Centre for harder days, included with the Wellness Centre and Combined plans. The rooms open in the live app for members. It starts empty: anything you log stays on your device.</p>
 </div></section>
 
 <!-- A day -->
@@ -179,7 +236,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
   <figure><img src="images/site/wellbeing-lounge-900.webp" srcset="images/site/wellbeing-lounge-900.webp 900w, images/site/wellbeing-lounge.webp 1672w" sizes="(max-width:860px) 100vw, 680px" width="1672" height="941" loading="lazy" alt="A woman resting in a cream armchair under a green blanket, holding a cup of tea in morning light"></figure>
   <div>
     <h2>A quieter room for harder days.</h2>
-    <p>The Wellness Centre is a separate space inside Command Centre for people living with chronic pain and fibromyalgia. One switch takes you there, and one switch brings you back. It’s included with every membership.</p>
+    <p>The Wellness Centre is a separate space inside Command Centre for people living with chronic pain and fibromyalgia. On the Combined plan, one switch takes you there and one switch brings you back. It’s included with the Wellness Centre and Combined plans, not with Command Centre on its own.</p>
     <ul><li>Symptoms and a body map, in under a minute</li><li>A food log and ten quick, easy comfort meals</li><li>Flare mode: scores hidden, streaks paused, your comfort plan up front</li><li>Energy pacing, medication and appointment notes, a report for your doctor</li><li>Optional cycle and menopause tracking</li></ul>
     <p class="fine">Command Centre doesn’t diagnose or treat any condition. Health records stay on your device and are never sold or used for advertising.</p>
     <a class="btn ghost" href="wellness.html" style="margin-top:12px">Explore the Wellness Centre</a>
@@ -204,18 +261,19 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 .plan-c ul{list-style:none;margin:0 0 32px;padding:0;font-size:14.5px}
 .plan-c li{padding:10px 0;border-top:1px solid var(--line)}
 .plan-c .btn{margin-top:auto;justify-content:center}
+.preview{margin:12px 0 0;font-size:14px;color:var(--muted);max-width:52ch}
 .terms{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:40px;font-size:14px;color:var(--muted)}
 .terms b{display:block;color:var(--fg);font-weight:500;margin-bottom:4px}
 @media(max-width:860px){.plans,.terms{grid-template-columns:1fr}.pricing{padding:80px 0}.plan-c{padding:28px}}
 </style>
 <section class="pricing" id="pricing"><div class="wrap">
-  <div class="p-head"><h2>Membership.</h2>
+  <div class="p-head"><div><h2>Membership.</h2><p class="preview" id="pricePreview" hidden>Pricing preview. Checkout isn’t open yet, so no one can be charged and no free trial is running.</p></div>
     <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Yearly · save 20%</button></div></div>
   <div class="plans">
     <div class="plan-c"><h3>Command Centre</h3><p class="who">Everything in its place.</p>
       <div class="price" data-m="€9.99" data-y="€95.90"><span>€9.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
-      <p class="sub">7-day free trial on monthly</p>
-      <ul><li>Kitchen, gym, bedroom, office, study and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, habits and a private journal</li></ul>
+      <p class="sub" data-trial>7-day free trial on monthly</p>
+      <ul><li>Kitchen, gym, bedroom, office, study and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, habits and a private journal</li><li>Wellness Centre not included</li></ul>
       <a class="btn ghost" href="paywall.html?plan=command">Choose Command Centre</a></div>
     <div class="plan-c"><h3>Combined</h3><p class="who">The whole house. Best value.</p>
       <div class="price" data-m="€14.99" data-y="€143.90"><span>€14.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
@@ -224,14 +282,14 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
       <a class="btn" href="paywall.html?plan=combined" id="trialBtn">Choose Combined</a></div>
     <div class="plan-c"><h3>Wellness Centre</h3><p class="who">Life at your own pace.</p>
       <div class="price" data-m="€9.99" data-y="€95.90"><span>€9.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
-      <p class="sub">7-day free trial on monthly</p>
+      <p class="sub" data-trial>7-day free trial on monthly</p>
       <ul><li>Symptoms and a body map</li><li>Flare mode, with scores and streaks paused</li><li>Energy pacing, care notes and a doctor’s report</li><li>Food log and ten easy comfort meals</li></ul>
       <a class="btn ghost" href="paywall.html?plan=wellness">Choose Wellness Centre</a></div>
   </div>
   <div class="terms">
     <div><b>Payments by Whop</b>Checkout, billing and receipts are handled securely by Whop. <a href="paywall.html">See full terms</a>.</div>
     <div><b>Cancel from your account</b>Manage or cancel your membership any time from your Whop account.</div>
-    <div><b>Private by design</b>What you log stays in your browser. Export a backup whenever you like.</div>
+    <div><b>Private by design</b>What you log stays in this browser, kept separately for each account. It doesn’t sync to your other devices yet, so export a backup whenever you like.</div>
   </div>
 </div></section>
 
@@ -271,6 +329,7 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   <div class="base"><span>© 2026 Command Centre. All rights reserved.</span><span>Made in Ireland</span></div>
 </div></footer>
 
+<script src="js/plans.js"></script>
 <script>
 {
   const nav = document.getElementById('nav');
@@ -288,8 +347,42 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   document.getElementById('pins').innerHTML = ROOMS.map(([id, n, name, , x, y]) =>
     `<a class="pin" href="app.html#${id}" style="left:${x}%;top:${y}%"><b>${n}</b><span>${name}</span></a>`).join('');
   document.getElementById('roomList').innerHTML = ROOMS.map(([id, n, name, d]) =>
-    `<a href="app.html#${id}"><span class="k">${n}</span><span class="n">${name}</span><span class="d">${d}</span></a>`).join('');
+    `<div class="rc"><a href="app.html#${id}"><span class="k">${n}</span><span class="n">${name}</span><span class="d">${d}</span></a>${id === 'office' ? '<button type="button" class="try" data-demo>Try the Office</button>' : ''}</div>`).join('');
 
+  /* Office demo: fictional numbers only, kept in sessionStorage under its own key.
+     Never touches the app's records (cc.rooms.*) and never leaves the browser. */
+  const DKEY = 'cc.demo.office.v1', dlg = document.getElementById('demo'), $d = id => document.getElementById(id);
+  let demo = [], opener = null;
+  try { const x = JSON.parse(sessionStorage.getItem(DKEY)); if (Array.isArray(x)) demo = x.filter(e => e && (e.kind === 'in' || e.kind === 'out') && Number.isFinite(e.amt) && e.amt > 0); } catch {}
+  const keep = () => { try { sessionStorage.setItem(DKEY, JSON.stringify(demo)); } catch {} };
+  const money = c => (c < 0 ? '−' : '') + '€' + (Math.abs(c) / 100).toLocaleString('en-IE', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const paint = () => {
+    const tin = demo.filter(e => e.kind === 'in').reduce((a, e) => a + e.amt, 0), tout = demo.filter(e => e.kind === 'out').reduce((a, e) => a + e.amt, 0);
+    $d('dIn').textContent = money(tin); $d('dOut').textContent = money(tout); $d('dLeft').textContent = money(tin - tout);
+    $d('dList').innerHTML = demo.length ? '<ul>' + demo.map((e, i) => `<li><span>${escH(e.what || (e.kind === 'in' ? 'Money in' : 'Money out'))}</span><b>${e.kind === 'in' ? '+' : '−'}${money(e.amt)}</b><button type="button" data-rm="${i}" aria-label="Remove ${escH(e.what || 'entry')}, ${e.kind === 'in' ? 'plus' : 'minus'} ${money(e.amt)}">×</button></li>`).join('') + '</ul>'
+      : '<p class="empty" style="margin:8px 24px 0">No entries yet. Try €40 in, then €12 out.</p>';
+  };
+  const openDemo = b => { opener = b; paint(); $d('dErr').textContent = ''; dlg.showModal(); $d('dAmt').focus(); };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) openDemo(b); });
+  dlg.addEventListener('close', () => { if (opener) opener.focus(); });
+  $d('dClose').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); const r = e.target.closest('[data-rm]'); if (r) { demo.splice(+r.dataset.rm, 1); keep(); paint(); $d('dAmt').focus(); } });
+  $d('dForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const amt = Math.round(parseFloat(String($d('dAmt').value).replace(',', '.')) * 100);
+    if (!Number.isFinite(amt) || amt <= 0) { $d('dErr').textContent = 'Enter an amount above €0.'; $d('dAmt').focus(); return; }
+    if (amt > 100000000) { $d('dErr').textContent = 'Keep demo amounts under €1,000,000.'; $d('dAmt').focus(); return; }
+    const kind = dlg.querySelector('input[name=kind]:checked').value;
+    demo.push({ kind, amt, what: $d('dWhat').value.trim().slice(0, 40) }); keep();
+    $d('dErr').textContent = ''; $d('dAmt').value = ''; $d('dWhat').value = ''; paint(); $d('dAmt').focus();
+  });
+  $d('dReset').onclick = () => { demo = []; try { sessionStorage.removeItem(DKEY); } catch {} paint(); $d('dErr').textContent = 'Demo reset.'; $d('dAmt').focus(); };
+
+  /* Pricing comes from js/plans.js (shared with paywall.html). Checkout off → preview, no trial shown. */
+  const C = window.CC_CHECKOUT, OPEN = !!(C && C.isOpen && C.isOpen());
+  if (!OPEN) { document.getElementById('pricePreview').hidden = false; document.querySelectorAll('[data-trial]').forEach(p => p.textContent = 'Preview price · checkout not open yet'); }
+  else if (!C.trialDays) document.querySelectorAll('[data-trial]').forEach(p => p.textContent = 'Billed monthly');
   const btns = document.querySelectorAll('.bill button');
   btns.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.b;
