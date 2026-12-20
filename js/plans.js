@@ -11,7 +11,7 @@ window.CC_CHECKOUT = {
   trialDays: 7,                       // free trial shown on monthly plans; set 0 for none
   returnUrl: 'https://ceilimtreacy09-code.github.io/commandcentre/paywall.html',
   plans: {
-    command:  { name: 'Command Centre',      monthly: { price: 9.99,  planId: '', link: '' }, yearly: { price: 95.90,  planId: '', link: '' } },
+    command:  { name: 'Command Centre',      monthly: { price: 4.99,  planId: '', link: '' }, yearly: { price: 47.90,  planId: '', link: '' } },
     combined: { name: 'Combined membership', monthly: { price: 14.99, planId: '', link: '' }, yearly: { price: 143.90, planId: '', link: '' } },
     wellness: { name: 'The Wellness Centre', monthly: { price: 9.99,  planId: '', link: '' }, yearly: { price: 95.90,  planId: '', link: '' } }
   }

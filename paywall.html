@@ -162,7 +162,7 @@ p{margin:0}
         <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>One account, both experiences</li>
         <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Switch centres in one tap</li>
         <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Priority updates &amp; new features</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Best value</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Both centres</li>
       </ul>
       <button class="choose" type="button" data-choose="combined">Choose Combined</button>
     </div>
@@ -319,7 +319,8 @@ dialog.co[open]{animation:rise .45s var(--ease)}
       card.querySelector('[data-price]').textContent = eur(period === 'monthly' ? pr.price : pr.price / 12);
       card.querySelector('[data-per]').textContent = '/ month';
       const was = card.querySelector('[data-was]');
-      if (was) was.textContent = eur(period === 'monthly' ? wasPrice('monthly') : wasPrice('yearly') / 12);
+      if (was) { const w = period === 'monthly' ? wasPrice('monthly') : wasPrice('yearly') / 12, now = period === 'monthly' ? pr.price : pr.price / 12;
+        was.textContent = eur(w); was.hidden = w <= now + 0.005; }   // only show a "was" price when it's really higher
       card.querySelector('[data-note]').textContent = period === 'monthly'
         ? (!OPEN ? 'Preview price · checkout not open yet' : trialFor('monthly') ? `${trialFor('monthly')}-day free trial · billed monthly` : 'Billed monthly')
         : (OPEN ? `${eur(pr.price)} billed once a year` : `Preview price · ${eur(pr.price)} a year`);

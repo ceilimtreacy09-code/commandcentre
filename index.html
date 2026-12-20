@@ -271,17 +271,17 @@ dialog.demo::backdrop{background:rgba(23,23,22,.72)}
     <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Yearly · save 20%</button></div></div>
   <div class="plans">
     <div class="plan-c"><h3>Command Centre</h3><p class="who">Everything in its place.</p>
-      <div class="price" data-m="€9.99" data-y="€95.90"><span>€9.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <div class="price" data-plan="command" data-m="€4.99" data-y="€47.90"><span>€4.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
       <p class="sub" data-trial>7-day free trial on monthly</p>
       <ul><li>Kitchen, gym, bedroom, office, study and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, habits and a private journal</li><li>Wellness Centre not included</li></ul>
       <a class="btn ghost" href="paywall.html?plan=command">Choose Command Centre</a></div>
-    <div class="plan-c"><h3>Combined</h3><p class="who">The whole house. Best value.</p>
-      <div class="price" data-m="€14.99" data-y="€143.90"><span>€14.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+    <div class="plan-c"><h3>Combined</h3><p class="who">The whole house.</p>
+      <div class="price" data-plan="combined" data-m="€14.99" data-y="€143.90"><span>€14.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
       <p class="sub">Both centres, one account</p>
-      <ul><li>Everything in the Command Centre</li><li>Everything in the Wellness Centre</li><li>Switch between them in one tap</li><li>Less than both separately</li></ul>
+      <ul><li>Everything in the Command Centre</li><li>Everything in the Wellness Centre</li><li>Switch between them in one tap</li><li>One membership for both</li></ul>
       <a class="btn" href="paywall.html?plan=combined" id="trialBtn">Choose Combined</a></div>
     <div class="plan-c"><h3>Wellness Centre</h3><p class="who">Life at your own pace.</p>
-      <div class="price" data-m="€9.99" data-y="€95.90"><span>€9.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <div class="price" data-plan="wellness" data-m="€9.99" data-y="€95.90"><span>€9.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
       <p class="sub" data-trial>7-day free trial on monthly</p>
       <ul><li>Symptoms and a body map</li><li>Flare mode, with scores and streaks paused</li><li>Energy pacing, care notes and a doctor’s report</li><li>Food log and ten easy comfort meals</li></ul>
       <a class="btn ghost" href="paywall.html?plan=wellness">Choose Wellness Centre</a></div>
@@ -383,6 +383,9 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   const C = window.CC_CHECKOUT, OPEN = !!(C && C.isOpen && C.isOpen());
   if (!OPEN) { document.getElementById('pricePreview').hidden = false; document.querySelectorAll('[data-trial]').forEach(p => p.textContent = 'Preview price · checkout not open yet'); }
   else if (!C.trialDays) document.querySelectorAll('[data-trial]').forEach(p => p.textContent = 'Billed monthly');
+  // Prices are filled from js/plans.js so the homepage and membership page can't disagree.
+  const eur = v => '€' + (Number.isInteger(v) ? v : v.toFixed(2));
+  if (C && C.plans) document.querySelectorAll('.price[data-plan]').forEach(p => { const pl = C.plans[p.dataset.plan]; if (!pl) return; p.dataset.m = eur(pl.monthly.price); p.dataset.y = eur(pl.yearly.price); p.querySelector('span').textContent = p.dataset.m; });
   const btns = document.querySelectorAll('.bill button');
   btns.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.b;

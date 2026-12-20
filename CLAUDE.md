@@ -84,7 +84,7 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Office laptop and trading monitors show small logos. Regenerate without them.
 - Progress photos (needs IndexedDB, never localStorage).
 - Mirror and treadmill objects need a regenerated gym image if wanted; currently Mat = progress, Shoes = running.
-- Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing (founder's mockup, Dec 2026): Command Centre €9.99/mo or €95.90/yr; Wellness Centre €9.99/mo or €95.90/yr; Combined €14.99/mo or €143.90/yr (yearly = 20% off). 7-day trial on monthly plans. Never change prices without the founder.
+- Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing (founder's mockup, Dec 2026; Command lowered to €4.99/mo or €47.90/yr on 20 Dec 2026, set in js/plans.js): Wellness Centre €9.99/mo or €95.90/yr; Combined €14.99/mo or €143.90/yr (yearly = 20% off). 7-day trial on monthly plans. Never change prices without the founder.
 - Remaining pages from the full brief: product, journal, changelog, roadmap, help, contact, status, privacy, terms, cookies.
 
 ## Dec 2026 additions
