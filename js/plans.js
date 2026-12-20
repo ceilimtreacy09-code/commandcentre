@@ -13,7 +13,7 @@ window.CC_CHECKOUT = {
   plans: {
     command:  { name: 'Command Centre',      monthly: { price: 5.99,  planId: '', link: '' }, yearly: { price: 57.50,  planId: '', link: '' } },
     combined: { name: 'Combined membership', monthly: { price: 14.99, planId: '', link: '' }, yearly: { price: 143.90, planId: '', link: '' } },
-    wellness: { name: 'The Wellness Centre', monthly: { price: 9.99,  planId: '', link: '' }, yearly: { price: 95.90,  planId: '', link: '' } }
+    wellness: { name: 'The Wellness Centre', monthly: { price: 4.99,  planId: '', link: '' }, yearly: { price: 47.90,  planId: '', link: '' } }
   },
   /* Add-ons offered on top of a plan. available: false shows it as "coming soon" and it can't be chosen.
      Trading Centre: Command + Trading = €9.99 a month (€95.90 a year). Not built in the app yet. */

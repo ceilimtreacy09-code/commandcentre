@@ -16,6 +16,7 @@ Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push bac
 index.html          public homepage (hero, residence map, a day in the house, pricing, about)
 wellness.html       The Wellness Centre landing page (light default, own theme toggle)
 paywall.html        membership / checkout page. Edit `window.CC_CHECKOUT` at the top: plan IDs and checkout links from Whop, prices, trial days
+signout.html        signs the browser out (Supabase local sign-out), says records stay on this device; linked as "Sign out" in the app corner
 signin.html         sign-in page on Supabase Auth (`window.CC_AUTH`): email + password, magic link, Google, forgot/reset password. `?next=page.html` returns there after sign-in, or use without an account
 legal.html          terms of use + privacy policy (preview wording; update before checkout opens)
 cookies.html        what's stored in the browser and why; no cookies of our own, no banner needed
@@ -84,7 +85,7 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Office laptop and trading monitors show small logos. Regenerate without them.
 - Progress photos (needs IndexedDB, never localStorage).
 - Mirror and treadmill objects need a regenerated gym image if wanted; currently Mat = progress, Shoes = running.
-- Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing (founder's mockup, Dec 2026; Command €5.99/mo or €57.50/yr from 20 Dec 2026; Trading Centre add-on for Command only, +€4.00/mo (Command + Trading = €9.99/mo, €95.90/yr), shown as coming soon until the trading room is built; all set in js/plans.js): Wellness Centre €9.99/mo or €95.90/yr; Combined €14.99/mo or €143.90/yr (yearly = 20% off). 7-day trial on monthly plans. Never change prices without the founder.
+- Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing (founder's mockup, Dec 2026; Command €5.99/mo or €57.50/yr from 20 Dec 2026; Trading Centre add-on for Command only, +€4.00/mo (Command + Trading = €9.99/mo, €95.90/yr), shown as coming soon until the trading room is built; all set in js/plans.js; Wellness Centre €4.99/mo or €47.90/yr from 20 Dec 2026): Combined €14.99/mo or €143.90/yr (yearly = 20% off). 7-day trial on monthly plans. Never change prices without the founder.
 - Remaining pages from the full brief: product, journal, changelog, roadmap, help, contact, status, privacy, terms, cookies.
 
 ## Dec 2026 additions
@@ -119,3 +120,4 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - legal.html / cookies.html (css/legal.css) added Dec 2026 and linked from every page footer. If anything new is stored in the browser or a new outside service is added, update cookies.html and the privacy section.
 - Flare-up log (Dec 2026, branch wellness-flare-log): Sanctuary page leads with "Log a flare-up" / "Log energy" (W.flares, W.energyLog). Every field optional, time saved automatically and editable, approximate times (overnight/morning/afternoon/evening). Body map and a labelled list both pick areas. Missing entries are never read as zero pain, missed doses or good days. Old daily sliders stay as an optional check-in.
 - GP summary: Care tab (or the log) → Preview GP summary → Day/Week/Month/Year, choose sections, Download PDF. PDF is built on the device by js/pdf.js (no dependency, nothing sent). The required disclaimer sits beside the tracker and on the summary/PDF.
+- Sign-up confirmation by code (Dec 2026): after Create account, or a sign-in blocked by "email not confirmed", signin.html opens the code box (window.CC_CODE) and verifies with verifyOtp type 'signup'; "Send a new email" uses auth.resend. The private popup uses type 'email'. Emails go through Brevo SMTP (custom SMTP set in Supabase, Dec 2026). Confirm signup and Magic Link templates should include {{ .Token }}.

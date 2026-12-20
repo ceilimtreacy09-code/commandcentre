@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signed out — Command Centre</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="images/brand/cc-icon-64.png">
+<link rel="apple-touch-icon" href="images/brand/cc-icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
+<link rel="stylesheet" href="css/legal.css">
+<style>
+.out{max-width:520px;margin:0 auto;padding:120px 24px 96px}
+.out h1{margin-bottom:16px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.acts a{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;border:1px solid var(--fg);text-decoration:none;font-size:15px}
+.acts a.primary{background:var(--fg);color:var(--bg)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html"><img src="images/brand/cc-icon.webp" alt="">Command Centre</a>
+  <nav aria-label="Site"><a href="index.html">Home</a><a href="legal.html">Legal</a></nav>
+</header>
+<main class="out">
+  <p class="label">Members · Sign out</p>
+  <h1 id="ttl">Signing you out…</h1>
+  <p class="lead" id="lead" role="status" aria-live="polite">One moment.</p>
+  <p id="note" hidden>Your records are still saved in this browser for your account. They’ll be there when you sign back in on this device. To keep a copy, use Export in the app before you clear your browser.</p>
+  <div class="acts"><a class="primary" href="signin.html">Sign in again</a><a href="index.html">Home</a></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async () => {
+  const done = (ok) => {
+    document.getElementById('ttl').textContent = ok ? 'You’re signed out.' : 'Couldn’t reach sign-in.';
+    document.getElementById('lead').textContent = ok ? 'See you soon.' : 'Check your connection and reload this page to finish signing out.';
+    document.getElementById('note').hidden = !ok;
+  };
+  try {
+    const sb = window.supabase.createClient('https://zbkzdaiemtmusvbqzckd.supabase.co', 'sb_publishable_bh7pVVyxq2XsOyeVdV0_iA_wCkgjK8t');
+    const r = await sb.auth.signOut({ scope: 'local' });
+    // Even if the network call fails, the local session is cleared so this browser is signed out.
+    Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k));
+    done(true);
+  } catch (e) {
+    Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k));
+    done(!Object.keys(localStorage).some(k => /^sb-.*-auth-token/.test(k)));
+  }
+})();
+</script>
+</body>
+</html>

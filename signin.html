@@ -101,7 +101,7 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
 </div>
 <dialog class="kdlg" id="kDlg" aria-labelledby="kTtl">
   <form id="kForm" novalidate>
-    <p class="label">Private access</p>
+    <p class="label" id="kLbl">Private access</p>
     <h2 id="kTtl">Private entry.</h2>
     <p class="note" id="kLead">Put in your email and we'll send you a one-time sign-in link.</p>
     <label class="fld" id="kEmailF"><span>Email</span><input id="kEmail" type="email" autocomplete="email" required></label>
@@ -166,10 +166,11 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
         if (!r.error) msg('Check your email for your sign-in link.');
       } else if (mode === 'up') {
         r = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: dest, data: { full_name: $('name').value.trim() } } });
-        if (!r.error) { if (r.data.session) location.href = dest; else msg('Almost there. Check your email to confirm your account.'); }
+        if (!r.error) { if (r.data.session) location.href = dest; else { msg('Almost there. Check your email for your code.'); window.CC_CODE && window.CC_CODE(email); } }
       } else {
         r = await sb.auth.signInWithPassword({ email, password: pw });
         if (!r.error) location.href = dest;
+        else if (/email not confirmed/i.test(r.error.message || '')) { msg('Confirm your email first. Type the code from your email, or tap the link in it.', true); window.CC_CODE && window.CC_CODE(email); busy(false); return; }
       }
       if (r.error) msg(nice(r.error), true);
     } catch (e) { msg(nice(e), true); }
@@ -208,11 +209,11 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
 
   /* Private access: tap the logo five times. Supabase emails a new one-time code every time. */
   {
-    let taps = 0, tapT = 0, step = 'email';
+    let taps = 0, tapT = 0, step = 'email', kind = 'email';   // kind: 'email' = private sign-in code, 'signup' = confirm a new account
     // The logo still goes home on a single tap; five quick taps open the popup instead.
     let homeT = 0;
     const dlg = $('kDlg'), say = (t, err) => { $('kMsg').textContent = t; $('kMsg').classList.toggle('err', !!err); };
-    const reset = () => { step = 'email'; $('kCodeF').hidden = true; $('kEmailF').hidden = false; $('kCode').value = ''; $('kGo').textContent = 'Send link'; $('kLead').textContent = "Put in your email and we'll send you a one-time sign-in link."; say(''); };
+    const reset = () => { kind = 'email'; $('kLbl').textContent = 'Private access'; $('kTtl').textContent = 'Private entry.'; step = 'email'; $('kCodeF').hidden = true; $('kEmailF').hidden = false; $('kCode').value = ''; $('kGo').textContent = 'Send link'; $('kLead').textContent = "Put in your email and we'll send you a one-time sign-in link."; say(''); };
     $('kTrig').addEventListener('dblclick', e => e.preventDefault());
     $('kTrig').addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -234,14 +235,28 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
       step = 'code'; $('kEmailF').hidden = true; $('kCodeF').hidden = false; $('kGo').textContent = 'Enter';
       $('kLead').textContent = 'Check ' + email + ' and tap the sign-in link. It works once. If the email shows a code instead, type it here.'; say(''); $('kCode').focus();
     };
-    $('kAgain').onclick = e => { e.preventDefault(); send(); };
+    // After "Create account": show a box for the 6-digit code from the confirmation email (the link in the email still works too).
+    const codeStep = email => {
+      reset(); kind = 'signup'; $('kEmail').value = email; step = 'code';
+      $('kLbl').textContent = 'New member · Confirm your email'; $('kTtl').textContent = 'Check your email.';
+      $('kEmailF').hidden = true; $('kCodeF').hidden = false; $('kGo').textContent = 'Confirm';
+      $('kLead').textContent = 'We sent a 6-digit code to ' + email + '. Type it here, or tap the button in the email.';
+      if (!dlg.open) dlg.showModal(); $('kCode').focus();
+    };
+    window.CC_CODE = codeStep;
+    const resendSignup = async () => {
+      const email = $('kEmail').value.trim().toLowerCase(); say('Sending…');
+      const r = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: dest } });
+      say(r.error ? nice(r.error) : 'A new code is on its way.', !!r.error);
+    };
+    $('kAgain').onclick = e => { e.preventDefault(); kind === 'signup' ? resendSignup() : send(); };
     $('kForm').onsubmit = async e => {
       e.preventDefault();
       if (step === 'email') return send();
       const token = $('kCode').value.replace(/\D/g, '');
       if (token.length < 6) return say('Enter the code from your email.', true);
       $('kGo').disabled = true; say('Checking…');
-      const r = await sb.auth.verifyOtp({ email: $('kEmail').value.trim().toLowerCase(), token, type: 'email' });
+      const r = await sb.auth.verifyOtp({ email: $('kEmail').value.trim().toLowerCase(), token, type: kind });
       $('kGo').disabled = false;
       if (r.error) return say("That code didn't work. Check it, or send a new one.", true);
       location.href = dest;
