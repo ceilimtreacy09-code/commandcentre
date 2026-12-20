@@ -1486,5 +1486,7 @@ const r0 = ROOMS.find(x => x.id === room); if (!WELL()) { $('#roomImg').src = `i
 renderStage(); renderPanel(); renderDock();
 if (!location.hash && ACC === 'combined') chooser(); else { S.chosen = true; save(); }
 legacyOffer();
+{ const fit = () => { const c = document.querySelector('.corner'); if (c && innerWidth > 900) document.documentElement.style.setProperty('--cornerw', Math.ceil(c.getBoundingClientRect().width + 48) + 'px'); };
+  fit(); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit); }
 if (/[?&]cctest=1\b/.test(location.search)) window.CC_TEST = { state: () => S, target: () => TARGET, well: () => W, key: KEY, restore: d => restoreFrom(d), normalise };
 })();
