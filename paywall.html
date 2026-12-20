@@ -116,6 +116,10 @@ p{margin:0}
 .pr span{color:var(--fg);font-size:16px}
 .pr s{color:var(--fg);font:17px var(--serif);margin-left:10px}
 .note{display:none}
+.addon{display:grid;gap:6px;margin:-6px 0 8px;font-size:13px;color:color-mix(in srgb,var(--fg) 70%,transparent);letter-spacing:.06em;text-transform:uppercase}
+.addon select{height:44px;border-radius:12px;border:1px solid var(--goldline);background:transparent;color:var(--fg);font:15px var(--sans);padding:0 12px;letter-spacing:0;text-transform:none;appearance:auto}
+.addon select option{background:#1a1612;color:var(--fg)}
+.addon-note{margin:0 0 18px;font-size:13.5px;line-height:1.45;color:color-mix(in srgb,var(--fg) 70%,transparent)}
 .pr{margin-bottom:18px}
 .plan ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px;font-size:15.5px}
 .plan li{display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:start;line-height:1.45}
@@ -147,6 +151,8 @@ p{margin:0}
         <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Notes, journal &amp; reflection</li>
         <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Light &amp; dark mode, your choice</li>
       </ul>
+      <label class="addon"><span>Add-on</span><select data-addon="command" aria-describedby="addonNote"></select></label>
+      <p class="addon-note" id="addonNote"></p>
       <button class="choose" type="button" data-choose="command">Choose Command Centre</button>
     </div>
   </article>
@@ -319,6 +325,14 @@ dialog.co[open]{animation:rise .45s var(--ease)}
       card.querySelector('[data-price]').textContent = eur(period === 'monthly' ? pr.price : pr.price / 12);
       card.querySelector('[data-per]').textContent = '/ month';
       const was = card.querySelector('[data-was]');
+      const sel = card.querySelector('[data-addon]');
+      if (sel) {
+        const list = Object.entries(C.addons || {}).filter(([, a]) => a.for.includes(k)), cur = sel.value;
+        sel.innerHTML = '<option value="">No add-on</option>' + list.map(([id, a]) => `<option value="${id}"${a.available ? '' : ' disabled'}>${a.name} · +${eur(period === 'monthly' ? a[period].price : a[period].price / 12)} / month${a.available ? '' : ' · coming soon'}</option>`).join('');
+        sel.value = list.some(([id, a]) => id === cur && a.available) ? cur : '';
+        const t = list[0] && list[0][1], tot = t && (pr.price + t[period].price);
+        card.querySelector('.addon-note').textContent = t ? `${t.name}: ${t.blurb} ${t.available ? '' : 'Coming soon. '}With it, Command Centre would be ${eur(period === 'monthly' ? tot : tot / 12)} a month${period === 'yearly' ? ` (${eur(tot)} a year)` : ''}.` : '';
+      }
       if (was) { const w = period === 'monthly' ? wasPrice('monthly') : wasPrice('yearly') / 12, now = period === 'monthly' ? pr.price : pr.price / 12;
         was.textContent = eur(w); was.hidden = w <= now + 0.005; }   // only show a "was" price when it's really higher
       card.querySelector('[data-note]').textContent = period === 'monthly'
