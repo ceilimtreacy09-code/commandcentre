@@ -103,11 +103,11 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
   <form id="kForm" novalidate>
     <p class="label">Private access</p>
     <h2 id="kTtl">Enter with a code.</h2>
-    <p class="note" id="kLead">Put in your email and we'll send you a new code.</p>
+    <p class="note" id="kLead">Put in your email and we'll send you a one-time sign-in link.</p>
     <label class="fld" id="kEmailF"><span>Email</span><input id="kEmail" type="email" autocomplete="email" required></label>
-    <label class="fld" id="kCodeF" hidden><span>Code from your email <a href="#" id="kAgain">Send a new one</a></span><input id="kCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10"></label>
+    <label class="fld" id="kCodeF" hidden><span>Code (if your email has one) <a href="#" id="kAgain">Send a new email</a></span><input id="kCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10"></label>
     <p class="msg" id="kMsg" role="status" aria-live="polite"></p>
-    <button class="btn primary" id="kGo" type="submit">Send code</button>
+    <button class="btn primary" id="kGo" type="submit">Send link</button>
     <button class="btn ghost" id="kClose" type="button">Close</button>
   </form>
 </dialog>
@@ -210,7 +210,7 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
     // The logo still goes home on a single tap; five quick taps open the popup instead.
     let homeT = 0;
     const dlg = $('kDlg'), say = (t, err) => { $('kMsg').textContent = t; $('kMsg').classList.toggle('err', !!err); };
-    const reset = () => { step = 'email'; $('kCodeF').hidden = true; $('kEmailF').hidden = false; $('kCode').value = ''; $('kGo').textContent = 'Send code'; $('kLead').textContent = "Put in your email and we'll send you a new code."; say(''); };
+    const reset = () => { step = 'email'; $('kCodeF').hidden = true; $('kEmailF').hidden = false; $('kCode').value = ''; $('kGo').textContent = 'Send link'; $('kLead').textContent = "Put in your email and we'll send you a one-time sign-in link."; say(''); };
     $('kTrig').addEventListener('dblclick', e => e.preventDefault());
     $('kTrig').addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -226,11 +226,11 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Enter a valid email.', true);
       if (!sb) return say('Sign-in is unavailable right now. Try again shortly.', true);
       $('kGo').disabled = true; say('Sending…');
-      const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: new URL('app.html', location.href).href } });
       $('kGo').disabled = false;
       if (r.error) return say(nice(r.error), true);
       step = 'code'; $('kEmailF').hidden = true; $('kCodeF').hidden = false; $('kGo').textContent = 'Enter';
-      $('kLead').textContent = 'A new code is on its way to ' + email + '. It works once.'; say(''); $('kCode').focus();
+      $('kLead').textContent = 'Check ' + email + ' and tap the sign-in link. It works once. If the email shows a code instead, type it here.'; say(''); $('kCode').focus();
     };
     $('kAgain').onclick = e => { e.preventDefault(); send(); };
     $('kForm').onsubmit = async e => {
