@@ -28,7 +28,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans);-we
 a{color:inherit}
 .page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:100%}
 .side{display:flex;flex-direction:column;padding:32px 48px}
-.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.mark{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
 .mark img{width:28px;height:28px;border-radius:7px}
 .form{margin:auto 0;max-width:380px;width:100%;padding:64px 0}
 .label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 0 16px}
@@ -76,7 +76,7 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
 <body>
 <div class="page">
   <section class="side">
-    <a class="mark" href="index.html"><img src="images/brand/cc-icon.webp" alt="">Command Centre</a>
+    <a class="mark" id="kTrig" href="index.html"><img src="images/brand/cc-icon.webp" alt="">Command Centre</a>
     <div class="form">
       <p class="label" id="lbl">Members · Sign in</p>
       <h1 id="ttl">Welcome home.</h1>
@@ -95,7 +95,7 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
       <div class="signed" id="signed" hidden><p class="lead" id="who"></p><a class="btn primary" id="openApp" href="app.html">Open the app</a><button class="btn ghost" type="button" id="out">Sign out</button></div>
       <div class="links"><span>New here? <a href="paywall.html"><b>See membership</b></a></span><a href="index.html#pricing">Pricing</a></div>
     </div>
-    <div class="foot"><button type="button" class="quiet" id="kTrig" aria-label="© 2026 Command Centre">© 2026 Command Centre</button><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a></span></div>
+    <div class="foot"><span>© 2026 Command Centre</span><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a></span></div>
   </section>
   <figure class="art" aria-hidden="true"><img src="images/site/foyer.webp" alt=""><figcaption><span>The foyer</span><span>Everything in its place</span></figcaption></figure>
 </div>
@@ -204,15 +204,21 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
     sb.auth.getSession().then(({ data }) => { if (data.session && !resetting && !new URLSearchParams(location.search).get('reset')) showSigned(data.session.user); });
   }
 
-  /* Private access: tap the © line five times. Supabase emails a new one-time code every time. */
+  /* Private access: tap the logo five times. Supabase emails a new one-time code every time. */
   {
     let taps = 0, tapT = 0, step = 'email';
-    $('kTrig').addEventListener('dblclick', e => e.preventDefault());
+    // The logo still goes home on a single tap; five quick taps open the popup instead.
+    let homeT = 0;
     const dlg = $('kDlg'), say = (t, err) => { $('kMsg').textContent = t; $('kMsg').classList.toggle('err', !!err); };
     const reset = () => { step = 'email'; $('kCodeF').hidden = true; $('kEmailF').hidden = false; $('kCode').value = ''; $('kGo').textContent = 'Send code'; $('kLead').textContent = "Put in your email and we'll send you a new code."; say(''); };
-    $('kTrig').addEventListener('click', () => {
-      const now = Date.now(); taps = now - tapT < 2000 ? taps + 1 : 1; tapT = now;
-      if (taps >= 5) { taps = 0; reset(); dlg.showModal(); $('kEmail').focus(); }
+    $('kTrig').addEventListener('dblclick', e => e.preventDefault());
+    $('kTrig').addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      const now = Date.now(); taps = now - tapT < 700 ? taps + 1 : 1; tapT = now;
+      clearTimeout(homeT);
+      if (taps >= 5) { taps = 0; reset(); dlg.showModal(); $('kEmail').focus(); return; }
+      homeT = setTimeout(() => { if (taps === 1) location.href = 'index.html'; taps = 0; }, 700);
     });
     $('kClose').onclick = () => dlg.close();
     const send = async () => {

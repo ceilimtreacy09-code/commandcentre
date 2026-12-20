@@ -112,5 +112,5 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Office demo on index.html uses sessionStorage `cc.demo.office.v1` only. No sign-in, no network.
 - Plan config lives in js/plans.js (shared by index.html and paywall.html). Checkout stays off until a planId or link is filled in; while off, prices show as a preview and no trial is offered.
 - Plan rule in use: Command = rooms only, Wellness = Wellness only, Combined = both. Founder to confirm.
-- Private access (signin.html): tap the "© 2026 Command Centre" line five times to open a code popup. Supabase emails a new one-time code each time (signInWithOtp, then verifyOtp). The Supabase "Magic Link" and "Confirm signup" email templates must include {{ .Token }}. Access still needs an active row in public.memberships.
+- Private access (signin.html): tap the Command Centre logo (top left) five times quickly; one tap still goes home to open a code popup. Supabase emails a new one-time code each time (signInWithOtp, then verifyOtp). The Supabase "Magic Link" and "Confirm signup" email templates must include {{ .Token }}. Access still needs an active row in public.memberships.
 - Tables public.secret_access and public.secret_access_attempts are unused leftovers (service-role only); safe to drop.
