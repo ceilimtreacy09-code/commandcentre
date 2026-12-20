@@ -373,3 +373,46 @@ dialog.ask p{margin:0 0 24px;color:var(--muted);line-height:1.55}
 .legacy{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:640px;margin:0 auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg)}
 .legacy p{margin:0 0 12px;font-size:14px;color:var(--muted)}.legacy p b{color:var(--fg);font-weight:500}
 .legacy div{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Flare-up log, energy log and GP summary (js/flarelog.js) */
+.flist{list-style:none;margin:12px 0 0;padding:0}
+.frow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--fg)}
+.frow .fw{font-size:14px;font-weight:500}
+.frow .fd{font-size:12.5px;color:var(--muted)}
+.ffrm h1{margin-bottom:8px}
+.ffield{border:0;margin:24px 0 0;padding:0;display:block}
+.ffield legend,.flab{font-size:13.5px;font-weight:500;color:var(--fg);padding:0;margin-bottom:8px;display:block}
+.flab .field,.flab textarea{margin-top:8px;font-weight:400}
+.flab textarea{min-height:76px;padding:10px 12px;line-height:1.5;height:auto}
+.fhint{font-size:12.5px;color:var(--muted);font-weight:400;margin:6px 0 0}
+.fscale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.fscale button{height:40px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--fg);font:13px var(--mono);font-variant-numeric:tabular-nums;padding:0}
+.fscale button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.flistpick{margin-top:12px}
+.flistpick summary{cursor:pointer;font-size:13.5px;color:var(--fg);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;min-height:32px;display:flex;align-items:center}
+.flistpick .chip{height:36px}
+.gpnote{font-size:12.5px;line-height:1.55;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:16px 0 0}
+.gpwrap .seg{margin-bottom:4px}
+.gpwrap .seg button{height:36px}
+.gpdoc{margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:24px 20px;background:var(--surface)}
+.gpdoc h2{font-size:24px;font-weight:500;letter-spacing:-.02em;margin:8px 0 2px}
+.gpr{font-size:13px;color:var(--muted);margin:0}
+.gpov{margin:16px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55}
+.gpov li{margin-bottom:4px}
+.gps{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.gps h3{font-size:13px;font-weight:500;margin:0 0 10px}
+.gpchart{width:100%;height:auto;display:block}
+.gpchart rect{fill:var(--fg)}
+.gpchart text{fill:var(--muted);font:8px var(--mono)}
+.gpmap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.gpmap svg rect,.gpmap svg circle{fill:color-mix(in srgb,var(--fg) 8%,var(--bg));stroke:var(--faint);stroke-width:1}
+.gpmap svg .c1{fill:color-mix(in srgb,var(--fg) 40%,var(--bg))}
+.gpmap svg .c2{fill:color-mix(in srgb,var(--fg) 65%,var(--bg))}
+.gpmap svg .c3{fill:var(--fg)}
+.gpmap svg text{fill:var(--muted);font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.gpmap ul,.gpl{list-style:none;margin:0;padding:0;font-size:13px}
+.gpmap li,.gpl li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.gpq{list-style:none;margin:0;padding:0}
+.gpq li{font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gpq li span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.gpfoot{font-size:12px;color:var(--muted);margin:20px 0 0}

@@ -40,7 +40,8 @@ const fresh = () => ({
 const WDEF = () => ({
   enabled: false, consentAt: null, noScore: false, flare: false, flareDays: [],
   days: {}, comfort: ['Heat pack on the sore spots', 'Lie down for 20 minutes', 'Warm drink and quiet', 'Text someone instead of calling'],
-  commits: [], spoons: {}, food: [], week: {}, cust: { hidden: [], tiles: ['checkin', 'energy', 'appts', 'meds', 'flare'], greet: '', start: 'home' }, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
+  commits: [], spoons: {}, food: [], week: {}, cust: { hidden: [], tiles: ['flarelog', 'energylog', 'gp', 'meds', 'flare'], greet: '', start: 'home' }, meds: [], taken: {}, side: [], appts: [], questions: [], moves: [],
+  flares: [], energyLog: [],
   cycle: { on: false, meno: false, periods: [], days: {} }
 });
 
@@ -73,6 +74,10 @@ function normalise(input) {
   }
   w.cust = Object.assign(WDEF().cust, w.cust); if (!Array.isArray(w.cust.hidden) || !Array.isArray(w.cust.tiles)) throw new Error('The backup’s Wellness settings are damaged.');
   w.cycle = Object.assign(WDEF().cycle, w.cycle); if (!Array.isArray(w.cycle.periods) || !isObj(w.cycle.days)) throw new Error('The backup’s cycle records are damaged.');
+  for (const f of w.flares) if (!isObj(f) || typeof f.date !== 'string' || !Array.isArray(f.areas) || !Array.isArray(f.harder)) throw new Error('A flare-up in the backup is damaged.');
+  for (const f of w.energyLog) if (!isObj(f) || typeof f.date !== 'string') throw new Error('An energy entry in the backup is damaged.');
+  w.flares.forEach(f => { f.what = String(f.what || ''); f.helped = String(f.helped || ''); if (f.pain != null && !isNum(f.pain)) f.pain = null; if (f.energy != null && !isNum(f.energy)) f.energy = null; });
+  w.energyLog.forEach(e => { e.note = String(e.note || ''); if (e.level != null && !isNum(e.level)) e.level = null; });
   d.well = w;
   if (!['dark', 'light'].includes(d.theme)) d.theme = 'dark';
   if (!['command', 'wellness'].includes(d.mode)) d.mode = 'command';
@@ -649,21 +654,239 @@ const SIDE = { f: { upper: 'Chest', lower: 'Abdomen', hips: 'Hips' }, b: { upper
 /* Front view is a mirror: the figure's left side is on the viewer's right. */
 const areaName = id => { const [s, p] = id.split('-'); if (SIDE[s][p]) return SIDE[s][p]; let n = PNAME[p]; if (s === 'f') n = n.replace(/^Left|^Right/, m => m === 'Left' ? 'Right' : 'Left'); return n + (s === 'b' ? ' (back)' : ''); };
 function bodyMap() {
-  const sel = new Set(wday().areas || []);
+  const sel = new Set(OPEN.flare ? OPEN.flare.areas : []);
   const fig = (side, cx) => PARTS.map(([p, t, dx, y, a, b, rx]) => {
     const id = `${side}-${p}`, on = sel.has(id), cls = `bp${on ? ' on' : ''}`, lab = areaName(id);
     const attrs = `class="${cls}" data-area="${id}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${lab}"`;
     return t === 'circle' ? `<circle ${attrs} cx="${cx + dx}" cy="${y}" r="${a}"><title>${lab}</title></circle>`
       : `<rect ${attrs} x="${cx + dx}" y="${y}" width="${a}" height="${b}" rx="${rx}"><title>${lab}</title></rect>`;
   }).join('');
-  return `<svg class="body" viewBox="0 0 400 390" role="group" aria-label="Body map. Tap where it hurts today.">
+  return `<svg class="body" viewBox="0 0 400 390" role="group" aria-label="Body map. Tap an area to log a flare-up there.">
     ${fig('f', 110)}${fig('b', 290)}
     <text x="110" y="378" text-anchor="middle">Front</text><text x="290" y="378" text-anchor="middle">Back</text></svg>`;
 }
 
+/* ================= Flare-up log, energy log and GP summary =================
+   Rules: everything is optional; nothing is inferred. A missing entry is never zero pain, never a
+   missed dose, never "a good day". Times can be approximate. Nothing leaves the device: the PDF is
+   built in the browser and downloaded by the person, who decides who sees it. */
+
+const GP_NOTE = 'Command Centre Wellness helps you record symptoms and prepare for conversations with your GP. It doesn’t diagnose or treat fibromyalgia, and it isn’t a substitute for medical advice.';
+const HARDER = ['Getting up', 'Getting dressed', 'Washing', 'Cooking', 'Eating', 'Sleeping', 'Work or school', 'Looking after others', 'Concentrating', 'Walking', 'Going out'];
+const APPROX = [['', 'Set a time'], ['overnight', 'Overnight'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
+const APPROX_HOUR = { overnight: '03:00', morning: '09:00', afternoon: '15:00', evening: '20:00' };
+const WHOLE = 'whole';
+
+const nowLocal = () => { const d = new Date(); return { date: dk(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }; };
+const dayWord = k => { const y = new Date(); y.setDate(y.getDate() - 1); return k === K ? 'Today' : k === dk(y) ? 'Yesterday' : new Date(k + 'T12:00').toLocaleDateString('en-IE', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const whenText = e => `${dayWord(e.date)}, ${e.approx ? APPROX.find(a => a[0] === e.approx)[1].toLowerCase() : 'around ' + e.time}`;
+const areaLabel = id => id === WHOLE ? 'Whole body' : areaName(id);
+const sortByWhen = list => [...list].sort((a, b) => (b.date + (b.time || APPROX_HOUR[b.approx] || '')).localeCompare(a.date + (a.time || APPROX_HOUR[a.approx] || '')));
+const freshFlare = () => ({ id: null, ...nowLocal(), approx: '', areas: [], pain: null, energy: null, harder: [], what: '', helped: '' });
+const freshEnergy = () => ({ id: null, ...nowLocal(), approx: '', level: null, note: '' });
+const reflow = () => {
+  const p = $('#panel'), y = p ? p.scrollTop : 0, wy = scrollY, a = document.activeElement;
+  const key = a && a.attributes ? [...a.attributes].find(x => /^data-(f|e|gp)[a-z]*$/.test(x.name)) : null;   // keep keyboard focus on the same control
+  renderPanel(); if (p) p.scrollTop = y; scrollTo(0, wy);
+  if (key) { const el = document.querySelector(`#panel [${key.name}="${CSS.escape(key.value)}"]`); if (el) el.focus({ preventScroll: true }); }
+};
+
+/* ---------- pieces ---------- */
+const scale = (attr, cur, label) => `<div class="fscale" role="group" aria-label="${label}">${Array.from({ length: 11 }, (_, i) =>
+  `<button type="button" ${attr}="${i}" aria-pressed="${cur === i}" aria-label="${label} ${i} out of 10">${i}</button>`).join('')}</div>
+  <p class="fhint">${cur == null ? 'Not recorded. That’s fine.' : `${cur} out of 10 · tap it again to clear`}</p>`;
+const whenPicker = (draft, pre) => `<fieldset class="ffield"><legend>When</legend>
+  <div class="chips">${APPROX.map(([v, l]) => `<button type="button" class="chip" data-${pre}approx="${v}" aria-pressed="${draft.approx === v}">${l}</button>`).join('')}</div>
+  <div class="two" style="margin-top:8px"><label class="flab">Day<input class="field num" type="date" max="${K}" data-${pre}date value="${draft.date}"></label>
+  ${draft.approx ? `<p class="fhint" style="align-self:end">${APPROX.find(a => a[0] === draft.approx)[1]}, no exact time</p>` : `<label class="flab">Time<input class="field num" type="time" data-${pre}time value="${draft.time}"></label>`}</div></fieldset>`;
+const note = `<p class="gpnote">${GP_NOTE}</p>`;
+
+/* ---------- flare-up log block on the Sanctuary page ---------- */
+function flareLogBlock() {
+  const list = sortByWhen(W.flares), shown = OPEN.allFlares ? list : list.slice(0, 5);
+  const en = sortByWhen(W.energyLog).filter(e => e.date === K);
+  return `<div class="block flog"><div class="bh"><h2>Flare-up log</h2><span class="sub">${list.length ? list.length + ' logged' : ''}</span></div>
+    <div class="two"><button class="btn" data-fnew>Log a flare-up</button><button class="btn line" data-enew>Log energy</button></div>
+    <ul class="flist">${shown.map(f => `<li><button class="frow" data-fedit="${f.id}"><span class="fw">${esc(whenText(f))}</span>
+      <span class="fd">${esc([f.areas.length ? f.areas.slice(0, 3).map(areaLabel).join(', ') + (f.areas.length > 3 ? ` +${f.areas.length - 3}` : '') : '', f.pain != null ? `Pain ${f.pain}/10` : '', f.harder.length ? 'Harder: ' + f.harder.slice(0, 2).join(', ').toLowerCase() : ''].filter(Boolean).join(' · ') || 'Time only')}</span></button></li>`).join('') || '<li class="empty">No flare-ups logged.</li>'}</ul>
+    ${list.length > 5 ? `<button class="tbtn" data-fall>${OPEN.allFlares ? 'Show fewer' : `Show all ${list.length}`}</button>` : ''}
+    ${en.length ? `<p class="sub" style="margin-top:12px">Energy today: ${en.map(e => `<button class="link" data-eedit="${e.id}">${e.level != null ? e.level + '/10' : 'noted'} ${e.approx ? APPROX.find(a => a[0] === e.approx)[1].toLowerCase() : e.time}</button>`).join(' · ')}</p>` : ''}
+    <button class="btn line" data-gpopen style="margin-top:12px">Preview GP summary</button>
+    ${note}</div>`;
+}
+
+/* ---------- forms ---------- */
+function flareForm() {
+  const f = OPEN.flare, editing = !!f.id;
+  return `<div class="ffrm"><div class="lbl">Flare-up log · ${editing ? 'Edit entry' : 'New entry'}</div>
+    <h1>${editing ? 'Edit flare-up.' : 'Log a flare-up.'}</h1>
+    <p class="sub">Everything is optional. Save with just the time if that’s all you can manage, and add more later.</p>
+    <div class="two" style="margin-top:16px"><button class="btn" data-fsave>Save${editing ? ' changes' : ' now'}</button><button class="btn line" data-fcancel>Cancel</button></div>
+    ${whenPicker(f, 'f')}
+    <fieldset class="ffield"><legend>Where</legend>
+      <p class="fhint">Tap the body map${matchMedia('(max-width:900px)').matches ? ' above' : ''}, or choose from the list.</p>
+      <div class="chips">${f.areas.map(a => `<button type="button" class="chip" aria-pressed="true" data-farea="${a}" aria-label="Remove ${esc(areaLabel(a))}">${esc(areaLabel(a))} ×</button>`).join('') || '<span class="fhint">No areas chosen.</span>'}</div>
+      <details class="flistpick"${OPEN.flist ? ' open' : ''}><summary data-flist>Choose from a list</summary>
+        <div class="chips" style="margin-top:8px"><button type="button" class="chip" data-farea="${WHOLE}" aria-pressed="${f.areas.includes(WHOLE)}">Whole body</button></div>
+        ${[['b', 'Back of body'], ['f', 'Front of body']].map(([s, t]) => `<div class="fhint" style="margin:12px 0 6px">${t}</div><div class="chips">${PARTS.map(p => `${s}-${p[0]}`).map(id => `<button type="button" class="chip" data-farea="${id}" aria-pressed="${f.areas.includes(id)}">${esc(areaName(id).replace(' (back)', ''))}</button>`).join('')}</div>`).join('')}
+      </details></fieldset>
+    <fieldset class="ffield"><legend>Pain level</legend>${scale('data-fpain', f.pain, 'Pain level')}</fieldset>
+    <fieldset class="ffield"><legend>Energy <span class="fhint">optional</span></legend>${scale('data-fen', f.energy, 'Energy')}</fieldset>
+    <fieldset class="ffield"><legend>What was harder than usual?</legend><div class="chips">${HARDER.map(h => `<button type="button" class="chip" data-fhard="${h}" aria-pressed="${f.harder.includes(h)}">${h}</button>`).join('')}</div></fieldset>
+    <label class="ffield flab">What happened<textarea class="field area" data-fwhat rows="3" placeholder="For example: Around 2 a.m., hip pain woke me and I couldn’t get back to sleep.">${esc(f.what)}</textarea></label>
+    <label class="ffield flab">What helped a little<textarea class="field area" data-fhelped rows="2" placeholder="Your own notes, like a pillow setup or resting somewhere comfortable.">${esc(f.helped)}</textarea></label>
+    <div class="two" style="margin-top:16px"><button class="btn" data-fsave>Save${editing ? ' changes' : ''}</button>${editing ? '<button class="btn line" data-fdel>Delete entry</button>' : '<button class="btn line" data-fcancel>Cancel</button>'}</div>
+    ${note}</div>`;
+}
+function energyForm() {
+  const e = OPEN.energy, editing = !!e.id;
+  return `<div class="ffrm"><div class="lbl">Energy · ${editing ? 'Edit entry' : 'New entry'}</div><h1>Log energy.</h1>
+    <p class="sub">As often as you like. Leave the number blank if a note says it better.</p>
+    ${whenPicker(e, 'e')}
+    <fieldset class="ffield"><legend>Energy</legend>${scale('data-elevel', e.level, 'Energy')}</fieldset>
+    <label class="ffield flab">Note <span class="fhint">optional</span><textarea class="field area" data-enote rows="2">${esc(e.note)}</textarea></label>
+    <div class="two" style="margin-top:16px"><button class="btn" data-esave>Save</button>${editing ? '<button class="btn line" data-edel>Delete entry</button>' : '<button class="btn line" data-ecancel>Cancel</button>'}</div></div>`;
+}
+
+/* ---------- GP summary ---------- */
+const RANGES = [['day', 'Day', 1], ['week', 'Week', 7], ['month', 'Month', 30], ['year', 'Year', 365]];
+function gpData(range = OPEN.gpRange || 'week') {
+  const n = RANGES.find(r => r[0] === range)[2], days = Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (n - 1 - i)); return dk(d); });
+  const from = days[0], inR = x => x.date >= from && x.date <= K;
+  const flares = sortByWhen(W.flares.filter(inR)), energy = sortByWhen(W.energyLog.filter(inR));
+  const tally = arr => Object.entries(arr.reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
+  const pains = flares.map(f => f.pain).filter(v => v != null), lv = energy.map(e => e.level).filter(v => v != null);
+  const flareDays = new Set(flares.map(f => f.date));
+  const buckets = range === 'year'
+    ? Array.from({ length: 12 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i); const m = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; return [d.toLocaleDateString('en-IE', { month: 'narrow' }), flares.filter(f => f.date.startsWith(m)).length]; })
+    : days.map(k => [range === 'month' ? (k.endsWith('-01') || k === days[0] ? String(+k.slice(8)) : '') : new Date(k + 'T12:00').toLocaleDateString('en-IE', { weekday: 'narrow' }), flares.filter(f => f.date === k).length]);
+  const takenIds = days.flatMap(k => W.taken[k] || []);
+  const meds = W.meds.filter(m => (m.start || '') <= K && (!m.end || m.end >= from)).map(m => ({ name: m.name, start: m.start, end: m.end, marked: takenIds.filter(i => i === m.id).length }));
+  return { range, n, from, to: K, days, flares, energy, flareDays: flareDays.size, pains, lv, buckets,
+    areas: tally(flares.flatMap(f => f.areas)), harder: tally(flares.flatMap(f => f.harder)),
+    words: flares.filter(f => f.what.trim()).slice(0, 6), helped: flares.filter(f => f.helped.trim()).slice(0, 6), meds };
+}
+const rangeLabel = g => g.n === 1 ? `Today, ${new Date(g.to + 'T12:00').toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })}`
+  : `${{ 7: 'Last 7 days', 30: 'Last 30 days', 365: 'Last 12 months' }[g.n]} · ${new Date(g.from + 'T12:00').toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' })} to ${new Date(g.to + 'T12:00').toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+function gpLines(g) {
+  const L = [];
+  L.push(g.flares.length ? `${g.flares.length} flare-up${g.flares.length > 1 ? 's' : ''} logged, on ${g.flareDays} of ${g.n} day${g.n > 1 ? 's' : ''}.` : 'No flare-ups logged in this period.');
+  L.push('Days with nothing logged are not counted as pain-free or as good days.');
+  if (g.pains.length) L.push(`Pain level recorded for ${g.pains.length} of ${g.flares.length} flare-up${g.flares.length > 1 ? 's' : ''}: ${Math.min(...g.pains) === Math.max(...g.pains) ? g.pains[0] : `from ${Math.min(...g.pains)} to ${Math.max(...g.pains)}`} out of 10.`);
+  else if (g.flares.length) L.push('No pain levels were recorded.');
+  if (g.energy.length) L.push(`Energy logged ${g.energy.length} time${g.energy.length > 1 ? 's' : ''}${g.lv.length ? `, from ${Math.min(...g.lv)} to ${Math.max(...g.lv)} out of 10` : ''}.`);
+  return L;
+}
+const inc = k => (OPEN.gpInc || {})[k] !== false;
+function gpPreview() {
+  const g = gpData();
+  const max = Math.max(1, ...g.buckets.map(b => b[1])), bw = 300 / g.buckets.length;
+  const chart = `<svg class="gpchart" viewBox="0 0 300 90" role="img" aria-label="Flare-ups logged per ${g.range === 'year' ? 'month' : 'day'}">${g.buckets.map(([l, v], i) => `<rect x="${i * bw + bw * .15}" y="${70 - (v / max) * 60}" width="${bw * .7}" height="${Math.max((v / max) * 60, v ? 2 : .6)}"/><text x="${i * bw + bw / 2}" y="86" text-anchor="middle">${l}</text>`).join('')}</svg>`;
+  const counts = Object.fromEntries(g.areas);
+  const fig = (side, cx) => PARTS.map(([p, t, dx, y, a, b, rx]) => { const c = counts[`${side}-${p}`] || 0, cls = c ? `on c${Math.min(c, 3)}` : '';
+    return t === 'circle' ? `<circle class="${cls}" cx="${cx + dx}" cy="${y}" r="${a}"/>` : `<rect class="${cls}" x="${cx + dx}" y="${y}" width="${a}" height="${b}" rx="${rx}"/>`; }).join('');
+  const sec = (k, title, body) => inc(k) ? `<section class="gps"><h3>${title}</h3>${body}</section>` : '';
+  return `<div class="gpwrap"><div class="two" style="margin-bottom:16px"><button class="btn line" data-gpclose>← Back</button><button class="btn" data-gppdf>Download PDF</button></div>
+    <div class="seg" role="group" aria-label="Period">${RANGES.map(([v, l]) => `<button type="button" data-gprange="${v}" aria-pressed="${g.range === v}">${l}</button>`).join('')}</div>
+    <fieldset class="ffield"><legend>Include</legend><div class="chips">${[['chart', 'Chart'], ['map', 'Body map'], ['harder', 'Daily impact'], ['words', 'In my own words'], ['helped', 'What helped'], ['energy', 'Energy'], ['meds', 'Medication']].map(([k, l]) => `<button type="button" class="chip" data-gpinc="${k}" aria-pressed="${inc(k)}">${l}</button>`).join('')}</div>
+      <p class="fhint">Only you see this. The PDF is made on this device and nothing is sent anywhere. You choose who to give it to.</p></fieldset>
+    <article class="gpdoc" aria-label="GP summary preview"><div class="lbl">GP summary · self-recorded</div><h2>Flare-up summary</h2><p class="gpr">${rangeLabel(g)}</p>
+      ${note}<ul class="gpov">${gpLines(g).map(l => `<li>${l}</li>`).join('')}</ul>
+      ${sec('chart', `Flare-ups logged per ${g.range === 'year' ? 'month' : 'day'}`, chart)}
+      ${sec('map', 'Where', g.areas.length ? `<div class="gpmap"><svg class="body small" viewBox="0 0 400 390" aria-hidden="true">${fig('f', 110)}${fig('b', 290)}<text x="110" y="378" text-anchor="middle">Front</text><text x="290" y="378" text-anchor="middle">Back</text></svg><ul>${g.areas.slice(0, 8).map(([a, c]) => `<li>${esc(areaLabel(a))} <span class="num">${c}</span></li>`).join('')}</ul></div>` : '<p class="sub">No areas recorded.</p>')}
+      ${sec('harder', 'Harder than usual', g.harder.length ? `<ul class="gpl">${g.harder.map(([h, c]) => `<li>${esc(h)} <span class="num">${c}×</span></li>`).join('')}</ul>` : '<p class="sub">Nothing recorded.</p>')}
+      ${sec('words', 'In my own words', g.words.length ? `<ul class="gpq">${g.words.map(f => `<li><span>${esc(whenText(f))}</span>${esc(f.what)}</li>`).join('')}</ul>` : '<p class="sub">No notes written.</p>')}
+      ${sec('helped', 'What helped a little', g.helped.length ? `<ul class="gpq">${g.helped.map(f => `<li><span>${esc(whenText(f))}</span>${esc(f.helped)}</li>`).join('')}</ul>` : '<p class="sub">Nothing noted.</p>')}
+      ${sec('energy', 'Energy', g.energy.length ? `<ul class="gpl">${g.energy.slice(0, 10).map(e => `<li>${esc(whenText(e))} <span class="num">${e.level != null ? e.level + '/10' : ''}</span>${e.note ? ` · ${esc(e.note)}` : ''}</li>`).join('')}</ul>` : '<p class="sub">No energy logged.</p>')}
+      ${sec('meds', 'Medication, as recorded by me', g.meds.length ? `<ul class="gpl">${g.meds.map(m => `<li>${esc(m.name)} · ${m.start ? shortDate(m.start) : '—'} to ${m.end ? shortDate(m.end) : 'now'}${m.marked ? ` · marked as taken ${m.marked}×` : ''}</li>`).join('')}</ul><p class="fhint">Only what I entered. Times not marked are not counted as missed.</p>` : '<p class="sub">No medication recorded.</p>')}
+      <p class="gpfoot">Prepared by me with Command Centre Wellness on ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })}. Self-recorded notes, not a medical record.</p></article></div>`;
+}
+
+/* ---------- PDF (A4, one page where it fits) ---------- */
+async function gpPdf() {
+  if (!window.CCPDF) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/pdf.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const g = gpData(), P = CCPDF.doc(), M = 48, Wd = 595 - M * 2, ink = 0.09, mid = 0.38, soft = 0.62;
+  let y = M;
+  const need = h => { if (y + h > 842 - M) { P.page(); y = M; } };
+  const para = (t, o = {}) => { const s = o.size || 10, lh = s * 1.4; P.wrap(t, o.w || Wd, s, o.bold).forEach(l => { need(lh); P.text(o.x || M, y + s, l, { size: s, bold: o.bold, gray: o.gray ?? ink }); y += lh; }); };
+  const h3 = t => { y += 10; need(30); P.text(M, y + 11, t, { size: 11, bold: true, gray: ink }); y += 18; };
+  P.text(M, y + 8, 'GP SUMMARY · SELF-RECORDED', { size: 8, gray: soft }); y += 18;
+  P.text(M, y + 22, 'Flare-up summary', { size: 22, bold: true, gray: ink }); y += 32;
+  para(rangeLabel(g), { gray: mid }); y += 6;
+  const nl = P.wrap(GP_NOTE, Wd - 24, 9); P.rect(M, y, Wd, nl.length * 12.6 + 16, { stroke: 0.8, w: 0.6 }); nl.forEach((l, i) => P.text(M + 12, y + 18 + i * 12.6, l, { size: 9, gray: mid })); y += nl.length * 12.6 + 28;
+  gpLines(g).forEach(l => para('•  ' + l));
+  if (inc('chart')) {
+    h3(`Flare-ups logged per ${g.range === 'year' ? 'month' : 'day'}`); need(80);
+    const max = Math.max(1, ...g.buckets.map(b => b[1])), bw = Wd / g.buckets.length;
+    g.buckets.forEach(([l, v], i) => { const h = (v / max) * 50; P.rect(M + i * bw + bw * .15, y + 52 - Math.max(h, 0.6), bw * .7, Math.max(h, 0.6), { fill: v ? 0.25 : 0.85 }); if (l) P.text(M + i * bw + bw / 2 - P.width(l, 7) / 2, y + 64, l, { size: 7, gray: soft }); });
+    y += 72;
+  }
+  if (inc('map') && g.areas.length) {
+    h3('Where'); need(170);
+    const counts = Object.fromEntries(g.areas), sc = 0.42;
+    [['f', 0], ['b', 1]].forEach(([s, k]) => { const ox = M + k * 95; PARTS.forEach(([p, t, dx, py, a, b]) => { const c = counts[`${s}-${p}`] || 0, st = { fill: c ? [0.6, 0.42, 0.25][Math.min(c, 3) - 1] : 0.9 };
+      t === 'circle' ? P.circle(ox + (60 + dx) * sc, y + py * sc, a * sc, st) : P.rect(ox + (60 + dx) * sc, y + py * sc, a * sc, b * sc, st); });
+      P.text(ox + 60 * sc - P.width(k ? 'Back' : 'Front', 8) / 2, y + 160, k ? 'Back' : 'Front', { size: 8, gray: soft }); });
+    const y0 = y; g.areas.slice(0, 10).forEach(([a, c], i) => { P.text(M + 210, y0 + 10 + i * 14, `${areaLabel(a)}  ·  ${c}`, { size: 9.5, gray: ink }); });
+    y += 168;
+  }
+  if (inc('harder') && g.harder.length) { h3('Harder than usual'); para(g.harder.map(([h, c]) => `${h} (${c})`).join('   ·   ')); }
+  if (inc('words') && g.words.length) { h3('In my own words'); g.words.forEach(f => { para(whenText(f), { size: 8.5, gray: soft }); para(f.what); y += 4; }); }
+  if (inc('helped') && g.helped.length) { h3('What helped a little'); g.helped.forEach(f => para(`${whenText(f)}: ${f.helped}`)); }
+  if (inc('energy') && g.energy.length) { h3('Energy'); para(g.energy.slice(0, 10).map(e => `${whenText(e)}${e.level != null ? ' ' + e.level + '/10' : ''}${e.note ? ' (' + e.note + ')' : ''}`).join('   ·   ')); }
+  if (inc('meds') && g.meds.length) { h3('Medication, as recorded by me'); g.meds.forEach(m => para(`${m.name}: ${m.start || '?'} to ${m.end || 'now'}${m.marked ? `, marked as taken ${m.marked} time${m.marked > 1 ? 's' : ''}` : ''}`)); para('Only what I entered. Times not marked are not counted as missed.', { size: 8.5, gray: soft }); }
+  y += 12; para(`Prepared by me with Command Centre Wellness on ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })}. Self-recorded notes, not a medical record.`, { size: 8.5, gray: soft });
+  const blob = new Blob([P.output()], { type: 'application/pdf' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `GP-summary-${g.range}-${K}.pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  window.CC_LAST_PDF = blob; toast('PDF downloaded to this device');
+}
+
+/* ---------- events ---------- */
+function flareArea(id) { const a = OPEN.flare.areas, i = a.indexOf(id); i > -1 ? a.splice(i, 1) : a.push(id); renderStage(); reflow(); }
+function openFlare(f) { TAB.well = 'today'; OPEN.energy = null; OPEN.gp = false; OPEN.flare = f ? JSON.parse(JSON.stringify(f)) : freshFlare(); renderStage(); renderPanel(); renderDock(); const p = $('#panel'); if (p) p.scrollTop = 0; }
+function closeForms() { OPEN.flare = null; OPEN.energy = null; OPEN.flist = false; renderStage(); renderPanel(); }
+const clean = f => { const x = { ...f }; if (x.approx) x.time = APPROX_HOUR[x.approx]; if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date) || x.date > K) x.date = K; if (!/^\d{2}:\d{2}$/.test(x.time || '')) x.time = nowLocal().time; return x; };
+
+document.addEventListener('click', e => {
+  const t = e.target, q = a => t.closest(`[${a}]`); let x;
+  if (q('data-fnew')) return openFlare();
+  if (x = q('data-fedit')) return openFlare(W.flares.find(f => f.id === x.dataset.fedit));
+  if (q('data-fall')) { OPEN.allFlares = !OPEN.allFlares; return reflow(); }
+  if (q('data-fcancel') || q('data-ecancel')) return closeForms();
+  if (q('data-fsave')) { const f = clean(OPEN.flare); if (f.id) W.flares[W.flares.findIndex(y => y.id === f.id)] = f; else W.flares.push({ ...f, id: uid(), loggedAt: new Date().toISOString() }); OPEN.flare = null; commit('Flare-up saved'); return closeForms(); }
+  if (q('data-fdel')) { W.flares = W.flares.filter(f => f.id !== OPEN.flare.id); OPEN.flare = null; commit('Entry deleted'); return closeForms(); }
+  if (x = q('data-fapprox')) { OPEN.flare.approx = x.dataset.fapprox; if (!OPEN.flare.approx && !/^\d{2}:\d{2}$/.test(OPEN.flare.time)) OPEN.flare.time = nowLocal().time; return reflow(); }
+  if (x = q('data-farea')) return flareArea(x.dataset.farea);
+  if (x = q('data-fpain')) { const v = +x.dataset.fpain; OPEN.flare.pain = OPEN.flare.pain === v ? null : v; return reflow(); }
+  if (x = q('data-fen')) { const v = +x.dataset.fen; OPEN.flare.energy = OPEN.flare.energy === v ? null : v; return reflow(); }
+  if (x = q('data-fhard')) { const h = OPEN.flare.harder, i = h.indexOf(x.dataset.fhard); i > -1 ? h.splice(i, 1) : h.push(x.dataset.fhard); return reflow(); }
+  if (q('data-flist')) { e.preventDefault(); OPEN.flist = !OPEN.flist; return reflow(); }
+  if (q('data-enew')) { TAB.well = 'today'; OPEN.flare = null; OPEN.energy = freshEnergy(); renderStage(); renderPanel(); return; }
+  if (x = q('data-eedit')) { OPEN.energy = JSON.parse(JSON.stringify(W.energyLog.find(y => y.id === x.dataset.eedit))); renderPanel(); return; }
+  if (x = q('data-eapprox')) { OPEN.energy.approx = x.dataset.eapprox; return reflow(); }
+  if (x = q('data-elevel')) { const v = +x.dataset.elevel; OPEN.energy.level = OPEN.energy.level === v ? null : v; return reflow(); }
+  if (q('data-esave')) { const v = clean(OPEN.energy); if (v.id) W.energyLog[W.energyLog.findIndex(y => y.id === v.id)] = v; else W.energyLog.push({ ...v, id: uid(), loggedAt: new Date().toISOString() }); OPEN.energy = null; commit('Energy saved'); return closeForms(); }
+  if (q('data-edel')) { W.energyLog = W.energyLog.filter(y => y.id !== OPEN.energy.id); OPEN.energy = null; commit('Entry deleted'); return closeForms(); }
+  if (q('data-gpopen')) { OPEN.flare = null; OPEN.energy = null; OPEN.gp = true; TAB.well = 'meds'; WSPOT = null; renderStage(); renderPanel(); renderDock(); const p = $('#panel'); if (p) p.scrollTop = 0; return; }
+  if (q('data-gpclose')) { OPEN.gp = false; return renderPanel(); }
+  if (x = q('data-gprange')) { OPEN.gpRange = x.dataset.gprange; return reflow(); }
+  if (x = q('data-gpinc')) { OPEN.gpInc = { ...(OPEN.gpInc || {}), [x.dataset.gpinc]: !inc(x.dataset.gpinc) }; return reflow(); }
+  if (q('data-gppdf')) { gpPdf().catch(() => toast('Couldn’t make the PDF. Try again.')); return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target, f = OPEN.flare, en = OPEN.energy;
+  if (f && t.matches('[data-fwhat]')) f.what = t.value;
+  if (f && t.matches('[data-fhelped]')) f.helped = t.value;
+  if (f && t.matches('[data-fdate]')) f.date = t.value;
+  if (f && t.matches('[data-ftime]')) f.time = t.value;
+  if (en && t.matches('[data-enote]')) en.note = t.value;
+  if (en && t.matches('[data-edate]')) en.date = t.value;
+  if (en && t.matches('[data-etime]')) en.time = t.value;
+});
+
 SPOTS.wellbeing = [];
 HANDLED.wellbeing = () => W.enabled && SYM.some(([k]) => wday()[k] != null);
-LIVE.wellbeing = () => !W.enabled ? 'Optional' : W.flare ? 'Flare mode on' : wday().pain != null ? `Pain ${wday().pain}/10` : 'No check-in yet';
+LIVE.wellbeing = () => { if (!W.enabled) return 'Optional'; if (W.flare) return 'Flare mode on'; const n = W.flares.filter(f => f.date === K).length; return n ? `${n} flare-up${n > 1 ? 's' : ''} logged today` : 'Nothing logged today'; };
 
 const WLIST = [['today', 'Sanctuary', 'lounge'], ['energy', 'Recovery Suite', 'suite'], ['movement', 'Movement Studio', 'spa'], ['nourish', 'Wellness Kitchen', 'kitchen'], ['meds', 'Consultation Room', 'entry'], ['garden', 'Garden Retreat', 'garden'], ['cycle', 'Cycle', 'suite'], ['journal', 'Journal', 'lounge'], ['insights', 'Insights', 'kitchen2'], ['privacy', 'Comfort', 'lobby']];
 const WELL = () => S.mode === 'wellness';
@@ -695,9 +918,11 @@ const SIDE_NAV = [
 const TILES = {
   checkin: ['today', 'Symptom check-in', 'heart'], energy: ['energy', 'Energy & pacing', 'battery-charging'], appts: ['meds', 'Appointments', 'calendar-dots'],
   meds: ['meds', 'Medication', 'pill'], flare: ['flare', 'Flare-up support', 'leaf'], food: ['nourish', 'Food log', 'bowl-food'], breathe: ['garden', 'Breathe', 'wind'],
-  journal: ['journal', 'Journal', 'book-open-text'], move: ['movement', 'Gentle movement', 'person-simple-walk'], cycle: ['cycle', 'Cycle', 'drop']
+  journal: ['journal', 'Journal', 'book-open-text'], move: ['movement', 'Gentle movement', 'person-simple-walk'], cycle: ['cycle', 'Cycle', 'drop'],
+  flarelog: ['flarelog', 'Log a flare-up', 'note-pencil'], energylog: ['energylog', 'Log energy', 'battery-medium'], gp: ['gp', 'GP summary', 'file-text']
 };
-const ADESC = { today: 'Check in with a body map, track symptoms and switch on flare mode.', energy: 'Pace your energy, plan rest and notice overexertion.', movement: 'Gentle stretches and a movement log, only if it feels right.', nourish: 'A simple food log, ten easy comfort meals and a week plan.', meds: 'Medication, appointments, questions and a report for your doctor.', garden: 'Breathing, a relaxation timer and a quiet minute.' };
+const TILE_ACT = { flare: 'data-flarequick', flarelog: 'data-fnew', energylog: 'data-enew', gp: 'data-gpopen' };
+const ADESC = { today: 'Log a flare-up or your energy whenever you need to, with a body map.', energy: 'Pace your energy, plan rest and notice overexertion.', movement: 'Gentle stretches and a movement log, only if it feels right.', nourish: 'A simple food log, ten easy comfort meals and a week plan.', meds: 'Medication, appointments, questions and a GP summary you can download.', garden: 'Breathing, a relaxation timer and a quiet minute.' };
 function renderRetreat() {
   const on = RETREAT(), t = TAB.well || 'home';
   document.body.classList.toggle('retreat', on);
@@ -711,22 +936,25 @@ function renderRetreat() {
   if (t !== 'home') { $('#whome').innerHTML = ''; return; }
   const meds = W.meds.filter(m => !m.end), due = meds.filter(m => m.time && !(W.taken[K] || []).includes(m.id) && m.time <= nowHM()).length;
   const next = [...W.appts].filter(a => a.date >= K).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const status = W.flare ? 'Flare mode is on. Go gently today.' : wday().pain != null ? `You’ve checked in today. Pain ${wday().pain}/10.` : 'You haven’t checked in yet today. No rush.';
+  const lastF = sortByWhen(W.flares)[0];
+  const status = W.flare ? 'Flare mode is on. Go gently today.' : lastF ? `Last flare-up logged: ${whenText(lastF).toLowerCase()}.` : 'No flare-ups logged.';
   $('#whome').innerHTML = `<div class="hall"><img src="images/site/wellness-hall.webp" srcset="images/site/wellness-hall-900.webp 900w, images/site/wellness-hall.webp 1440w" sizes="(max-width:900px) 100vw, 1200px" width="1440" height="665" alt="The Wellness Centre hall with six arched rooms around a garden doorway">` +
     ARCH.filter(a => !W.cust.hidden.includes(a[0])).map(([id, name, x, y, w, h]) => `<button class="arch" data-wtab="${id}" data-arch="${id}" data-ax="${(x + w / 2) / 14.4}" data-ay="${(y + h / 2) / 6.65}" style="left:${x / 14.4}%;top:${y / 6.65}%;width:${w / 14.4}%;height:${h / 6.65}%" aria-label="Enter ${name}"><span>Enter</span></button>`).join('') + `</div>
     <div class="hbar"><div class="welcome" id="welcome"><div class="wt"><i class="ph-light ph-sun"></i><h2>${W.cust.greet ? 'Welcome, ' + esc(W.cust.greet) : 'Welcome'}</h2></div><p id="wdesc">Your personal wellness space. Move at your own pace, on your own terms.</p><p class="st">${status}${due ? ` · ${due} medication${due > 1 ? 's' : ''} due` : ''}${next ? ` · Next appointment ${shortDate(next.date)}` : ''}</p></div>
-    <div class="qt">${W.cust.tiles.map(k => TILES[k]).filter(Boolean).map(([id, l, ic]) => `<button ${id === 'flare' ? 'data-flarequick' : `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${id === 'flare' && W.flare ? 'Flare mode on' : l}</button>`).join('')}</div></div>`;
+    <div class="qt">${W.cust.tiles.map(k => TILES[k]).filter(Boolean).map(([id, l, ic]) => `<button ${TILE_ACT[id] || `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${id === 'flare' && W.flare ? 'Flare mode on' : l}</button>`).join('')}</div></div>`;
 }
 const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Comfort & privacy']], TAB.well || 'today');
 const WV = {
   today() {
-    const d = wday(), areas = d.areas || [];
-    return (W.flare ? `<div class="flarebox"><div class="lbl">Flare mode</div><h2 style="margin:6px 0 10px">Go easy today.</h2>
+    if (OPEN.flare) return flareForm();
+    if (OPEN.energy) return energyForm();
+    const d = wday();
+    return flareLogBlock() + (W.flare ? `<div class="flarebox"><div class="lbl">Flare mode</div><h2 style="margin:6px 0 10px">Go easy today.</h2>
         <p class="sub" style="margin-bottom:12px">Scores are hidden and streaks are paused. Rest is part of the plan, not a failure.</p>
         <ul>${W.comfort.map((c, i) => `<li class="row"><span>${esc(c)}</span><span class="r">${del('comfort', i)}</span></li>`).join('')}</ul>
         <div class="two" style="margin-top:10px"><input class="field" id="cNew" placeholder="Add to your comfort plan"><button class="btn line" id="cAdd">Add</button></div></div>` : '') +
       `<div class="block">${toggle('flareT', W.flare ? 'Flare mode is on' : 'Having a difficult day? Turn on flare mode', W.flare)}</div>` +
-      block('Where it hurts', `<p class="sub">${areas.length ? areas.map(areaName).join(' · ') : 'Tap the body map to mark areas.'}</p>`) +
+      `<div class="block"><div class="bh"><h2>Daily check-in</h2><span class="sub">optional</span></div><p class="sub">Only if it helps. Sliders you don’t move aren’t saved.</p></div>` +
       SYM_GROUPS.map(([title, keys]) => `<div class="sgroup"><div class="lbl">${title}</div>${keys.map(k => { const l = SYM.find(x => x[0] === k)[1];
         return pill({ id: 'w-' + k, min: 0, max: 10, step: 1, value: d[k] ?? 0, fmt: v => `${v}<small>/10</small>`, label: l + (k === 'sleepq' ? ' · 10 = slept well' : ''), ticks: ['0', '5', '10'] }); }).join('')}</div>`).join('') +
       `<div class="block"><textarea class="field area" id="wNote" placeholder="Anything else about today">${esc(d.note || '')}</textarea></div>` +
@@ -759,6 +987,7 @@ const WV = {
       `<div class="block"><button class="tbtn" id="cyOff">Turn off cycle tracking</button></div>`;
   },
   meds() {
+    if (OPEN.gp) return gpPreview();
     const tk = W.taken[K] || [];
     return block('Medication', `<p class="sub" style="margin-bottom:10px">A personal log of what your doctor has prescribed. This app never suggests doses or changes.</p>
         <ul>${W.meds.filter(m => !m.end).map(m => { const due = m.time && !tk.includes(m.id) && m.time <= nowHM();
@@ -772,7 +1001,7 @@ const WV = {
         <div class="three" style="margin-top:8px"><input class="field" id="apWho" placeholder="Who / where"><input class="field num" id="apDate" type="date"><button class="btn line" id="apAdd">Add</button></div>`) +
       block('Questions for my doctor', `<ul>${W.questions.map(q => `<li class="row"><span>${esc(q.text)}</span><span class="r">${del('question', q.id)}</span></li>`).join('') || empty('Write questions down as they come up.')}</ul>
         <div class="two" style="margin-top:8px"><input class="field" id="qNew" placeholder="Add a question"><button class="btn line" id="qAdd">Add</button></div>`) +
-      block('Report for appointments', `<p class="sub" style="margin-bottom:10px">A plain summary of the last 14 days to bring with you.</p><button class="btn" id="repMake">Create report</button><textarea class="field area" id="rep" readonly hidden style="margin-top:10px;min-height:220px"></textarea>`);
+      block('GP summary', `<p class="sub" style="margin-bottom:10px">A one-page overview of your flare-up log for a day, week, month or year. Preview it, then download a PDF to share yourself.</p><button class="btn" data-gpopen>Preview GP summary</button>`);
   },
   garden() {
     return `<div class="block"><div class="breath" id="breath"><div class="orb"></div><div class="bt" id="bt">Box breathing · 4 in, 4 hold, 4 out, 4 hold</div></div>
@@ -909,20 +1138,20 @@ WV.nourish = () => {
 
 V.wellbeing = {
   html() {
-    if (!W.enabled) return head('The Wellness Centre', 'Life at your own pace.', 'A separate, optional space for living with chronic pain, fibromyalgia and fatigue. Included with every membership.') +
+    if (!W.enabled) return head('The Wellness Centre', 'Life at your own pace.', 'A separate, optional space for living with fibromyalgia. Included with the Wellness Centre and Combined plans.') +
       `<div class="block"><ul>${['Daily symptoms and a body map', 'Flare mode for difficult days, with streaks paused', 'Energy pacing, based on the spoon idea', 'Medication, appointments and a report for your doctor', 'Optional cycle and menopause tracking', 'Breathing, relaxation and gentle movement'].map(x => `<li class="row"><span>${x}</span></li>`).join('')}</ul></div>
        <div class="block"><p class="sub">Health information is sensitive. It stays in this browser only, isn’t shared with anyone, and you can export or permanently delete it at any time. This isn’t medical advice and doesn’t replace your doctor.</p></div>
        <label class="consent"><input type="checkbox" id="wOk"> I understand and want to turn this on.</label>
        <div class="block"><button class="btn" id="wOn" disabled>Turn on Wellbeing</button></div>`;
     const t = TAB.well && TAB.well !== 'home' ? TAB.well : 'today';
     const lab = WLIST.find(x => x[0] === t)[1];
-    const H = { today: [W.flare ? 'Gently.' : 'How are you today?', W.flare ? 'Flare mode is on. Only what matters.' : 'Check in, then leave it. Nothing here is a score.'], energy: ['Pace yourself.', 'Rest and energy. Spend what you have, not what you wish you had.'], movement: ['Move gently.', 'Only what feels right today.'], garden: ['Breathe.', 'Relaxation, breathing and a quiet minute.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Consultation Room.', 'Medication, appointments and a report for your doctor.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Settings.', 'Make it yours, make the screen easier, and control your data.'] }[t];
+    const H = { today: [W.flare ? 'Gently.' : 'The Sanctuary.', W.flare ? 'Flare mode is on. Only what matters.' : 'Log a flare-up or your energy when it suits you. Nothing here is a score.'], energy: ['Pace yourself.', 'Rest and energy. Spend what you have, not what you wish you had.'], movement: ['Move gently.', 'Only what feels right today.'], garden: ['Breathe.', 'Relaxation, breathing and a quiet minute.'], nourish: ['Eat something good.', 'Simple food for tired days.'], cycle: ['Your cycle.', 'Optional. Patterns only, never causes.'], meds: ['Consultation Room.', 'Medication, appointments and a report for your doctor.'], journal: ['Journal.', 'Somewhere to put it down.'], insights: ['Patterns.', 'What your own records show.'], privacy: ['Settings.', 'Make it yours, make the screen easier, and control your data.'] }[t];
     return head(`The Wellness Centre · ${lab}`, H[0], H[1]) + WV[t]();
   },
   wire() {
     if (!W.enabled) { $('#wOk').onchange = e => $('#wOn').disabled = !e.target.checked; $('#wOn').onclick = () => { W.enabled = true; W.consentAt = new Date().toISOString(); TAB.well = 'home'; commit('Welcome in'); renderStage(); renderPanel(); renderDock(); }; return; }
     const t = TAB.well && TAB.well !== 'home' ? TAB.well : 'today', d = wday(), on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
-    if (t === 'today') {
+    if (t === 'today' && !OPEN.flare && !OPEN.energy) {
       SYM.forEach(([k]) => wirePill('w-' + k, v => `${v}<small>/10</small>`, v => { d[k] = v; save(); renderDock(); renderStage(); }));
       $('#wNote').oninput = e => { d.note = e.target.value; save(); };
       on('#flareT', () => { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); applyComfort(); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); renderPanel(); });
@@ -1007,7 +1236,7 @@ document.addEventListener('click', e => {
   if (x = q('data-later')) { const c = W.commits.find(y => y.id === x.dataset.later); const d = new Date(); d.setDate(d.getDate() + 1); c.day = dk(d); commit('Moved to tomorrow'); renderPanel(); return; }
   if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
   if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
-  if (x = q('data-wtab')) { WSPOT = null; TAB.well = x.dataset.wtab; OPEN.meal = null; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-wtab')) { WSPOT = null; TAB.well = x.dataset.wtab; OPEN.meal = null; OPEN.gp = false; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
   if (x = q('data-hide')) { const id = x.dataset.hide, h = W.cust.hidden, i = h.indexOf(id); if (i > -1) h.splice(i, 1); else { if (WLIST.filter(y => y[0] !== 'privacy' && !h.includes(y[0])).length <= 1) return toast('Keep at least one space'); h.push(id); } commit(); renderStage(); renderPanel(); renderDock(); return; }
   if (x = q('data-tile')) { const t = W.cust.tiles, i = t.indexOf(x.dataset.tile); if (i > -1) t.splice(i, 1); else { if (t.length >= 5) return toast('Five shortcuts at most'); t.push(x.dataset.tile); } commit(); renderPanel(); return; }
   if (x = q('data-wspot')) { const h = Object.values(WSPOTS).flat().find(y => y.id === x.dataset.wspot); WSPOT = WSPOT === h.id ? null : h.id; renderStage(); if (WSPOT) h.act(); return; }
@@ -1021,7 +1250,7 @@ document.addEventListener('click', e => {
   if (x = q('data-med')) { const tk = W.taken[K] || (W.taken[K] = []); const i = tk.indexOf(x.dataset.med); i > -1 ? tk.splice(i, 1) : tk.push(x.dataset.med); commit(); renderPanel(); return; }
 });
 document.addEventListener('keydown', e => { const a = e.target.closest?.('[data-area]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleArea(a.dataset.area); } });
-function toggleArea(id) { if (!W.enabled) return toast('Turn on Wellbeing first'); const d = wday(); d.areas = d.areas || []; const i = d.areas.indexOf(id); i > -1 ? d.areas.splice(i, 1) : d.areas.push(id); save(); renderStage(); if ((TAB.well || 'today') === 'today') renderPanel(); }
+function toggleArea(id) { if (!W.enabled) return toast('Turn on Wellbeing first'); if (OPEN.flare) return flareArea(id); const f = freshFlare(); f.areas.push(id); openFlare(f); }
 const WDEL = { wfood: id => W.food = W.food.filter(f => f.id !== id), comfort: i => W.comfort.splice(+i, 1), wcommit: id => W.commits = W.commits.filter(c => c.id !== id), wact: id => W.spoons[K].acts = W.spoons[K].acts.filter(a => a.id !== id), period: s => W.cycle.periods = W.cycle.periods.filter(p => p.start !== s), med: id => W.meds = W.meds.filter(m => m.id !== id), side: id => W.side = W.side.filter(m => m.id !== id), appt: id => W.appts = W.appts.filter(m => m.id !== id), question: id => W.questions = W.questions.filter(m => m.id !== id), move: id => W.moves = W.moves.filter(m => m.id !== id) };
 
 /* ================= Render ================= */
