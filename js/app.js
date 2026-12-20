@@ -928,7 +928,7 @@ function renderRetreat() {
   document.body.classList.toggle('retreat', on);
   if (!on) { $('#wside').innerHTML = ''; $('#whome').innerHTML = ''; document.body.classList.remove('athome'); return; }
   document.body.classList.toggle('athome', t === 'home');
-  $('#wside').innerHTML = `<a class="wbrand" href="wellness.html"><img src="images/brand/wc-icon.webp" width="40" height="40" alt=""><span>The<b>Wellness Centre</b></span></a>` +
+  $('#wside').innerHTML = `<a class="wbrand" href="index.html" aria-label="Command Centre home page"><img src="images/brand/wc-icon.webp" width="40" height="40" alt=""><span>The<b>Wellness Centre</b></span></a>` +
     SIDE_NAV.map(([g, items]) => `<div class="sg">${g}</div><nav>${items.filter(i => i[0] === 'home' || !W.cust.hidden.includes(i[0])).map(([id, l, ic]) => `<button data-wtab="${id}" aria-current="${id === t}"><i class="ph-light ph-${ic}"></i><span>${l}</span></button>`).join('')}</nav>`).join('') +
     `<div class="sfoot"><button data-flarequick class="${W.flare ? 'on' : ''}"><i class="ph-light ph-leaf"></i><span>${W.flare ? 'Flare mode on' : 'Flare mode'}</span></button>
      <button data-layout><i class="ph-light ph-layout"></i><span>Simple view</span></button>
