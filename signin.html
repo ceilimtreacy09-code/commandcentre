@@ -142,7 +142,9 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
     if (/invalid login/i.test(m)) return 'That email and password don’t match.';
     if (/already registered/i.test(m)) return 'There’s already an account with that email. Sign in instead.';
     if (/email not confirmed/i.test(m)) return 'Confirm your email first. Check your inbox for the link.';
-    if (/rate limit/i.test(m)) return 'Too many emails sent. Wait a few minutes and try again.';
+    if (/after (\d+) seconds?/i.test(m)) { const n = m.match(/after (\d+) seconds?/i)[1]; return 'Wait ' + n + ' seconds, then ask for another email.'; }
+    if (/email rate limit|over_email_send_rate_limit/i.test(m + ' ' + (e && e.code))) return 'No more sign-in emails can be sent right now. The limit resets within an hour. If you already have one, use the newest email.';
+    if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a few minutes, then try again.';
     return m;
   };
   $('f').onsubmit = async ev => {
