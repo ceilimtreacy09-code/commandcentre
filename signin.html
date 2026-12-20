@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in — Command Centre</title>
-<meta name="claude:search" content="Sign-in page for Command Centre, a personal operating system. Members sign in with email and password, a magic link or Google, or create an account; anyone can also use the app without an account, with data kept privately in the browser. Links to start a free trial. Charcoal and ivory design with a photo of the house foyer.">
+<meta name="claude:search" content="Sign-in page for Command Centre, a personal operating system. Members sign in with email and password, a magic link or Google, or create an account, with data kept privately in the browser. Links to start a free trial. Charcoal and ivory design with a photo of the house foyer.">
 <link rel="icon" href="images/brand/cc-icon-64.png">
 <link rel="apple-touch-icon" href="images/brand/cc-icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
@@ -87,8 +87,7 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
       <button class="link" type="button" id="magic">Email me a sign-in link instead</button>
       <div class="or">or</div>
       <button class="btn ghost" type="button" id="google"><svg viewBox="0 0 16 16"><path d="M14.5 8.2c0-.5 0-.9-.1-1.3H8v2.5h3.7a3.2 3.2 0 0 1-1.4 2.1v1.7h2.2c1.3-1.2 2-3 2-5zM8 15c1.8 0 3.4-.6 4.5-1.7l-2.2-1.7c-.6.4-1.4.7-2.3.7-1.8 0-3.3-1.2-3.8-2.8H1.9v1.8A7 7 0 0 0 8 15zM4.2 9.5a4.2 4.2 0 0 1 0-2.7V5H1.9a7 7 0 0 0 0 6.3zM8 3.8c1 0 1.9.4 2.6 1l1.9-2A7 7 0 0 0 1.9 5l2.3 1.8C4.7 5 6.2 3.8 8 3.8z"/></svg>Continue with Google</button>
-      <a class="btn ghost" href="app.html">Use without an account</a>
-      <div class="signed" id="signed" hidden><p class="lead" id="who"></p><a class="btn primary" href="app.html">Open the app</a><button class="btn ghost" type="button" id="out">Sign out</button></div>
+      <div class="signed" id="signed" hidden><p class="lead" id="who"></p><a class="btn primary" id="openApp" href="app.html">Open the app</a><button class="btn ghost" type="button" id="out">Sign out</button></div>
       <div class="links"><span>New here? <a href="paywall.html"><b>Start free trial</b></a></span><a href="index.html#pricing">Pricing</a></div>
     </div>
     <div class="foot"><span>© 2026 Command Centre</span><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a></span></div>
@@ -102,7 +101,9 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
   if (!window.supabase) { msg('Sign-in couldn’t load. Check your connection and refresh.', true); }
   const sb = window.supabase && window.supabase.createClient(C.url, C.key);
   const here = location.href.split('#')[0].split('?')[0];
-  const dest = new URL(C.after, here).href;
+  const nx = new URLSearchParams(location.search).get('next');
+  const safe = nx && /^[a-z0-9_-]+\.html([?#][^\s]*)?$/i.test(nx) ? nx : C.after;
+  const dest = new URL(safe, here).href;
   let mode = 'in', magic = false, resetting = false;
   const paint = () => {
     document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === mode));
@@ -164,9 +165,9 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
   $('google').onclick = async () => { if (!sb) return; busy(true); const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: dest } }); if (r.error) { msg(nice(r.error), true); busy(false); } };
   const showSigned = user => {
     ['f','magic','google'].forEach(i => $(i).hidden = true);
-    document.querySelectorAll('.seg,.or,.form > a.btn.ghost').forEach(e => e.hidden = true);
+    document.querySelectorAll('.seg,.or').forEach(e => e.hidden = true);
     $('signed').hidden = false; $('ttl').textContent = 'You’re in.'; $('lbl').textContent = 'Members · Signed in';
-    $('lead').textContent = ''; $('who').textContent = 'Signed in as ' + user.email;
+    $('lead').textContent = ''; $('who').textContent = 'Signed in as ' + user.email; $('openApp').href = dest;
   };
   $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
   paint();
@@ -175,7 +176,7 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
       sb.auth.onAuthStateChange(ev => {
         if (ev !== 'PASSWORD_RECOVERY') return;
         resetting = true;
-        document.querySelectorAll('.seg,.or,.form > a.btn.ghost,#magic,#google,#signed').forEach(e => e.hidden = true);
+        document.querySelectorAll('.seg,.or,#magic,#google,#signed').forEach(e => e.hidden = true);
         $('email').closest('.fld').hidden = true; $('f').hidden = false; $('pw').closest('.fld').hidden = false; $('forgot').hidden = true;
         $('pw').autocomplete = 'new-password'; $('pw').value = '';
         $('lbl').textContent = 'Members · Reset'; $('ttl').textContent = 'New password.'; $('lead').textContent = 'Choose a new password with at least 8 characters.';

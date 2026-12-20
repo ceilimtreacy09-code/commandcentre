@@ -18,7 +18,7 @@
 .tg{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:13px var(--sans);cursor:pointer}
 .nav:not(.solid) .tg{color:#ECE9E2;border-color:rgba(236,233,226,.35)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 img{display:block;max-width:100%;height:auto}
@@ -81,7 +81,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
   <div class="wrap">
     <h1>Everything in its place.</h1>
     <p>Your health, money, routines and ambitions. One private space to manage it all.</p>
-    <div class="ctas"><a class="btn" href="app.html">Enter Command Centre</a><a class="btn ghost" href="#residence">Explore the residence</a></div>
+    <div class="ctas"><a class="btn" href="app.html#kitchen">Enter Command Centre</a><a class="btn ghost" href="#residence">Explore the residence</a></div>
   </div>
 </section>
 
@@ -112,7 +112,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 .plan img{width:100%}
 .pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;text-decoration:none;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(23,23,22,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(236,233,226,.22);font-size:13px;white-space:nowrap;transition:background .2s,transform .3s var(--ease)}
 .pin b{width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font:500 11px var(--mono)}
-.pin:hover{background:rgba(23,23,22,.95);transform:translate(-50%,-50%) scale(1.04)}
+.pin:hover{background:rgba(23,23,22,.95)}
 .rooms{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:24px}
 .rooms a{background:var(--bg);padding:18px 16px;text-decoration:none;transition:background .2s}
 .rooms a:hover{background:color-mix(in srgb,var(--bg) 90%,var(--fg))}
@@ -143,7 +143,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 .step:nth-of-type(even) figure{order:2}
 .step figure{margin:0;border-radius:14px;overflow:hidden;aspect-ratio:16/10}
 .step figure img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
-.step:hover figure img{transform:scale(1.025)}
+.step:hover figure img{}
 .step .t{font:13px var(--mono);color:var(--faint)}
 .step h3{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3vw,42px);line-height:1.05;margin:10px 0 14px}
 .step p{color:var(--muted);margin:0;max-width:40ch}

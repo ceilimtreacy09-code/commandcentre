@@ -16,8 +16,9 @@ Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push bac
 index.html          public homepage (hero, residence map, a day in the house, pricing, about)
 wellness.html       The Wellness Centre landing page (light default, own theme toggle)
 paywall.html        membership / checkout page. Edit `window.CC_CHECKOUT` at the top: plan IDs and checkout links from Whop, prices, trial days
-signin.html         sign-in page on Supabase Auth (`window.CC_AUTH`): email + password, magic link, Google, forgot/reset password, or use without an account
-app.html            the app shell: top bar, stage, panel, room dock
+signin.html         sign-in page on Supabase Auth (`window.CC_AUTH`): email + password, magic link, Google, forgot/reset password. `?next=page.html` returns there after sign-in, or use without an account
+app.html            the app shell, members only: js/access.js checks sign-in + memberships, then loads js/app.js with window.CC_ACCESS = command | wellness | combined
+supabase/           migrations, config.toml and the whop-webhook Edge Function (already applied to the live project)
 images/site/        photoreal renders for the website (exterior, residence cutaway, foyer, kitchen, gym, bedroom)
 css/styles.css      all styles (design tokens at the top)
 js/app.js           everything else: data, rooms, hotspots, views, events
@@ -65,14 +66,14 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96 px.
 - Labels are small uppercase, letter-spaced, separated by ` · `.
 - No emoji, no fake names, no sample data. Empty states are short and honest.
-- Motion is calm: ease-out, no bounce, nothing looping except the faint hotspot ring. Always respect `prefers-reduced-motion`.
+- Motion is calm: fades only. **Nothing moves on hover, nothing loops, no pulsing rings** (the founder found it shaky; it defeats the Wellness Centre). No camera zoom in the Wellness Centre. Always respect `prefers-reduced-motion`.
 - Images are separate files. **Never embed images as base64.**
 
 ## Working agreements
 
 - Keep it dependency-free unless there's a strong reason.
 - Test every change at 1440px and 390px wide, in dark and light mode.
-- Don't add logins, payment or bank connections inside the app. External tools (Revolut, Stripe, TradingView) are plain links that open in a new tab.
+- Logins and payment live outside the app (signin.html, paywall.html, Whop). Don't add bank connections inside the app. External tools (Revolut, Stripe, TradingView) are plain links that open in a new tab.
 - Keep the room images untouched; fix image problems by regenerating them, not with CSS filters.
 
 ## Known to-dos
@@ -102,3 +103,5 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Auth (Dec 2026): Supabase project "Command Centre" (ref zbkzdaiemtmusvbqzckd, eu-west-1), separate from Sassy's. Table public.profiles (id, full_name) with RLS, filled by a trigger on sign-up. Whop still handles payments. The app is not yet locked behind sign-in, and app data is still localStorage, not synced.
 - Membership page (paywall.html) rebuilt from the founder's mockup: three plans (Command, Combined featured in ivory, Wellness), monthly/yearly toggle, assurance strip, comparison table, FAQ, checkout dialog with order summary. Six Whop plan IDs go in `CC_CHECKOUT.plans`. `?plan=command|combined|wellness&period=yearly` opens checkout directly. Features listed are only ones that exist (no device sync, no family sharing).
 - Membership page now matches the founder's mockup exactly in look (gold #D9C39A hairlines and ticks, cream #F1E9DA, green #1F2D23 Combined button, Sign In + Get Started in the nav, card photos cropped from the mockup as images/site/plan-*.webp). This page is the one exception to the two-colour rule, by the founder's choice. Feature lines that the app can't do yet (device sync, family sharing, files) are swapped for real ones.
+- Paywall on the app (Dec 2026): app.html is members only. Not signed in → signin.html?next=…; signed in without an active row in public.memberships → paywall.html?locked=1. Plan decides access: command or wellness members can't switch centres; combined can. Checkout asks people to create an account first and to use the same email at Whop. The check runs in the browser (data is local anyway); harden later.
+- Whop → Supabase: Edge Function whop-webhook (verify_jwt off, checks Whop's signature with secret WHOP_WEBHOOK_SECRET, or ?token=) upserts memberships by email. Fill public.whop_plans with each Whop plan ID → plan, or unknown plans default to combined. Founder row (note = 'founder') is never changed by the webhook.

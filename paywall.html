@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ===================== CHECKOUT SETTINGS — the only part you need to edit =====================
    For each plan, paste the Whop plan ID (Dashboard → product → Pricing → open the plan → starts with plan_).
@@ -45,7 +46,7 @@ window.CC_CHECKOUT = {
   color-scheme:dark
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
+
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img{display:block;max-width:100%}
@@ -114,11 +115,11 @@ p{margin:0}
 
 <style>
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:center;padding-top:16px;padding-bottom:40px}
-.plan{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:color-mix(in srgb,#1a1612 94%,transparent);--card:#1a1612;border:1px solid var(--goldline);transition:transform .4s var(--ease),border-color .3s}
-.plan:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--ivory) 30%,transparent)}
+.plan{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:color-mix(in srgb,#1a1612 94%,transparent);--card:#1a1612;border:1px solid var(--goldline);transition:border-color .3s}
+.plan:hover{border-color:color-mix(in srgb,var(--ivory) 30%,transparent)}
 .plan figure{margin:0;position:relative;aspect-ratio:840/268;overflow:hidden}
 .plan figure img.ph{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
-.plan:hover figure img.ph{transform:scale(1.04)}
+
 .plan figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:var(--card);mask-image:linear-gradient(to top,#000,transparent);-webkit-mask-image:linear-gradient(to top,#000,transparent)}
 .plan .mark{position:absolute;left:22px;top:18px;width:36px;height:36px;object-fit:contain;z-index:1}
 .plan .mark{display:none}
@@ -139,13 +140,13 @@ p{margin:0}
 .choose:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 /* combined sits taller like the mockup */
 .plan.feature{--fg:var(--ink);--bg:var(--cream);--card:var(--cream);--gold:#3b3a2e;--muted:color-mix(in srgb,var(--ink) 64%,var(--ivory));--faint:color-mix(in srgb,var(--ink) 44%,var(--ivory));--line:color-mix(in srgb,var(--ink) 14%,var(--ivory));background:var(--card);color:var(--fg);border-color:transparent;transform:none;align-self:stretch;margin:-16px 0}
-.plan.feature:hover{transform:translateY(-4px)}
+
 .plan.feature .choose{background:var(--green);color:var(--cream);border-color:var(--green);height:52px}
 .plan.feature{padding:7px;border:0}
 .plan.feature figure{border-radius:12px}
 .plan.feature .pr{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
 .plan.feature .choose:hover{opacity:.9}
-@media(max-width:1060px){.plans{grid-template-columns:minmax(0,560px);justify-content:center}.plan.feature{order:-1;transform:none}.plan.feature:hover{transform:translateY(-4px)}}
+@media(max-width:1060px){.plans{grid-template-columns:minmax(0,560px);justify-content:center}.plan.feature{order:-1;transform:none}}
 @media(max-width:560px){.body{padding:4px 22px 24px}.plan h2{font-size:30px;white-space:normal}.pr b{font-size:38px}}
 </style>
 <section id="plans"><div class="wrap plans">
@@ -276,6 +277,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
 .co-pay > p:not(.label){color:var(--muted);font-size:14.5px;margin:0 0 24px}
 .go{height:56px;border-radius:12px;border:0;background:var(--fg);color:var(--bg);font-size:16px;font-weight:500;cursor:pointer;width:100%}
 .go:hover{opacity:.9}
+.go[disabled]{opacity:.45;cursor:default}
 #embed:not(:empty){min-height:420px;margin-top:4px}
 .fine{font-size:12.5px;color:var(--faint);line-height:1.55;margin:20px 0 0}
 .lock{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:auto;padding-top:24px}
@@ -351,6 +353,15 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   if ($('#tbl')) $('#tbl tbody').innerHTML = ROWS.map(([g, rows]) => `<tr><th scope="rowgroup" colspan="4">${g}</th></tr>` +
     rows.map(([t, ...v]) => `<tr><td>${t}</td>${v.map(x => x ? `<td class="y">${tick}<span class="sr">Included</span></td>` : '<td class="n">—<span class="sr">Not included</span></td>').join('')}</tr>`).join('')).join('');
 
+  /* account: checkout needs a signed-in member so the payment is linked to them */
+  let user = null, member = null;
+  const sb = window.supabase && window.supabase.createClient('https://zbkzdaiemtmusvbqzckd.supabase.co', 'sb_publishable_bh7pVVyxq2XsOyeVdV0_iA_wCkgjK8t');
+  const ready = sb ? sb.auth.getSession().then(async ({ data }) => {
+    user = data.session ? data.session.user : null;
+    if (user) { const r = await sb.from('memberships').select('plan,status').maybeSingle(); member = r.data && r.data.status === 'active' ? r.data : null; }
+  }).catch(() => {}) : Promise.resolve();
+  const NAMES = { command: 'Command Centre', wellness: 'Wellness Centre', combined: 'Combined membership' };
+  const banner = html => { const b = document.createElement('div'); b.className = 'banner'; b.setAttribute('role', 'status'); b.innerHTML = html; document.body.append(b); };
   const dlg = $('#co');
   const live = () => { const pr = C.plans[chosen][period]; return !!(pr.planId || pr.link); };
   const paintCo = () => {
@@ -362,9 +373,17 @@ dialog.co[open]{animation:rise .45s var(--ease)}
     $('#lnTrialRow').hidden = !t; $('#lnTrial').textContent = `${t} days`;
     $('#lnToday').textContent = eur(t ? 0 : pr.price);
     $('#coTerms').textContent = (t ? `After your ${t}-day free trial you’ll be charged ${eur(pr.price)} every ${per()} until you cancel. Cancel before the trial ends and you won’t be charged.` : `You’ll be charged ${eur(pr.price)} today and every ${per()} after until you cancel.`) + ' VAT may apply depending on where you live.';
-    $('#go').textContent = live() ? (t ? 'Start free trial' : `Pay ${eur(pr.price)}`) : 'Open the app';
-    $('#coLead').textContent = live() ? 'Card, Apple Pay and Google Pay, handled by Whop.' : 'Online payment isn’t switched on yet. You can use the app on this device in the meantime.';
-    $('#go').hidden = false; $('#embed').innerHTML = '';
+    $('#go').hidden = false; $('#go').disabled = false; $('#embed').innerHTML = '';
+    if (!user) {
+      $('#go').textContent = 'Create account to continue';
+      $('#coLead').textContent = 'First, create your account or sign in. Your membership is linked to it, so you can open the app on any device.';
+    } else if (!live()) {
+      $('#go').textContent = 'Payment opens soon'; $('#go').disabled = true;
+      $('#coLead').textContent = 'Online payment isn’t switched on yet. Check back shortly.';
+    } else {
+      $('#go').textContent = t ? 'Start free trial' : `Pay ${eur(pr.price)}`;
+      $('#coLead').textContent = `Signed in as ${user.email}. Use this same email at checkout so your membership unlocks the app.`;
+    }
   };
   const open = k => { chosen = k; paintCo(); dlg.showModal(); };
   $$('[data-choose]').forEach(b => b.addEventListener('click', () => open(b.dataset.choose)));
@@ -373,23 +392,24 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   $('#go').addEventListener('click', () => {
     const pr = C.plans[chosen][period];
+    if (!user) { location.href = 'signin.html?next=' + encodeURIComponent(`paywall.html?plan=${chosen}&period=${period}`); return; }
     if (pr.planId) {
       $('#embed').innerHTML = `<div data-whop-checkout-plan-id="${pr.planId}" data-whop-checkout-theme="dark" data-whop-checkout-return-url="${C.returnUrl}?plan=${chosen}"></div>`;
       if (!document.getElementById('whop-loader')) { const s = document.createElement('script'); s.id = 'whop-loader'; s.async = true; s.src = 'https://js.whop.com/static/checkout/loader.js'; document.head.append(s); }
       $('#go').hidden = true;
     } else if (pr.link) location.href = pr.link;
-    else location.href = chosen === 'wellness' ? 'app.html#wellness' : 'app.html';
   });
 
   const st = q.get('status');
-  if (st) {
-    const b = document.createElement('div'); b.className = 'banner'; b.setAttribute('role', 'status');
-    b.innerHTML = st === 'success' ? '<span>You’re in. Welcome home.</span><a href="signin.html">Sign in to start</a>' : '<span>Payment wasn’t completed. Nothing was charged.</span><a href="#plans">Try again</a>';
-    document.body.append(b);
-  }
+  if (st) banner(st === 'success' ? '<span>Payment received. Welcome home.</span><a href="app.html">Open the app</a>' : '<span>Payment wasn’t completed. Nothing was charged.</span><a href="#plans">Try again</a>');
   $('#qTrial').textContent = C.trialDays ? `Monthly plans start with ${C.trialDays} days free. Your first payment is taken when the trial ends, unless you cancel before then. Yearly plans are paid up front.` : 'There’s no free trial at the moment.';
   paintPlans();
-  if (C.plans[q.get('plan')] && !st) open(chosen);
+  ready.then(() => {
+    if (dlg.open) paintCo();
+    if (member && !st) banner(`<span>You’re a member: ${NAMES[member.plan]}.</span><a href="app.html">Open the app</a>`);
+    else if (q.get('locked') && !st) banner('<span>The app is for members. Choose a plan to get in.</span><a href="#plans">See plans</a>');
+    if (C.plans[q.get('plan')] && !st) open(chosen);
+  });
 }
 </script>
 </body>

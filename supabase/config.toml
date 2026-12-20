@@ -1,0 +1,12 @@
+# Supabase project "Command Centre"
+project_id = "zbkzdaiemtmusvbqzckd"
+
+[auth]
+site_url = "https://ceilimtreacy09-code.github.io/commandcentre/"
+additional_redirect_urls = ["https://ceilimtreacy09-code.github.io/commandcentre/**"]
+
+[auth.external.google]
+enabled = false   # turn on once a Google OAuth client ID and secret are added in the dashboard
+
+[functions.whop-webhook]
+verify_jwt = false   # Whop calls it; the function checks Whop's signature itself

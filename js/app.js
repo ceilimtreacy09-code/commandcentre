@@ -2,6 +2,7 @@
    Plain JS, no build step. All data lives in localStorage under KEY. */
 (() => {
 'use strict';
+const ACC = ['command', 'wellness', 'combined'].includes(window.CC_ACCESS) ? window.CC_ACCESS : 'combined';
 
 /* ================= Config ================= */
 const KEY = 'cc.rooms.v1';
@@ -953,7 +954,7 @@ const applyComfort = () => { const r = document.documentElement; r.dataset.soft 
 document.addEventListener('mouseover', e => { const a = e.target.closest?.('[data-arch]'); const d = $('#wdesc'); if (!d) return;
   if (a) { const n = ARCH.find(x => x[0] === a.dataset.arch); d.innerHTML = `<b>${n[1]}</b> · ${ADESC[n[0]]}`; $('#welcome').classList.add('peek'); }
   else if (e.target.closest?.('.hall') === null && $('#welcome').classList.contains('peek')) { d.textContent = 'Your personal wellness space. Move at your own pace, on your own terms.'; $('#welcome').classList.remove('peek'); } });
-document.addEventListener('click', e => { const a = e.target.closest('[data-arch]'); if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches || W.calm) return;
+document.addEventListener('click', e => { const a = e.target.closest('[data-arch]'); if (!a || true) return;   // arches open directly: no zoom in the Wellness Centre
   e.stopImmediatePropagation(); const hall = a.closest('.hall'), img = hall.querySelector('img'); hall.classList.add('zooming');
   img.style.transformOrigin = `${a.dataset.ax}% ${a.dataset.ay}%`; img.style.transform = 'scale(2.4)';
   setTimeout(() => { TAB.well = a.dataset.arch; WSPOT = null; renderStage(); renderPanel(); renderDock(); }, 520); }, true);
@@ -1010,7 +1011,7 @@ function renderStage() {
   $('#spots').innerHTML = wb ? (W.enabled && wt === 'today' ? bodyMap() : `<img class="wbphoto" src="images/site/wellbeing-${W.enabled ? wimg : 'lounge'}-900.webp" alt="A calm, sunlit wellness lounge with soft chairs and plants">` +
     wsp.map(h => `<button class="hs ${WSPOT === h.id ? 'active' : ''}" style="left:${h.x}%;top:${h.y}%" data-wspot="${h.id}" aria-label="${h.label}"><span>${h.label}</span></button>`).join('')) : SPOTS[room].map(s => `<button class="hs ${spot === s.id ? 'active' : ''}" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}" aria-label="${s.label}"><span>${s.label}</span></button>`).join('');
   const s = wb ? (WSPOTS[wt] || []).find(x => x.id === WSPOT) : SPOTS[room].find(x => x.id === spot), sc = $('#scene');
-  const z = s && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.55 : 1;
+  const z = s && !wb && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.55 : 1;   // no camera zoom in the Wellness Centre
   if (s) sc.style.transformOrigin = `${s.x}% ${s.y}%`;
   sc.style.transform = `scale(${z})`; sc.style.setProperty('--z', z);
   $('#plate').classList.toggle('zoomed', !!s);
@@ -1035,6 +1036,7 @@ function go(s) {
   if (window.innerWidth <= 900 && s) $('#panel').scrollIntoView({ behavior: 'smooth' });
 }
 function setMode(m) {
+  if (ACC !== 'combined' && m !== ACC) { toast(`Your plan includes the ${ACC === 'wellness' ? 'Wellness Centre' : 'Command Centre'}. Choose Combined for both.`); return; }
   S.mode = m; save(); spot = null; if (m === 'wellness') TAB.well = W.cust.start || 'home';
   applyTheme();
   document.body.classList.toggle('wellmode', m === 'wellness');
@@ -1142,10 +1144,12 @@ function chooser() {
 /* Boot */
 applyTheme();
 const hash = location.hash.slice(1); if (hash === 'wellness' || hash === 'wellbeing') S.mode = 'wellness'; else if (ROOMS.some(r => r.id === hash)) { room = hash; S.mode = 'command'; }
+/* plan access, set by js/access.js: 'command', 'wellness' or 'combined' */
+if (ACC !== 'combined') { S.mode = ACC; S.chosen = true; document.querySelectorAll('.modeseg').forEach(e => e.hidden = true); if (ACC === 'command' && room === 'wellbeing') room = 'gym'; }
 if (WELL()) { room = 'wellbeing'; document.body.classList.add('wellmode'); TAB.well = W.cust.start || 'home'; }
 applyTheme();
 document.body.classList.toggle('flare', W.flare); applyComfort();
 const r0 = ROOMS.find(x => x.id === room); if (!WELL()) { $('#roomImg').src = `images/rooms/${room}.webp`; $('#roomImg').alt = r0.alt; }
 renderStage(); renderPanel(); renderDock();
-if (!location.hash) chooser(); else { S.chosen = true; save(); }
+if (!location.hash && ACC === 'combined') chooser(); else { S.chosen = true; save(); }
 })();
