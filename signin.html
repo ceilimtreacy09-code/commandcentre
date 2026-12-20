@@ -65,7 +65,7 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .art figcaption{position:absolute;left:28px;bottom:24px;right:28px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ivory);display:flex;justify-content:space-between}
 :focus-visible{outline:1.5px solid var(--fg);outline-offset:3px}
-.quiet{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:default}
+.quiet{background:none;border:0;padding:8px 0;font:inherit;color:inherit;cursor:default;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .kdlg{border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--fg);padding:32px;width:min(420px,calc(100vw - 32px))}
 .kdlg::backdrop{background:color-mix(in srgb,var(--ink) 70%,transparent)}
 .kdlg h2{font:400 36px/1.05 var(--serif);margin:0 0 8px}
@@ -207,10 +207,11 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
   /* Private access: tap the © line five times. Supabase emails a new one-time code every time. */
   {
     let taps = 0, tapT = 0, step = 'email';
+    $('kTrig').addEventListener('dblclick', e => e.preventDefault());
     const dlg = $('kDlg'), say = (t, err) => { $('kMsg').textContent = t; $('kMsg').classList.toggle('err', !!err); };
     const reset = () => { step = 'email'; $('kCodeF').hidden = true; $('kEmailF').hidden = false; $('kCode').value = ''; $('kGo').textContent = 'Send code'; $('kLead').textContent = "Put in your email and we'll send you a new code."; say(''); };
     $('kTrig').addEventListener('click', () => {
-      const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
+      const now = Date.now(); taps = now - tapT < 2000 ? taps + 1 : 1; tapT = now;
       if (taps >= 5) { taps = 0; reset(); dlg.showModal(); $('kEmail').focus(); }
     });
     $('kClose').onclick = () => dlg.close();
