@@ -280,10 +280,10 @@ body.wellmode .room img{width:40px;height:40px}
 /* ---------- Wellness retreat layout ---------- */
 .wside{display:none}
 body.retreat .wside{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:248px;z-index:12;padding:22px 14px;border-right:1px solid var(--line);background:var(--bg);overflow-y:auto}
-body.retreat .app{margin-left:248px;grid-template-rows:56px 1fr 0}
+body.retreat .app{margin-left:248px;grid-template-rows:56px 1fr 48px}   /* last row keeps a clear strip for This device only · Export · Import */
 body.retreat .dock{display:none}
 body.retreat .top .brand{display:none}
-body.retreat .corner{bottom:18px}
+body.retreat .corner{bottom:14px}
 .wbrand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg);padding:4px 10px 22px}
 .wbrand i{font-size:34px}
 .wbrand span{display:flex;flex-direction:column;font-size:14px;line-height:1.2}
