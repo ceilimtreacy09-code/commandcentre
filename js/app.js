@@ -1469,7 +1469,7 @@ function chooser() {
   const d = document.createElement('div'); d.className = 'chooser'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Choose your experience');
   d.innerHTML = `<div class="ch-in"><h2>Where would you like to start?</h2><p class="sub">You can switch any time from the top bar.</p>
     <div class="ch-grid"><button data-choose="command"><img src="images/brand/cc-icon.webp" alt=""><b>Command Centre</b><span>Everything in its place. Training, food, money, habits and a journal.</span></button>
-    <button data-choose="wellness"><img src="images/brand/wc-icon.webp" alt=""><b>The Wellness Centre</b><span>Life at your own pace. For chronic pain, fatigue and harder days.</span></button></div></div>`;
+    <button data-choose="wellness"><img src="images/brand/wc-icon.webp" alt=""><b>The Wellness Centre</b><span>Life at your own pace. For people living with fibromyalgia, and harder days.</span></button></div></div>`;
   document.body.append(d);
   d.addEventListener('click', e => { const b = e.target.closest('[data-choose]'); if (!b) return; S.chosen = true; save(); d.remove(); if (b.dataset.choose !== (WELL() ? 'wellness' : 'command')) setMode(b.dataset.choose); });
 }
