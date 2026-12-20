@@ -17,6 +17,8 @@ index.html          public homepage (hero, residence map, a day in the house, pr
 wellness.html       The Wellness Centre landing page (light default, own theme toggle)
 paywall.html        membership / checkout page. Edit `window.CC_CHECKOUT` at the top: plan IDs and checkout links from Whop, prices, trial days
 signin.html         sign-in page on Supabase Auth (`window.CC_AUTH`): email + password, magic link, Google, forgot/reset password. `?next=page.html` returns there after sign-in, or use without an account
+legal.html          terms of use + privacy policy (preview wording; update before checkout opens)
+cookies.html        what's stored in the browser and why; no cookies of our own, no banner needed
 app.html            the app shell, members only: js/access.js checks sign-in + memberships, then loads js/app.js with window.CC_ACCESS = command | wellness | combined
 supabase/           migrations, config.toml and the whop-webhook Edge Function (already applied to the live project)
 images/site/        photoreal renders for the website (exterior, residence cutaway, foyer, kitchen, gym, bedroom)
@@ -114,3 +116,4 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Plan rule in use: Command = rooms only, Wellness = Wellness only, Combined = both. Founder to confirm.
 - Private access (signin.html): tap the Command Centre logo (top left) five times quickly; one tap still goes home to open a code popup. Supabase emails a one-time sign-in link each time (signInWithOtp, redirect to app.html). Templates cannot be edited without custom SMTP, so emails carry a link; the code box still works if templates later include {{ .Token }}. Site URL and redirect URLs point at the GitHub Pages site (set Dec 2026). Access still needs an active row in public.memberships.
 - Tables public.secret_access and public.secret_access_attempts are unused leftovers (service-role only); safe to drop.
+- legal.html / cookies.html (css/legal.css) added Dec 2026 and linked from every page footer. If anything new is stored in the browser or a new outside service is added, update cookies.html and the privacy section.
