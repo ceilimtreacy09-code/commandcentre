@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Membership page for Command Centre with three plans: Command Centre, the Wellness Centre, and a Combined membership with both. Monthly or yearly billing with a yearly saving, a comparison table, short answers to common questions, and a checkout panel handled securely by Whop. Dark, warm, photographic design.">
 <link rel="icon" href="images/brand/cc-icon-64.png">
 <link rel="apple-touch-icon" href="images/brand/cc-icon-180.png">
-<link rel="preload" as="image" href="images/site/foyer.webp">
+<link rel="preload" as="image" href="images/site/wellbeing-entry.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
@@ -41,6 +41,7 @@ window.CC_CHECKOUT = {
   --sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;
   --mono:'Geist Mono Variable',ui-monospace,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);
+  --gold:#D9C39A;--goldline:color-mix(in srgb,#D9C39A 34%,transparent);--green:#1F2D23;--cream:#F1E9DA;
   color-scheme:dark
 }
 *{box-sizing:border-box;min-width:0}
@@ -51,8 +52,9 @@ img{display:block;max-width:100%}
 button{font:inherit;color:inherit}
 p{margin:0}
 :focus-visible{outline:1.5px solid var(--fg);outline-offset:3px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
-.label{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:0 32px}
+.plans.wrap{max-width:1390px}
+.label{font-size:14px;letter-spacing:.42em;text-transform:uppercase;color:var(--muted);margin:0}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 [hidden]{display:none!important}
@@ -65,124 +67,134 @@ p{margin:0}
 <style>
 .backdrop{position:absolute;inset:0 0 auto 0;height:1100px;z-index:-1;overflow:hidden}
 .backdrop img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.backdrop::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 74%,transparent)}
+.backdrop::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,#120f0b 66%,transparent)}
 .backdrop::before{content:"";position:absolute;left:0;right:0;bottom:0;height:420px;z-index:1;background:var(--ink);mask-image:linear-gradient(to top,#000 0,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,transparent 100%)}
 .nav{border-bottom:1px solid color-mix(in srgb,var(--ivory) 14%,transparent)}
 .nav .wrap{display:flex;align-items:center;height:76px;gap:32px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none}
 .brand img{width:36px;height:36px;border-radius:9px;object-fit:cover}
 .brand span{font:400 21px/1 var(--serif);letter-spacing:.16em;text-transform:uppercase}
-.links{display:flex;gap:34px;margin:0 auto;font-size:15px}
+.links{display:flex;gap:40px;margin:0 auto;font-size:15.5px}
 .links a{text-decoration:none;color:color-mix(in srgb,var(--fg) 82%,transparent);padding:26px 0;border-bottom:1px solid transparent;transition:color .2s}
 .links a:hover{color:var(--fg)}
 .links a[aria-current]{color:var(--fg);border-color:var(--fg)}
-.cta{height:44px;padding:0 22px;border-radius:10px;background:var(--fg);color:var(--bg);display:inline-flex;align-items:center;text-decoration:none;font-size:15px;font-weight:500;transition:opacity .2s;white-space:nowrap}
+.acts{display:flex;gap:20px}
+.ghostbtn{height:44px;padding:0 28px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ivory) 70%,transparent);display:inline-flex;align-items:center;text-decoration:none;font-size:16px;transition:background .2s}
+.ghostbtn:hover{background:color-mix(in srgb,var(--ivory) 10%,transparent)}
+.cta{height:44px;padding:0 28px;border-radius:8px;background:var(--cream);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;font-size:15px;font-weight:500;transition:opacity .2s;white-space:nowrap}
 .cta:hover{opacity:.88}
 @media(max-width:980px){.links{display:none}.nav .wrap{justify-content:space-between}}
+@media(max-width:600px){.ghostbtn{display:none}}
 @media(max-width:480px){.brand span{font-size:15px;letter-spacing:.1em}.brand img{width:30px;height:30px}.brand{gap:10px}.cta{padding:0 16px;height:40px}}
 </style>
-<div class="backdrop" aria-hidden="true"><img src="images/site/foyer.webp" alt=""></div>
+<div class="backdrop" aria-hidden="true"><img src="images/site/wellbeing-entry.webp" alt=""></div>
 <header class="nav"><div class="wrap">
   <a class="brand" href="index.html"><img src="images/brand/cc-icon.webp" alt=""><span>Command Centre</span></a>
   <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="index.html#residence">Command Centre</a><a href="wellness.html">Wellness Centre</a><a href="paywall.html" aria-current="page">Membership</a><a href="index.html#about">About</a></nav>
-  <a class="cta" href="#plans">Get started</a>
+  <div class="acts"><a class="ghostbtn" href="signin.html">Sign In</a><a class="cta" href="#plans">Get Started</a></div>
 </div></header>
 
 <style>
-.head{text-align:center;padding:72px 0 56px}
-.head h1{font:400 clamp(52px,7vw,92px)/1 var(--serif);margin:20px 0 22px;letter-spacing:-.015em}
-.head p.sub{font-size:19px;color:color-mix(in srgb,var(--fg) 82%,transparent);max-width:34em;margin:0 auto 36px;line-height:1.5}
+.head{text-align:center;padding:30px 0 44px}
+.head h1{font:400 clamp(46px,5.4vw,72px)/1 var(--serif);margin:10px 0 14px;letter-spacing:-.015em}
+.head p.sub{font-size:19px;margin-bottom:22px!important;color:color-mix(in srgb,var(--fg) 82%,transparent);max-width:34em;margin:0 auto 36px;line-height:1.5}
 .bill{display:inline-flex;padding:5px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ivory) 28%,transparent);background:color-mix(in srgb,var(--ink) 55%,transparent)}
-.bill button{height:46px;min-width:170px;padding:0 24px;border:0;border-radius:999px;background:none;color:var(--fg);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .25s var(--ease),color .25s var(--ease)}
-.bill button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:500}
-.save{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;border:1px solid currentColor;letter-spacing:.02em}
+.bill button{height:44px;min-width:180px;padding:0 24px;border:0;border-radius:999px;background:none;color:var(--fg);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .25s var(--ease),color .25s var(--ease)}
+.bill button[aria-pressed="true"]{background:var(--cream);color:var(--ink);font-weight:500}
+.bill{border-color:var(--goldline)!important}
+.save{font-size:13px;font-weight:500;padding:4px 11px;border-radius:999px;background:var(--cream);color:var(--ink);letter-spacing:.02em}
 @media(max-width:560px){.bill button{min-width:0;padding:0 18px}.head{padding:48px 0 40px}.head p.sub{font-size:17px}}
 </style>
 <section class="head"><div class="wrap">
   <p class="label">Membership</p>
-  <h1>Choose your centre.</h1>
-  <p class="sub">Two focused spaces, one account. One for your ambitions and everyday discipline, one for living well at your own pace.</p>
+  <h1>Choose Your Centre</h1>
+  <p class="sub">Two focused experiences. One account. Built to help you organise your ambitions, your wellbeing, and everyday life.</p>
   <div class="bill" role="group" aria-label="Billing period"><button type="button" data-p="monthly" aria-pressed="true">Monthly</button><button type="button" data-p="yearly" aria-pressed="false">Yearly <span class="save">Save 20%</span></button></div>
 </div></section>
 
 <style>
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:stretch;padding-top:16px;padding-bottom:40px}
-.plan{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid color-mix(in srgb,var(--ivory) 16%,transparent);transition:transform .4s var(--ease),border-color .3s}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:center;padding-top:16px;padding-bottom:40px}
+.plan{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:color-mix(in srgb,#1a1612 94%,transparent);--card:#1a1612;border:1px solid var(--goldline);transition:transform .4s var(--ease),border-color .3s}
 .plan:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--ivory) 30%,transparent)}
-.plan figure{margin:0;position:relative;aspect-ratio:16/7.4;overflow:hidden}
+.plan figure{margin:0;position:relative;aspect-ratio:840/268;overflow:hidden}
 .plan figure img.ph{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .plan:hover figure img.ph{transform:scale(1.04)}
-.plan figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;background:var(--card);mask-image:linear-gradient(to top,#000,transparent);-webkit-mask-image:linear-gradient(to top,#000,transparent)}
+.plan figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:var(--card);mask-image:linear-gradient(to top,#000,transparent);-webkit-mask-image:linear-gradient(to top,#000,transparent)}
 .plan .mark{position:absolute;left:22px;top:18px;width:36px;height:36px;object-fit:contain;z-index:1}
 .plan .mark{display:none}
 .chip{position:absolute;right:16px;top:16px;z-index:1;font-size:13px;font-weight:500;padding:6px 14px;border-radius:999px;background:var(--ink);color:var(--ivory)}
-.body{display:flex;flex-direction:column;flex:1;padding:4px 32px 32px;margin-top:-28px;position:relative;z-index:1}
-.plan h2{font:400 38px/1.05 var(--serif);margin:0;text-align:center}
-.tag{text-align:center;color:var(--muted);margin:8px 0 24px;font-size:15.5px}
-.pr{border-top:1px solid var(--line);padding-top:24px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.pr b{font:400 44px/1 var(--mono);letter-spacing:-.04em}
-.pr span{color:var(--muted);font-size:15px}
-.pr s{color:var(--faint);font:14px var(--mono);margin-left:4px}
-.note{font-size:13.5px;color:var(--faint);margin:10px 0 24px;min-height:21px}
-.plan ul{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:12px;font-size:15px}
+.body{display:flex;flex-direction:column;flex:1;padding:16px 28px 22px;margin-top:-6px;position:relative;z-index:1}
+.plan h2{font:400 34px/1.05 var(--serif);white-space:nowrap;margin:0;text-align:center}
+.tag{text-align:center;color:color-mix(in srgb,var(--fg) 86%,transparent);margin:4px 0 16px;font-size:16px}
+.pr{border-top:1px solid var(--goldline);padding-top:20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pr b{font:400 42px/1 var(--serif);letter-spacing:0}
+.pr span{color:var(--fg);font-size:16px}
+.pr s{color:var(--fg);font:17px var(--serif);margin-left:10px}
+.note{display:none}
+.pr{margin-bottom:18px}
+.plan ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px;font-size:15.5px}
 .plan li{display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:start;line-height:1.45}
-.plan li svg{width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
-.choose{margin-top:auto;height:54px;border-radius:12px;border:1px solid color-mix(in srgb,var(--fg) 50%,transparent);background:none;font-size:16px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.plan li svg{width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--gold);stroke-width:1.9}
+.choose{margin-top:auto;height:48px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ivory) 80%,transparent);background:none;font-size:17px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .choose:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.plan.feature{--fg:var(--ink);--bg:var(--ivory);--card:#F3F1EC;--muted:color-mix(in srgb,var(--ink) 64%,var(--ivory));--faint:color-mix(in srgb,var(--ink) 44%,var(--ivory));--line:color-mix(in srgb,var(--ink) 14%,var(--ivory));background:var(--card);color:var(--fg);border-color:transparent;transform:translateY(-14px)}
-.plan.feature:hover{transform:translateY(-18px)}
-.plan.feature .choose{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+/* combined sits taller like the mockup */
+.plan.feature{--fg:var(--ink);--bg:var(--cream);--card:var(--cream);--gold:#3b3a2e;--muted:color-mix(in srgb,var(--ink) 64%,var(--ivory));--faint:color-mix(in srgb,var(--ink) 44%,var(--ivory));--line:color-mix(in srgb,var(--ink) 14%,var(--ivory));background:var(--card);color:var(--fg);border-color:transparent;transform:none;align-self:stretch;margin:-16px 0}
+.plan.feature:hover{transform:translateY(-4px)}
+.plan.feature .choose{background:var(--green);color:var(--cream);border-color:var(--green);height:52px}
+.plan.feature{padding:7px;border:0}
+.plan.feature figure{border-radius:12px}
+.plan.feature .pr{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
 .plan.feature .choose:hover{opacity:.9}
 @media(max-width:1060px){.plans{grid-template-columns:minmax(0,560px);justify-content:center}.plan.feature{order:-1;transform:none}.plan.feature:hover{transform:translateY(-4px)}}
-@media(max-width:560px){.body{padding:4px 22px 24px}.plan h2{font-size:32px}.pr b{font-size:38px}}
+@media(max-width:560px){.body{padding:4px 22px 24px}.plan h2{font-size:30px;white-space:normal}.pr b{font-size:38px}}
 </style>
 <section id="plans"><div class="wrap plans">
   <article class="plan" data-plan="command">
-    <figure><img class="ph" src="images/site/gym-photo-900.webp" alt="" loading="lazy"></figure>
+    <figure><img class="ph" src="images/site/plan-command.webp" alt="" loading="lazy"></figure>
     <div class="body">
       <h2>Command Centre</h2><p class="tag">Everything in its place.</p>
       <div class="pr"><b class="num" data-price></b><span data-per></span></div><p class="note" data-note></p>
       <ul>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Six rooms: kitchen, gym, bedroom, office, study, hallway</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Meals, macros, water and recipes</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Workouts, records, runs and benchmarks</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Money, savings and spending</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Habits, sleep and a daily score</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>A private journal with evening reflection</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Personal dashboard (tasks, goals, habits)</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Finance &amp; money management tools</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Study, work &amp; project organisation</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Fitness &amp; performance tracking</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Notes, journal &amp; reflection</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Light &amp; dark mode, your choice</li>
       </ul>
       <button class="choose" type="button" data-choose="command">Choose Command Centre</button>
     </div>
   </article>
 
   <article class="plan feature" data-plan="combined">
-    <figure><img class="ph" src="images/site/exterior-900.webp" alt="" loading="lazy"><span class="chip">Best value</span></figure>
+    <figure><img class="ph" src="images/site/plan-combined.webp" alt="" loading="lazy"></figure>
     <div class="body">
-      <h2>Combined</h2><p class="tag">The whole house.</p>
+      <h2>Combined Membership</h2><p class="tag">The complete experience.</p>
       <div class="pr"><b class="num" data-price></b><span data-per></span><s data-was></s></div><p class="note" data-note></p>
       <ul>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Everything in the Command Centre</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Everything in the Wellness Centre</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>One account for both</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Switch between centres in one tap</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>New rooms and tools as they’re built</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg><span data-saving></span></li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Full access to Command Centre</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Full access to Wellness Centre</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>One account, both experiences</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Switch centres in one tap</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Priority updates &amp; new features</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Best value</li>
       </ul>
       <button class="choose" type="button" data-choose="combined">Choose Combined</button>
     </div>
   </article>
 
   <article class="plan" data-plan="wellness">
-    <figure><img class="ph" src="images/site/wellbeing-entry-900.webp" alt="" loading="lazy"></figure>
+    <figure><img class="ph" src="images/site/plan-wellness.webp" alt="" loading="lazy"></figure>
     <div class="body">
       <h2>Wellness Centre</h2><p class="tag">Life at your own pace.</p>
       <div class="pr"><b class="num" data-price></b><span data-per></span></div><p class="note" data-note></p>
       <ul>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Daily check-in, symptoms and a body map</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Flare mode, with scores and streaks paused</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Energy pacing for good and bad days</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Medications, appointments and a doctor’s report</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Comfort meals and a simple week plan</li>
-        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Breathing, rest and gentle movement</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Wellbeing &amp; symptom tracking</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Flare-up support &amp; recovery tools</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Medication &amp; appointment management</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Energy &amp; pacing guidance</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Nutrition &amp; simple meal planning</li>
+        <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Breathing, rest &amp; gentle movement</li>
       </ul>
       <button class="choose" type="button" data-choose="wellness">Choose Wellness Centre</button>
     </div>
@@ -190,49 +202,28 @@ p{margin:0}
 </div></section>
 
 <style>
-.assure{display:grid;grid-template-columns:repeat(4,1fr);border-radius:18px;background:var(--ivory);color:var(--ink);padding:26px 8px;margin:24px 0 0}
+.assure{display:grid;grid-template-columns:repeat(4,1fr);border-radius:14px;background:var(--cream);color:var(--ink);padding:26px 8px;margin:24px 0 0}
 .assure div{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:0 24px;border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
 .assure div:first-child{border:0}
-.assure svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.assure svg{width:32px;height:32px;fill:none;stroke:#4a4436;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .assure b{display:block;font:400 21px/1.2 var(--serif)}
 .assure span{display:block;line-height:1.45;margin-top:2px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 66%,var(--ivory))}
 @media(max-width:1060px){.assure{grid-template-columns:1fr 1fr;gap:22px 0}.assure div:nth-child(3){border:0}}
 @media(max-width:560px){.assure{grid-template-columns:1fr;padding:20px 0}.assure div{border:0}}
 </style>
 <div class="wrap"><div class="assure">
-  <div><svg viewBox="0 0 32 32"><path d="M16 4l10 4v7c0 6.5-4.2 11-10 13-5.8-2-10-6.5-10-13V8z"/><path d="M11.5 16l3 3 6-6"/></svg><p><b>Private by design</b><span>What you log stays on your device</span></p></div>
-  <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="14" rx="2"/><path d="M2 25h28"/></svg><p><b>Use it anywhere</b><span>Laptop, tablet and phone</span></p></div>
-  <div><svg viewBox="0 0 32 32"><path d="M6 11h18l-4-4M26 21H8l4 4"/></svg><p><b>Upgrade any time</b><span>Move to Combined when you’re ready</span></p></div>
-  <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 13h22M11 4v6M21 4v6M12 18l8 6M20 18l-8 6"/></svg><p><b>Cancel any time</b><span>No long-term commitment</span></p></div>
+  <div><svg viewBox="0 0 32 32"><path d="M16 4l10 4v7c0 6.5-4.2 11-10 13-5.8-2-10-6.5-10-13V8z"/><path d="M11.5 16l3 3 6-6"/></svg><p><b>Secure &amp; Private</b><span>Your data is always protected</span></p></div>
+  <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="14" rx="2"/><path d="M2 25h28"/></svg><p><b>Use Anywhere</b><span>Web, tablet &amp; mobile</span></p></div>
+  <div><svg viewBox="0 0 32 32"><path d="M6 11h18l-4-4M26 21H8l4 4"/></svg><p><b>Switch Anytime</b><span>Move between Centres freely</span></p></div>
+  <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 13h22M11 4v6M21 4v6M12 18l8 6M20 18l-8 6"/></svg><p><b>Cancel Anytime</b><span>No long-term commitment</span></p></div>
 </div></div>
 
 <style>
-.compare{padding:120px 0 40px}
-.compare h2,.faq h2{font:400 clamp(40px,5vw,64px)/1 var(--serif);margin:16px 0 40px}
-.tbl{width:100%;border-collapse:collapse;font-size:15px}
-.tbl th,.tbl td{padding:16px 12px;border-bottom:1px solid var(--line);text-align:center}
-.tbl th:first-child,.tbl td:first-child{text-align:left;padding-left:0}
-.tbl thead th{font:400 22px/1.2 var(--serif);vertical-align:bottom;padding-bottom:20px}
-.tbl thead th small{display:block;font:13px var(--mono);color:var(--muted);margin-top:6px}
-.tbl tbody th{font-weight:400;color:var(--muted);font-size:12px;letter-spacing:.24em;text-transform:uppercase;text-align:left;padding:32px 0 12px}
-.tbl td:first-child{color:color-mix(in srgb,var(--fg) 86%,var(--bg))}
-.tbl .y svg{width:18px;height:18px;fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.tbl .n{color:var(--faint)}
-.tbl col.f{background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
-.scroll{overflow-x:auto;position:relative}
-.scroll .tbl{min-width:640px}
+.faq h2{font:400 clamp(40px,5vw,64px)/1 var(--serif);margin:16px 0 40px}
 </style>
-<section class="compare"><div class="wrap">
-  <p class="label">Compare</p><h2>What’s in each.</h2>
-  <div class="scroll"><table class="tbl" id="tbl">
-    <colgroup><col><col><col class="f"><col></colgroup>
-    <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Command Centre<small data-t="command"></small></th><th scope="col">Combined<small data-t="combined"></small></th><th scope="col">Wellness Centre<small data-t="wellness"></small></th></tr></thead>
-    <tbody></tbody>
-  </table></div>
-</div></section>
 
 <style>
-.faq{padding:96px 0 120px}
+.faq{padding:120px 0 120px}
 .faq .wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:64px}
 .faq details{border-top:1px solid var(--line)}
 .faq details:last-child{border-bottom:1px solid var(--line)}
@@ -299,7 +290,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   <button class="x" type="button" id="coX" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
   <div class="co-grid">
     <div class="co-sum">
-      <figure><img id="coImg" src="images/site/exterior-900.webp" alt=""></figure>
+      <figure><img id="coImg" src="images/site/plan-combined.webp" alt=""></figure>
       <p class="label">Your membership</p>
       <h3 id="coTitle"></h3><p class="tag" id="coTag"></p>
       <div class="seg" role="group" aria-label="Billing period"><button type="button" data-p="monthly">Monthly</button><button type="button" data-p="yearly">Yearly · save 20%</button></div>
@@ -324,7 +315,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
 <script>
 {
   const C = window.CC_CHECKOUT, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const IMG = { command: 'images/site/gym-photo-900.webp', combined: 'images/site/exterior-900.webp', wellness: 'images/site/wellbeing-entry-900.webp' };
+  const IMG = { command: 'images/site/plan-command.webp', combined: 'images/site/plan-combined.webp', wellness: 'images/site/plan-wellness.webp' };
   const TAG = { command: 'Everything in its place.', combined: 'The whole house.', wellness: 'Life at your own pace.' };
   const eur = n => C.currency + n.toFixed(2);
   const q = new URLSearchParams(location.search);
@@ -345,10 +336,9 @@ dialog.co[open]{animation:rise .45s var(--ease)}
       card.querySelector('[data-note]').textContent = period === 'monthly'
         ? (trialFor('monthly') ? `${trialFor('monthly')}-day free trial · billed monthly` : 'Billed monthly')
         : `${eur(pr.price)} billed once a year`;
-      const sav = card.querySelector('[data-saving]');
-      if (sav) sav.textContent = `Save ${eur(wasPrice(period) - pr.price)} a ${per()} against both separately`;
+      
     });
-    $$('[data-t]').forEach(e => { e.textContent = `${eur(C.plans[e.dataset.t][period].price)} / ${per()}`; });
+    
   };
   $$('.bill button').forEach(b => b.addEventListener('click', () => { period = b.dataset.p; paintPlans(); }));
 
@@ -358,7 +348,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
     ['Everyday', [['Light and dark mode',1,1,1],['Export and delete your data',1,1,1],['Switch centres in one tap',0,1,0],['New rooms and tools as they’re built',1,1,1]]]
   ];
   const tick = '<svg viewBox="0 0 18 18"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
-  $('#tbl tbody').innerHTML = ROWS.map(([g, rows]) => `<tr><th scope="rowgroup" colspan="4">${g}</th></tr>` +
+  if ($('#tbl')) $('#tbl tbody').innerHTML = ROWS.map(([g, rows]) => `<tr><th scope="rowgroup" colspan="4">${g}</th></tr>` +
     rows.map(([t, ...v]) => `<tr><td>${t}</td>${v.map(x => x ? `<td class="y">${tick}<span class="sr">Included</span></td>` : '<td class="n">—<span class="sr">Not included</span></td>').join('')}</tr>`).join('')).join('');
 
   const dlg = $('#co');
