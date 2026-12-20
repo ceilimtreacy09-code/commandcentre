@@ -65,6 +65,11 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .art figcaption{position:absolute;left:28px;bottom:24px;right:28px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ivory);display:flex;justify-content:space-between}
 :focus-visible{outline:1.5px solid var(--fg);outline-offset:3px}
+.quiet{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:default}
+.kdlg{border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--fg);padding:32px;width:min(420px,calc(100vw - 32px))}
+.kdlg::backdrop{background:color-mix(in srgb,var(--ink) 70%,transparent)}
+.kdlg h2{font:400 36px/1.05 var(--serif);margin:0 0 8px}
+.kdlg .note{margin:0 0 24px}
 @media(max-width:860px){.page{grid-template-columns:1fr}.art{display:none}.side{padding:24px 20px}.form{padding:48px 0}}
 </style>
 </head>
@@ -90,10 +95,22 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
       <div class="signed" id="signed" hidden><p class="lead" id="who"></p><a class="btn primary" id="openApp" href="app.html">Open the app</a><button class="btn ghost" type="button" id="out">Sign out</button></div>
       <div class="links"><span>New here? <a href="paywall.html"><b>See membership</b></a></span><a href="index.html#pricing">Pricing</a></div>
     </div>
-    <div class="foot"><span>© 2026 Command Centre</span><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a></span></div>
+    <div class="foot"><button type="button" class="quiet" id="kTrig" aria-label="© 2026 Command Centre">© 2026 Command Centre</button><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a></span></div>
   </section>
   <figure class="art" aria-hidden="true"><img src="images/site/foyer.webp" alt=""><figcaption><span>The foyer</span><span>Everything in its place</span></figcaption></figure>
 </div>
+<dialog class="kdlg" id="kDlg" aria-labelledby="kTtl">
+  <form id="kForm" novalidate>
+    <p class="label">Private access</p>
+    <h2 id="kTtl">Enter with a code.</h2>
+    <p class="note" id="kLead">Put in your email and we'll send you a new code.</p>
+    <label class="fld" id="kEmailF"><span>Email</span><input id="kEmail" type="email" autocomplete="email" required></label>
+    <label class="fld" id="kCodeF" hidden><span>Code from your email <a href="#" id="kAgain">Send a new one</a></span><input id="kCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10"></label>
+    <p class="msg" id="kMsg" role="status" aria-live="polite"></p>
+    <button class="btn primary" id="kGo" type="submit">Send code</button>
+    <button class="btn ghost" id="kClose" type="button">Close</button>
+  </form>
+</dialog>
 <script>
 {
   const $ = s => document.getElementById(s), C = window.CC_AUTH;
@@ -185,6 +202,41 @@ h1{font:400 clamp(44px,5vw,64px)/1 var(--serif);margin:0 0 16px;letter-spacing:-
 
     }
     sb.auth.getSession().then(({ data }) => { if (data.session && !resetting && !new URLSearchParams(location.search).get('reset')) showSigned(data.session.user); });
+  }
+
+  /* Private access: tap the © line five times. Supabase emails a new one-time code every time. */
+  {
+    let taps = 0, tapT = 0, step = 'email';
+    const dlg = $('kDlg'), say = (t, err) => { $('kMsg').textContent = t; $('kMsg').classList.toggle('err', !!err); };
+    const reset = () => { step = 'email'; $('kCodeF').hidden = true; $('kEmailF').hidden = false; $('kCode').value = ''; $('kGo').textContent = 'Send code'; $('kLead').textContent = "Put in your email and we'll send you a new code."; say(''); };
+    $('kTrig').addEventListener('click', () => {
+      const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
+      if (taps >= 5) { taps = 0; reset(); dlg.showModal(); $('kEmail').focus(); }
+    });
+    $('kClose').onclick = () => dlg.close();
+    const send = async () => {
+      const email = $('kEmail').value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Enter a valid email.', true);
+      if (!sb) return say('Sign-in is unavailable right now. Try again shortly.', true);
+      $('kGo').disabled = true; say('Sending…');
+      const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      $('kGo').disabled = false;
+      if (r.error) return say(nice(r.error), true);
+      step = 'code'; $('kEmailF').hidden = true; $('kCodeF').hidden = false; $('kGo').textContent = 'Enter';
+      $('kLead').textContent = 'A new code is on its way to ' + email + '. It works once.'; say(''); $('kCode').focus();
+    };
+    $('kAgain').onclick = e => { e.preventDefault(); send(); };
+    $('kForm').onsubmit = async e => {
+      e.preventDefault();
+      if (step === 'email') return send();
+      const token = $('kCode').value.replace(/\D/g, '');
+      if (token.length < 6) return say('Enter the code from your email.', true);
+      $('kGo').disabled = true; say('Checking…');
+      const r = await sb.auth.verifyOtp({ email: $('kEmail').value.trim().toLowerCase(), token, type: 'email' });
+      $('kGo').disabled = false;
+      if (r.error) return say("That code didn't work. Check it, or send a new one.", true);
+      location.href = dest;
+    };
   }
 }
 </script>
