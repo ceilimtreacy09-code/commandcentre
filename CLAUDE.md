@@ -81,7 +81,7 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Office laptop and trading monitors show small logos. Regenerate without them.
 - Progress photos (needs IndexedDB, never localStorage).
 - Mirror and treadmill objects need a regenerated gym image if wanted; currently Mat = progress, Shoes = running.
-- Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing: Core €4.99/month or €39.99/year with 7-day trial; Trader €7.99/month or €59.99/year. Never change prices without the founder.
+- Sign-in, payments and cancellation are handled by Whop (decided Dec 2026). Pricing (founder's mockup, Dec 2026): Command Centre €9.99/mo or €95.90/yr; Wellness Centre €9.99/mo or €95.90/yr; Combined €14.99/mo or €143.90/yr (yearly = 20% off). 7-day trial on monthly plans. Never change prices without the founder.
 - Remaining pages from the full brief: product, journal, changelog, roadmap, help, contact, status, privacy, terms, cookies.
 
 ## Dec 2026 additions
@@ -100,3 +100,4 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Name: **The Wellness Centre** (not "Command Centre Wellness"). Logos in images/brand/: command-centre-logo (gold CC on black marble), wellness-centre-logo (bronze lotus on stone), plus cc-icon / wc-icon crops used as favicons, nav marks and the sidebar brand.
 - Paywall (Dec 2026): all "Start free trial / Get started" buttons go to paywall.html, not the old Whop storefront. With a Whop plan ID set, checkout embeds on the page (Whop loader); with only a checkout link, it opens that; with neither, the trial button opens app.html (never the old whop.site storefront). The app itself is not locked: real gating needs Whop sign-in plus a small server.
 - Auth (Dec 2026): Supabase project "Command Centre" (ref zbkzdaiemtmusvbqzckd, eu-west-1), separate from Sassy's. Table public.profiles (id, full_name) with RLS, filled by a trigger on sign-up. Whop still handles payments. The app is not yet locked behind sign-in, and app data is still localStorage, not synced.
+- Membership page (paywall.html) rebuilt from the founder's mockup: three plans (Command, Combined featured in ivory, Wellness), monthly/yearly toggle, assurance strip, comparison table, FAQ, checkout dialog with order summary. Six Whop plan IDs go in `CC_CHECKOUT.plans`. `?plan=command|combined|wellness&period=yearly` opens checkout directly. Features listed are only ones that exist (no device sync, no family sharing).

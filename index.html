@@ -194,7 +194,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 .bill{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
 .bill button{border:0;background:none;color:var(--muted);height:36px;padding:0 16px;border-radius:999px;font:14px var(--sans);cursor:pointer}
 .bill button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .plan-c{background:var(--bg);padding:36px;display:flex;flex-direction:column}
 .plan-c h3{font-size:15px;font-weight:600;margin:0}
 .plan-c .who{color:var(--muted);font-size:14px;margin:4px 0 28px}
@@ -210,18 +210,23 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 </style>
 <section class="pricing" id="pricing"><div class="wrap">
   <div class="p-head"><h2>Membership.</h2>
-    <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Annual</button></div></div>
+    <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Yearly · save 20%</button></div></div>
   <div class="plans">
-    <div class="plan-c"><h3>Command Centre</h3><p class="who">The full residence.</p>
-      <div class="price" data-m="€4.99" data-y="€39.99"><span>€4.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
-      <p class="sub">7-day free trial</p>
-      <ul><li>Kitchen, gym, bedroom, office, study and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, habits and a private journal</li><li>The Wellness Centre, included</li></ul>
-      <a class="btn" href="paywall.html" id="trialBtn">Start free trial</a></div>
-    <div class="plan-c"><h3>Wellness Centre</h3><p class="who">A separate, quieter space. Switch it on when you need it.</p>
-      <div class="price"><span>Included</span></div>
-      <p class="sub">With every membership, no extra charge</p>
+    <div class="plan-c"><h3>Command Centre</h3><p class="who">Everything in its place.</p>
+      <div class="price" data-m="€9.99" data-y="€95.90"><span>€9.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <p class="sub">7-day free trial on monthly</p>
+      <ul><li>Kitchen, gym, bedroom, office, study and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, habits and a private journal</li></ul>
+      <a class="btn ghost" href="paywall.html?plan=command">Choose Command Centre</a></div>
+    <div class="plan-c"><h3>Combined</h3><p class="who">The whole house. Best value.</p>
+      <div class="price" data-m="€14.99" data-y="€143.90"><span>€14.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <p class="sub">Both centres, one account</p>
+      <ul><li>Everything in the Command Centre</li><li>Everything in the Wellness Centre</li><li>Switch between them in one tap</li><li>Less than both separately</li></ul>
+      <a class="btn" href="paywall.html?plan=combined" id="trialBtn">Choose Combined</a></div>
+    <div class="plan-c"><h3>Wellness Centre</h3><p class="who">Life at your own pace.</p>
+      <div class="price" data-m="€9.99" data-y="€95.90"><span>€9.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <p class="sub">7-day free trial on monthly</p>
       <ul><li>Symptoms and a body map</li><li>Flare mode, with scores and streaks paused</li><li>Energy pacing, care notes and a doctor’s report</li><li>Food log and ten easy comfort meals</li></ul>
-      <a class="btn ghost" href="app.html#wellness">Open the Wellness Centre</a></div>
+      <a class="btn ghost" href="paywall.html?plan=wellness">Choose Wellness Centre</a></div>
   </div>
   <div class="terms">
     <div><b>Payments by Whop</b>Checkout, billing and receipts are handled securely by Whop. <a href="paywall.html">See full terms</a>.</div>
@@ -289,7 +294,7 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   btns.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.b;
     btns.forEach(x => x.setAttribute('aria-pressed', x === b));
-    document.getElementById('trialBtn').href = 'paywall.html' + (k === 'y' ? '?plan=annual' : ''); document.querySelectorAll('.price[data-m]').forEach(p => { p.querySelector('span').textContent = p.dataset[k]; const s = p.querySelector('small'); s.textContent = s.dataset[k]; });
+    document.querySelectorAll('.plan-c a.btn').forEach(a => { a.href = a.href.split('&')[0] + (k === 'y' ? '&period=yearly' : ''); }); document.querySelectorAll('.price[data-m]').forEach(p => { p.querySelector('span').textContent = p.dataset[k]; const s = p.querySelector('small'); s.textContent = s.dataset[k]; });
   }));
 }
 </script>
