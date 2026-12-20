@@ -60,7 +60,7 @@ h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 </style>
 <header class="nav" id="nav"><div class="wrap">
   <a class="mark" href="#top"><img src="images/brand/cc-icon.webp" width="28" height="28" alt="" style="border-radius:7px">Command Centre</a>
-  <nav aria-label="Main"><a href="#residence">Residence</a><a href="#day">Product</a><a href="wellness.html">Wellness</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
+  <nav aria-label="Main"><a href="#residence">Residence</a><a href="#try">Try a room</a><a href="tutorial.html">Tutorial</a><a href="#day">Product</a><a href="wellness.html">Wellness</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
   <div class="end"><a class="btn" href="paywall.html">Get started</a></div>
 </div></header>
 
@@ -192,6 +192,63 @@ dialog.demo::backdrop{background:rgba(23,23,22,.72)}
   <p class="note">Alongside the house there’s a separate Wellness Centre for harder days, included with the Wellness Centre and Combined plans. The rooms open in the live app for members. It starts empty: anything you log stays on your device.</p>
 </div></section>
 
+<!-- Try every room: scrollable row with a 2-minute trial each (js/tryrooms.js) -->
+<style>
+.tr{padding:96px 0;border-top:1px solid var(--line)}
+.tr-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:32px}
+.tr h2{font-size:clamp(38px,4.6vw,64px);line-height:1.02;max-width:14ch;margin:0}
+.tr-head p{color:var(--muted);max-width:40ch;margin:0}
+.tr-ctrl{display:flex;gap:8px}
+.tr-ctrl button{width:48px;height:48px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fg) 40%,transparent);background:none;color:var(--fg);font-size:20px;cursor:pointer}
+.tr-ctrl button:disabled{opacity:.3;cursor:default}
+.tr-row{list-style:none;margin:0;padding:0 0 8px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.tr-card{flex:0 0 min(320px,82vw);scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.tr-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#EFE9E4}
+.tr-b{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tr-tag{font:12px var(--mono);color:var(--faint);letter-spacing:.04em;text-transform:uppercase}
+.tr-b h3{font:400 30px/1.05 var(--serif);margin:0}
+.tr-b p{color:var(--muted);font-size:15px;margin:0 0 12px}
+.tr-go{margin-top:auto;height:44px;border-radius:999px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);font:500 14px var(--sans);cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.demo .dh{grid-template-columns:72px 1fr auto}
+.tr-clock{font:13px var(--mono);font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:999px;padding:6px 12px;align-self:start;white-space:nowrap}
+#trBody form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
+#trBody .fl select,#trBody .fl textarea{border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);padding:10px 12px;font:16px var(--sans)}
+#trBody .fl select{height:44px}
+#trBody fieldset.fl{grid-column:1/-1;display:block;height:auto;border:0;border-radius:0;padding:0;margin:0;min-width:0;justify-self:stretch}
+#trBody fieldset.fl legend{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+@media(max-width:560px){.tr-scale{grid-template-columns:repeat(6,1fr)}.demo .dh{grid-template-columns:56px 1fr}.tr-clock{grid-column:1/-1;justify-self:start}}
+#trBody fieldset legend{font-size:13px;color:var(--muted);margin-bottom:6px}
+#trBody label.fl:has(textarea){grid-column:1/-1}
+.tr-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tr-chips button,.tr-scale button{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--fg);font:14px var(--sans);cursor:pointer}
+.tr-scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.tr-scale button{padding:0;border-radius:8px;font-family:var(--mono)}
+.tr-chips button[aria-pressed="true"],.tr-scale button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tr-list{list-style:none;margin:16px 24px 0;padding:0;font-size:15px}
+.tr-list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.tr-chk{display:flex;gap:10px;align-items:center}
+.tr-chk input{width:20px;height:20px}
+#trBody>.fine{margin:12px 24px 0;font-size:13px;color:var(--faint)}
+.tr-end{margin:24px 24px 0;padding:20px;border:1px solid var(--line);border-radius:12px}
+.tr-end h4{font:400 26px/1.1 var(--serif);margin:0 0 8px}
+.tr-end p{color:var(--muted);margin:0 0 16px}
+.tr-acts{display:flex;gap:8px;flex-wrap:wrap}.tr-acts .btn{height:42px;font-size:14px;padding:0 16px}
+/* first-visit tutorial offer */
+dialog.welcome-tour{width:min(460px,calc(100% - 24px));border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);padding:28px}
+dialog.welcome-tour::backdrop{background:rgba(23,23,22,.72)}
+dialog.welcome-tour h2{font:400 34px/1.05 var(--serif);margin:0 0 10px}
+dialog.welcome-tour p{color:var(--muted);margin:0 0 20px}
+dialog.welcome-tour .tr-acts .btn{height:46px}
+</style>
+<section class="tr" id="try" aria-labelledby="trH"><div class="wrap">
+  <div class="tr-head"><div><h2 id="trH">Try every room.</h2></div>
+    <p>Scroll through the house and take any room for a 2-minute test drive. Made-up entries, no sign-in, nothing saved.</p>
+    <div class="tr-ctrl"><button type="button" id="trPrev" aria-label="Previous rooms">←</button><button type="button" id="trNext" aria-label="More rooms">→</button></div></div>
+  <ul class="tr-row" id="trRow" aria-label="Rooms you can try" tabindex="0"></ul>
+  <dialog class="demo" id="trDlg" aria-labelledby="trT"><div id="trBody"></div></dialog>
+</div></section>
+
 <!-- A day -->
 <style>
 .day{padding:120px 0;border-top:1px solid var(--line)}
@@ -268,21 +325,21 @@ dialog.demo::backdrop{background:rgba(23,23,22,.72)}
 </style>
 <section class="pricing" id="pricing"><div class="wrap">
   <div class="p-head"><div><h2>Membership.</h2><p class="preview" id="pricePreview" hidden>Pricing preview. Checkout isn’t open yet, so no one can be charged and no free trial is running.</p></div>
-    <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Yearly · save 20%</button></div></div>
+    <div class="bill" role="group" aria-label="Billing"><button type="button" data-b="w" aria-pressed="false">Weekly</button><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Yearly · save 20%</button><button type="button" data-b="t" aria-pressed="false">2 years · save 30%</button></div></div>
   <div class="plans">
     <div class="plan-c"><h3>Command Centre</h3><p class="who">Everything in its place.</p>
-      <div class="price" data-plan="command" data-m="€5.99" data-y="€57.50"><span>€5.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <div class="price" data-plan="command" data-m="€5.99" data-y="€57.50"><span>€5.99</span><small data-w="/ week" data-m="/ month" data-y="/ year" data-t="/ 2 years">/ month</small></div>
       <p class="sub" data-trial>7-day free trial on monthly</p>
       <ul><li>Kitchen, gym, bedroom, office, study and hallway</li><li>Meals, macros, fridge and recipes</li><li>Workouts, records, runs and benchmarks</li><li>Money, habits and a private journal</li><li>Wellness Centre not included</li></ul>
       <p class="sub" style="margin:-8px 0 16px">Trading Centre add-on: coming soon</p>
       <a class="btn ghost" href="paywall.html?plan=command">Choose Command Centre</a></div>
     <div class="plan-c"><h3>Combined</h3><p class="who">The whole house.</p>
-      <div class="price" data-plan="combined" data-m="€14.99" data-y="€143.90"><span>€14.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <div class="price" data-plan="combined" data-m="€8.99" data-y="€86.30"><span>€8.99</span><small data-w="/ week" data-m="/ month" data-y="/ year" data-t="/ 2 years">/ month</small></div>
       <p class="sub">Both centres, one account</p>
       <ul><li>Everything in the Command Centre</li><li>Everything in the Wellness Centre</li><li>Switch between them in one tap</li><li>One membership for both</li></ul>
       <a class="btn" href="paywall.html?plan=combined" id="trialBtn">Choose Combined</a></div>
     <div class="plan-c"><h3>Wellness Centre</h3><p class="who">Life at your own pace.</p>
-      <div class="price" data-plan="wellness" data-m="€4.99" data-y="€47.90"><span>€4.99</span><small data-m="/ month" data-y="/ year">/ month</small></div>
+      <div class="price" data-plan="wellness" data-m="€4.99" data-y="€47.90"><span>€4.99</span><small data-w="/ week" data-m="/ month" data-y="/ year" data-t="/ 2 years">/ month</small></div>
       <p class="sub" data-trial>7-day free trial on monthly</p>
       <ul><li>Symptoms and a body map</li><li>Flare mode, with scores and streaks paused</li><li>Energy pacing, care notes and a doctor’s report</li><li>Food log and ten easy comfort meals</li></ul>
       <a class="btn ghost" href="paywall.html?plan=wellness">Choose Wellness Centre</a></div>
@@ -386,14 +443,32 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   else if (!C.trialDays) document.querySelectorAll('[data-trial]').forEach(p => p.textContent = 'Billed monthly');
   // Prices are filled from js/plans.js so the homepage and membership page can't disagree.
   const eur = v => '€' + (Number.isInteger(v) ? v : v.toFixed(2));
-  if (C && C.plans) document.querySelectorAll('.price[data-plan]').forEach(p => { const pl = C.plans[p.dataset.plan]; if (!pl) return; p.dataset.m = eur(pl.monthly.price); p.dataset.y = eur(pl.yearly.price); p.querySelector('span').textContent = p.dataset.m; });
+  if (C && C.plans) document.querySelectorAll('.price[data-plan]').forEach(p => { const pl = C.plans[p.dataset.plan]; if (!pl) return; p.dataset.w = eur(pl.weekly.price); p.dataset.m = eur(pl.monthly.price); p.dataset.y = eur(pl.yearly.price); p.dataset.t = eur(pl.twoyear.price); p.querySelector('span').textContent = p.dataset.m; });
   const btns = document.querySelectorAll('.bill button');
   btns.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.b;
     btns.forEach(x => x.setAttribute('aria-pressed', x === b));
-    document.querySelectorAll('.plan-c a.btn').forEach(a => { a.href = a.href.split('&')[0] + (k === 'y' ? '&period=yearly' : ''); }); document.querySelectorAll('.price[data-m]').forEach(p => { p.querySelector('span').textContent = p.dataset[k]; const s = p.querySelector('small'); s.textContent = s.dataset[k]; });
+    document.querySelectorAll('.plan-c a.btn').forEach(a => { a.href = a.href.split('&')[0] + ({ w: '&period=weekly', y: '&period=yearly', t: '&period=twoyear' }[k] || ''); }); document.querySelectorAll('.price[data-m]').forEach(p => { p.querySelector('span').textContent = p.dataset[k]; const s = p.querySelector('small'); s.textContent = s.dataset[k]; });
   }));
 }
+</script>
+<dialog class="welcome-tour" id="tourOffer" aria-labelledby="tourT">
+  <p class="lab" style="font:12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin:0 0 8px">First time here?</p>
+  <h2 id="tourT">Take the tour.</h2>
+  <p>A short, step-by-step guide to the house, the Wellness Centre, your records and signing up. Or try any room for free right now.</p>
+  <div class="tr-acts"><a class="btn" href="tutorial.html">Show me how it works</a><a class="btn ghost" href="#try" data-tourclose>Try a room</a><button type="button" class="btn ghost" data-tourclose>Not now</button></div>
+</dialog>
+<script src="js/tryrooms.js"></script>
+<script>
+/* Offer the tutorial once per browser. Remembered in localStorage (cc.site.tourOffered); see cookies.html. */
+(() => {
+  const d = document.getElementById('tourOffer'), K = 'cc.site.tourOffered';
+  let seen = false; try { seen = !!localStorage.getItem(K); } catch {}
+  if (seen || location.hash || !d.showModal) return;
+  const mark = () => { try { localStorage.setItem(K, '1'); } catch {} };
+  setTimeout(() => { d.showModal(); mark(); }, 900);
+  d.addEventListener('click', e => { if (e.target.closest('[data-tourclose]')) d.close(); });
+})();
 </script>
 </body>
 </html>

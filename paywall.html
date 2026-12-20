@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Membership — Command Centre</title>
-<meta name="description" content="Choose the Command Centre, the Wellness Centre, or both. Monthly or yearly, cancel any time.">
+<meta name="description" content="Choose the Command Centre, the Wellness Centre, or both. Weekly, monthly, yearly or every 2 years. Cancel any time.">
 <meta name="claude:search" content="Membership page for Command Centre with three plans: Command Centre, the Wellness Centre, and a Combined membership with both. Monthly or yearly billing with a yearly saving, a comparison table, short answers to common questions, and a checkout panel handled securely by Whop. Dark, warm, photographic design.">
 <link rel="icon" href="images/brand/cc-icon-64.png">
 <link rel="apple-touch-icon" href="images/brand/cc-icon-180.png">
@@ -94,7 +94,7 @@ p{margin:0}
   <p class="label">Membership</p>
   <h1>Choose Your Centre</h1>
   <p class="sub">Two focused experiences. One account. Built to help you organise your ambitions, your wellbeing, and everyday life.</p>
-  <div class="bill" role="group" aria-label="Billing period"><button type="button" data-p="monthly" aria-pressed="true">Monthly</button><button type="button" data-p="yearly" aria-pressed="false">Yearly <span class="save">Save 20%</span></button></div>
+  <div class="bill" role="group" aria-label="Billing period" id="billTop"></div>
 </div></section>
 
 <style>
@@ -285,7 +285,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
       <figure><img id="coImg" src="images/site/plan-combined.webp" alt=""></figure>
       <p class="label">Your membership</p>
       <h3 id="coTitle"></h3><p class="tag" id="coTag"></p>
-      <div class="seg" role="group" aria-label="Billing period"><button type="button" data-p="monthly">Monthly</button><button type="button" data-p="yearly">Yearly · save 20%</button></div>
+      <div class="seg" role="group" aria-label="Billing period" id="billCo"></div>
       <ul class="lines">
         <li><span id="lnPlan"></span><span id="lnPrice"></span></li>
         <li id="lnTrialRow"><span>Free trial</span><span id="lnTrial"></span></li>
@@ -311,33 +311,40 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   const TAG = { command: 'Everything in its place.', combined: 'The whole house.', wellness: 'Life at your own pace.' };
   const eur = n => C.currency + n.toFixed(2);
   const q = new URLSearchParams(location.search);
-  let period = (q.get('period') === 'yearly' || q.get('plan') === 'annual') ? 'yearly' : 'monthly';
+  const PER = C.periods, perOf = id => PER.find(p => p.id === id) || PER[1];
+  let period = q.get('plan') === 'annual' ? 'yearly' : PER.some(p => p.id === q.get('period')) ? q.get('period') : 'monthly';
+  // Price shown big on each card: per week for weekly, per month otherwise (long plans show their monthly equivalent).
+  const show = v => period === 'weekly' ? v : v / perOf(period).months;
+  const showPer = () => period === 'weekly' ? '/ week' : '/ month';
+  const billBtns = el => { el.innerHTML = PER.map(p => `<button type="button" data-p="${p.id}" aria-pressed="false">${p.label}${p.save ? ` <span class="save">${p.save}</span>` : ''}</button>`).join(''); };
+  billBtns(document.getElementById('billTop')); billBtns(document.getElementById('billCo'));
   let chosen = C.plans[q.get('plan')] ? q.get('plan') : 'combined';
   const wasPrice = p => C.plans.command[p].price + C.plans.wellness[p].price;
   const OPEN = C.isOpen();   // false while checkout is off: pricing is a preview, no trial is offered
   const trialFor = p => (OPEN && p === 'monthly' ? C.trialDays : 0);
-  const per = () => period === 'monthly' ? 'month' : 'year';
+  const per = () => perOf(period).per;
 
   const paintPlans = () => {
     $$('.bill button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === period));
     $$('.plan').forEach(card => {
       const k = card.dataset.plan, pr = C.plans[k][period];
-      card.querySelector('[data-price]').textContent = eur(period === 'monthly' ? pr.price : pr.price / 12);
-      card.querySelector('[data-per]').textContent = '/ month';
+      card.querySelector('[data-price]').textContent = eur(show(pr.price));
+      card.querySelector('[data-per]').textContent = showPer();
       const was = card.querySelector('[data-was]');
       const sel = card.querySelector('[data-addon]');
       if (sel) {
         const list = Object.entries(C.addons || {}).filter(([, a]) => a.for.includes(k)), cur = sel.value;
-        sel.innerHTML = '<option value="">No add-on</option>' + list.map(([id, a]) => `<option value="${id}"${a.available ? '' : ' disabled'}>${a.name} · +${eur(period === 'monthly' ? a[period].price : a[period].price / 12)} / month${a.available ? '' : ' · coming soon'}</option>`).join('');
+        sel.innerHTML = '<option value="">No add-on</option>' + list.map(([id, a]) => `<option value="${id}"${a.available ? '' : ' disabled'}>${a.name} · +${eur(show(a[period].price))} ${showPer()}${a.available ? '' : ' · coming soon'}</option>`).join('');
         sel.value = list.some(([id, a]) => id === cur && a.available) ? cur : '';
         const t = list[0] && list[0][1], tot = t && (pr.price + t[period].price);
-        card.querySelector('.addon-note').textContent = t ? `${t.name}: ${t.blurb} ${t.available ? '' : 'Coming soon. '}With it, Command Centre would be ${eur(period === 'monthly' ? tot : tot / 12)} a month${period === 'yearly' ? ` (${eur(tot)} a year)` : ''}.` : '';
+        card.querySelector('.addon-note').textContent = t ? `${t.name}: ${t.blurb} ${t.available ? '' : 'Coming soon. '}With it, Command Centre would be ${eur(show(tot))} ${showPer().replace('/ ', 'a ')}${['yearly', 'twoyear'].includes(period) ? ` (${eur(tot)} ${perOf(period).every})` : ''}.` : '';
       }
-      if (was) { const w = period === 'monthly' ? wasPrice('monthly') : wasPrice('yearly') / 12, now = period === 'monthly' ? pr.price : pr.price / 12;
+      if (was) { const w = show(wasPrice(period)), now = show(pr.price);
         was.textContent = eur(w); was.hidden = w <= now + 0.005; }   // only show a "was" price when it's really higher
       card.querySelector('[data-note]').textContent = period === 'monthly'
         ? (!OPEN ? 'Preview price · checkout not open yet' : trialFor('monthly') ? `${trialFor('monthly')}-day free trial · billed monthly` : 'Billed monthly')
-        : (OPEN ? `${eur(pr.price)} billed once a year` : `Preview price · ${eur(pr.price)} a year`);
+        : period === 'weekly' ? (OPEN ? 'Billed every week' : 'Preview price · billed weekly')
+        : (OPEN ? `${eur(pr.price)} billed ${perOf(period).every}` : `Preview price · ${eur(pr.price)} ${perOf(period).every}`);
       
     });
     
@@ -368,7 +375,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
     const P = C.plans[chosen], pr = P[period], t = trialFor(period);
     $('#coImg').src = IMG[chosen]; $('#coTitle').textContent = P.name; $('#coTag').textContent = TAG[chosen];
     $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === period));
-    $('#lnPlan').textContent = period === 'monthly' ? 'Billed monthly' : 'Billed yearly';
+    $('#lnPlan').textContent = 'Billed ' + perOf(period).every;
     $('#lnPrice').textContent = `${eur(pr.price)} / ${per()}`;
     $('#lnTrialRow').hidden = !t; $('#lnTrial').textContent = `${t} days`;
     $('#lnToday').textContent = live() ? eur(t ? 0 : pr.price) : 'Nothing · preview';
