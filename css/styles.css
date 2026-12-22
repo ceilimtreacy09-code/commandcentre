@@ -562,32 +562,66 @@ body.shomeon .hgrid{border:0;padding:0;margin:0}
 .sextra small{font-size:13px;color:var(--muted)}
 @media(max-width:1200px){.sextra{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.sextra{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Top bar in Simple view (both centres), from the founder's mockups: logo | name, Home · Logs · Rooms, the other centre, Full view switch, light/dark */
-.top{position:relative;z-index:30}
-.snav{display:none}
-body.snavon .crumb,body.snavon .score,body.snavon .modeseg{display:none}
-body.snavon .top .brand{gap:14px;font-size:17px}
-body.snavon .top .brand #bName{padding-left:14px;border-left:1px solid var(--line)}
-body.snavon .snav{display:flex;align-items:center;gap:2px;position:absolute;left:50%;transform:translateX(-50%)}
-.snav .sni,.sdd summary{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:14px;cursor:pointer;list-style:none;white-space:nowrap}
-.sdd summary::-webkit-details-marker{display:none}
-.sdd summary i,.snav .sni i{font-size:13px}
-.snav .sni:hover,.sdd summary:hover,.sdd[open] summary{color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent)}
-.snav .sni.on{color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,transparent)}
-.snav .sdiv{width:1px;height:18px;margin:0 8px;background:var(--line)}
-.sdd{position:relative}
-.sdm{position:absolute;top:40px;left:50%;transform:translateX(-50%);z-index:40;min-width:200px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.sdm hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
-.sdm button{height:38px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--fg);text-align:left;font-size:14px;white-space:nowrap}
-.sdm button:hover,.sdm button:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent)}
-#layoutBtn.fvsw{display:inline-flex;align-items:center;gap:10px;border:0;background:none;color:var(--muted);font-size:14px;padding:0 8px}
-#layoutBtn.fvsw .tsw{position:relative;width:36px;height:20px;border-radius:99px;background:color-mix(in srgb,var(--fg) 22%,transparent)}
-#layoutBtn.fvsw .tsw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--bg)}
-@media(max-width:1100px){body.snavon .snav{position:static;transform:none;margin-left:16px}}
-@media(max-width:900px){body.snavon .snav{display:none}body.snavon .modeseg{display:flex}body.snavon .top .brand #bName{display:none}}
 .sgl{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .hgrid+.sgl{margin-top:24px}
 .hgrid.hg3c{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hg3c .hcard{flex-direction:column;align-items:flex-start;gap:12px;padding:20px}
 .hg3c .hcard .hic{padding:0 0 12px;border-right:0;border-bottom:1px solid var(--line);width:44px;height:auto;justify-content:start}
 @media(max-width:640px){.hgrid.hg3c{grid-template-columns:1fr}.hg3c .hcard{flex-direction:row;align-items:center;gap:14px;padding:14px 16px}.hg3c .hcard .hic{padding:0 14px 0 0;border-bottom:0;border-right:1px solid var(--line);width:36px}}
+
+/* Top navigation, from the founder's reference (Dec 2026): brand left; Home · Logs · Rooms | Command|Wellness centred;
+   Simple|Full and two plain theme icons right. Gold in Command, sage in Wellness. Compact menu on phones. */
+body{--nacc:#D6BC7E} body.wellmode{--nacc:#A9C8A0}
+.top{position:relative;z-index:30}
+.top .crumb,.top .score,.top > .modeseg,#layoutBtn{display:none !important}
+.top .brand{gap:12px;font-size:17px;font-weight:500}
+.snav{display:flex;align-items:center;gap:4px;position:absolute;left:50%;transform:translateX(-50%)}
+.snav .sni,.sdd summary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--fg);font-size:14.5px;cursor:pointer;list-style:none;white-space:nowrap}
+.sdd summary::-webkit-details-marker{display:none}
+.sdd summary i{font-size:13px;color:var(--muted)}
+.snav .sni:hover,.sdd summary:hover,.sdd[open] summary{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.snav .sni.on,.snav .sni.on:hover{background:var(--nacc);color:#171716}
+.snav .sdiv{width:1px;height:24px;margin:0 12px;background:var(--line)}
+.sdd{position:relative}
+.sdm{position:absolute;top:42px;left:50%;transform:translateX(-50%);z-index:40;min-width:210px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.sdm hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.sdm button{height:38px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--fg);text-align:left;font-size:14px;white-space:nowrap}
+.sdm button:hover,.sdm button:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+/* segmented controls with a sliding knob */
+.nseg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border:1px solid var(--line);border-radius:12px}
+.nseg button{position:relative;z-index:1;height:30px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--fg);font-size:14px;white-space:nowrap}
+.nseg button[aria-pressed="true"]{color:#171716}
+.nseg .knob{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:var(--nacc);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.nseg[data-on="1"] .knob{transform:translateX(100%)}
+.nseg[data-on="-1"] .knob{display:none}
+.vseg button{padding:0 16px}
+#nright{display:flex;align-items:center}
+/* theme: two plain icons, no borders or containers */
+.themesw{gap:0;margin-left:8px}
+.themesw .sw-t{width:auto;height:auto;border:0;background:none;padding:0;gap:4px}
+.themesw .sw-t i{display:none}
+.themesw .sw-t svg{width:20px;height:20px;padding:7px;box-sizing:content-box;stroke:color-mix(in srgb,var(--fg) 38%,transparent);stroke-width:1.5}
+.themesw[aria-checked="false"] .sun,.themesw[aria-checked="true"] .moon{stroke:var(--fg)}
+body:not(.wellmode) .themesw[aria-checked="false"] .sun,body.wellmode .themesw[aria-checked="false"] .sun{stroke:var(--nacc)}
+.top button:focus-visible,.top summary:focus-visible,.top a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* compact menu */
+.mnav{display:none;position:relative}
+.mnav summary{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;list-style:none;cursor:pointer;font-size:24px}
+.mnav summary::-webkit-details-marker{display:none}
+.mnavp{position:fixed;left:8px;right:8px;top:62px;max-height:calc(100vh - 80px);overflow:auto;z-index:60;display:flex;flex-direction:column;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.mnavp .mi{height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--fg);text-align:left;font-size:16px}
+.mnavp .mi.on{background:var(--nacc);color:#171716}
+.mnavp .mh{margin:12px 12px 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mnavp hr{border:0;border-top:1px solid var(--line);margin:6px 12px}
+.mnavp .mrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;padding:12px;border-top:1px solid var(--line)}
+@media(max-width:1180px){.snav,#nright{display:none}.mnav{display:block}.top .brand #bName{display:inline}}
+@media(max-width:900px){.top .brand #bName{display:none}}
+@media(prefers-reduced-motion:reduce){.nseg .knob{transition:none}}
+.mnavp .mnote{margin:0 12px;font-size:14px;color:var(--muted)}
+.mnavp .mrow2{display:flex;gap:4px}
+.mnavp a.mi{display:flex;align-items:center;text-decoration:none}
+@media(max-width:900px){.corner{display:none !important}}
+/* Phones: the room label sat on top of the body-map instructions. The panel heading already names the space. */
+@media(max-width:900px){body.wellmode .stage .tag{display:none}.bodywrap{padding-top:8px}}
+.maphint span{opacity:.88}
+.mnavp > *{flex-shrink:0}

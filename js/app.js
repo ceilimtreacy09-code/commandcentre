@@ -901,7 +901,7 @@ function simpleHome() {
         ${card('data-enew', 'lightning', 'Log energy', 'Note your energy level')}
         ${card('data-wtab="meds"', 'pill', 'Medication log', 'Note what you’ve taken')}
         ${card('data-wtab="garden"', 'wind', 'Breathe', 'A slow breathing guide')}
-        ${card('data-wtab="nourish"', 'bowl-steam', 'Easy meals', 'Keep a simple food log')}
+        ${card('data-wmeals', 'bowl-steam', 'Easy meals', 'Ten easy meals, with recipes')}
         ${card('data-gpopen', 'chart-bar', 'View your summary', 'For discussion with your GP')}
       </div>
       <p class="sflare">${W.flare ? 'Flare mode is on. Rest is part of the plan.' : 'Having a harder day?'} <button class="linkbtn" data-flarequick>${W.flare ? 'Turn off flare mode' : 'Turn on flare mode'}</button></p></div>
@@ -1332,31 +1332,50 @@ const CACTS = [['kitchen', 'island', 'fork-knife', 'Log food', 'Add a meal to yo
   ['hallway', 'keys', 'check-square', 'Today’s habits', 'Check off your daily habits.'],
   ['bedroom', 'clock', 'bed', 'Log sleep', 'Record last night’s sleep.']];
 /* Wellness Simple view nav, from the founder's mockup: Home · My logs · Rooms · Resources · Command Centre */
-function renderSnav() {
-  const n = $('#snav'); if (!n) return;
-  const wel = WELL() && WSIMPLE(), cmd = CSIMPLE(), on = wel || cmd;
-  document.body.classList.toggle('snavon', on);
-  if (!on) { n.innerHTML = ''; return; }
+/* Top navigation (both centres, Simple and Full view), from the founder's reference:
+   brand · Home / Logs / Rooms | Command|Wellness · Simple|Full · sun/moon. Phones get a compact menu. */
+function navParts() {
+  const wel = WELL();
   const item = (attr, label) => `<button ${attr} role="menuitem">${label}</button>`;
   const sep = '<hr>';
-  const menu = (label, items) => `<details class="sdd"><summary>${label}<i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sdm" role="menu">${items.join('')}</div></details>`;
-  const atHome = wel ? TAB.well === 'home' : CHOME;
-  let logs, rooms, other;
+  let logs, rooms, homeAttr, atHome;
   if (wel) {
-    logs = [item('data-fnew', 'Log a flare-up'), item('data-enew', 'Log energy'), item('data-wtab="meds"', 'Medication'), item('data-wtab="nourish"', 'Food'), item('data-wtab="cycle"', 'Cycle'), item('data-wtab="journal"', 'Journal'), sep, item('data-gpopen', 'GP summary'), item('data-wtab="insights"', 'Insights')];
+    logs = [item('data-fnew', 'Log a flare-up'), item('data-enew', 'Log energy'), item('data-wtab="meds"', 'Medication'), item('data-wmeals', 'Easy meals'), item('data-wtab="cycle"', 'Cycle'), item('data-wtab="journal"', 'Journal'), sep, item('data-gpopen', 'GP summary'), item('data-wtab="insights"', 'Insights')];
     rooms = [...WLIST.filter(([id]) => WROOMICON[id] && !W.cust.hidden.includes(id)).map(([id, name]) => item(`data-wtab="${id}"`, name)), sep, item('data-wtab="privacy"', 'Settings & backups')];
-    other = ['command', 'Command Centre'];
+    homeAttr = 'data-wtab="home"'; atHome = (TAB.well || 'home') === 'home';
   } else {
     logs = CACTS.map(([r, sp, , title]) => item(`data-cgo="${r}:${sp}"`, title));
     rooms = ROOMS.map(r => item(`data-cgo="${r.id}:"`, r.name));
-    other = ['wellness', 'Wellness Centre'];
+    homeAttr = 'data-chome'; atHome = CSIMPLE() ? CHOME : !spot;
   }
-  n.innerHTML = `<button class="sni${atHome ? ' on' : ''}" ${wel ? 'data-wtab="home"' : 'data-chome'}${atHome ? ' aria-current="page"' : ''}>Home</button>` +
-    menu('Logs', logs) + menu('Rooms', rooms) +
-    (ACC === 'combined' ? `<span class="sdiv" aria-hidden="true"></span><button class="sni alt" data-mode="${other[0]}">${other[1]}<i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></button>` : '');
+  const simple = wel ? WSIMPLE() : CSIMPLE();
+  const seg = (cls, label, opts, cur) => `<div class="nseg ${cls}" role="group" aria-label="${label}" data-on="${opts.findIndex(o => o[0] === cur)}"><span class="knob" aria-hidden="true"></span>${opts.map(([v, l, attr]) => `<button ${attr} aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
+  const centre = ACC === 'combined' ? seg('cseg', 'Centre', [['command', 'Command', 'data-mode="command"'], ['wellness', 'Wellness', 'data-mode="wellness"']], wel ? 'wellness' : 'command') : '';
+  const view = seg('vseg', 'View', [['simple', 'Simple', 'data-view="simple"'], ['full', 'Full', 'data-view="full"']], simple ? 'simple' : 'full');
+  return { logs, rooms, homeAttr, atHome, centre, view };
 }
-document.addEventListener('click', e => { document.querySelectorAll('.sdd[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('[role=menuitem]')) d.open = false; }); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sdd[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
+function renderSnav() {
+  const n = $('#snav'), r = $('#nright'), m = $('#mnavp'); if (!n) return;
+  const p = navParts();
+  const menu = (label, items) => `<details class="sdd"><summary>${label}<i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sdm" role="menu">${items.join('')}</div></details>`;
+  n.innerHTML = `<button class="sni${p.atHome ? ' on' : ''}" ${p.homeAttr}${p.atHome ? ' aria-current="page"' : ''}>Home</button>` + menu('Logs', p.logs) + menu('Rooms', p.rooms) +
+    (p.centre ? `<span class="sdiv" aria-hidden="true"></span>${p.centre}` : '');
+  if (r) r.innerHTML = p.view;
+  if (m) m.innerHTML = `<button class="mi${p.atHome ? ' on' : ''}" ${p.homeAttr}>Home</button>
+    <p class="mh">Logs</p>${p.logs.join('').replace(/role="menuitem"/g, 'class="mi"')}
+    <p class="mh">Rooms</p>${p.rooms.join('').replace(/role="menuitem"/g, 'class="mi"')}
+    <div class="mrow">${p.centre}${p.view}</div>
+    <p class="mh">Your records</p><p class="mnote">Saved in this browser only.</p>
+    <div class="mrow2"><button class="mi" data-corner="exportBtn">Export</button><button class="mi" data-corner="importBtn">Import</button><a class="mi" href="signout.html">Sign out</a></div>`;
+}
+document.addEventListener('click', e => { document.querySelectorAll('.sdd[open],.mnav[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('[role=menuitem],.mi,.nseg button')) d.open = false; }); });
+document.addEventListener('click', e => {
+  const cb = e.target.closest('[data-corner]'); if (cb) { document.getElementById(cb.dataset.corner)?.click(); return; }
+  const v = e.target.closest('[data-view]'), ml = e.target.closest('[data-wmeals]');
+  if (v) { const want = v.dataset.view === 'simple', now = WELL() ? WSIMPLE() : CSIMPLE(); if (want !== now) document.querySelector('#layoutBtn')?.click(); else renderStage(); return; }
+  if (ml) { e.stopPropagation(); WSPOT = null; TAB.well = 'nourish'; TAB.nourish = 'meals'; OPEN.meal = null; OPEN.gp = false; renderStage(); renderPanel(); renderDock(); }
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sdd[open],.mnav[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 function cSimpleHome() {
   const done = ROOMS.filter(r => HANDLED[r.id] && HANDLED[r.id]()).length;
   const card = ([r, sp, ic, title, desc]) => `<button class="hcard" data-cgo="${r}:${sp}"><span class="hic"><i class="ph-light ph-${ic}" aria-hidden="true"></i></span><span class="htx"><b>${title}</b><small>${desc}</small></span></button>`;

@@ -23,14 +23,16 @@
   <header class="top">
     <a class="brand" href="index.html" style="text-decoration:none;color:inherit"><img class="bico" id="bIco" src="images/brand/cc-icon.webp" width="26" height="26" alt=""><span id="bName">Command Centre</span></a>
     <span class="lbl crumb" id="crumb"></span>
-    <nav class="snav" id="snav" aria-label="Wellness"></nav>
+    <nav class="snav" id="snav" aria-label="Main"></nav>
     <span class="sp"></span>
     <div class="modeseg" role="group" aria-label="Centre"><button data-mode="command" aria-pressed="true">Command</button><button data-mode="wellness" aria-pressed="false">Wellness</button></div>
     <div class="score"><span class="lbl">Today</span><b class="num" id="scoreTop">0/6</b></div>
     <div class="foot">
       <button class="tbtn" id="layoutBtn" data-layout hidden>Simple view</button>
+      <div id="nright"></div>
       <button class="themesw" id="theme" role="switch" aria-checked="true" aria-label="Dark mode"><span class="sw-t" aria-hidden="true"><svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg><svg class="moon" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg><i></i></span></button>
     </div>
+    <details class="mnav"><summary aria-label="Menu"><i class="ph-light ph-list" aria-hidden="true"></i></summary><div class="mnavp" id="mnavp"></div></details>
     <input type="file" id="importFile" accept="application/json" hidden>
   </header>
 

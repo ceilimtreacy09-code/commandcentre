@@ -277,6 +277,8 @@ dialog.co[open]{animation:rise .45s var(--ease)}
 @media(max-width:760px){.co-grid{grid-template-columns:1fr}.co-sum{border-right:0;border-bottom:1px solid var(--line);padding:24px}.co-pay{padding:24px}.co-sum figure{display:none}}
 .banner{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:20;background:var(--ivory);color:var(--ink);border-radius:14px;padding:16px 20px;display:flex;gap:20px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
 .banner a{font-weight:500;white-space:nowrap}
+.banner .bx{border:0;background:none;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer;opacity:.6}.banner .bx:hover{opacity:1}
+@media(max-width:640px){.banner{left:12px;right:12px;transform:none;top:12px}}
 </style>
 <dialog class="co" id="co" aria-labelledby="coTitle">
   <button class="x" type="button" id="coX" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
@@ -368,7 +370,8 @@ dialog.co[open]{animation:rise .45s var(--ease)}
     if (user) { const r = await sb.from('memberships').select('plan,status').maybeSingle(); member = r.data && r.data.status === 'active' ? r.data : null; }
   }).catch(() => {}) : Promise.resolve();
   const NAMES = { command: 'Command Centre', wellness: 'Wellness Centre', combined: 'Combined membership' };
-  const banner = html => { const b = document.createElement('div'); b.className = 'banner'; b.setAttribute('role', 'status'); b.innerHTML = html; document.body.append(b); };
+  const banner = html => { document.querySelectorAll('.banner').forEach(x => x.remove());   // one message at a time, so they never stack
+    const b = document.createElement('div'); b.className = 'banner'; b.setAttribute('role', 'status'); b.innerHTML = html + '<button class="bx" aria-label="Dismiss">×</button>'; b.querySelector('.bx').onclick = () => b.remove(); document.body.append(b); };
   const dlg = $('#co');
   const live = () => { const pr = C.plans[chosen][period]; return !!(pr.planId || pr.link); };
   const paintCo = () => {
