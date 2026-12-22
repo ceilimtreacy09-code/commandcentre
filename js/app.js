@@ -888,22 +888,29 @@ document.addEventListener('input', e => {
 });
 
 /* ================= Simple view home and first-time introduction ================= */
+const WROOMICON = { today: 'leaf', energy: 'bed', movement: 'person-simple-tai-chi', nourish: 'bowl-steam', meds: 'chats-circle', garden: 'plant' };
 function simpleHome() {
-  const lastF = sortByWhen(W.flares)[0];
-  const big = (attr, icon, title, desc) => `<button class="sbig" ${attr}><i class="ph-light ph-${icon}" aria-hidden="true"></i><span><b>${title}</b><small>${desc}</small></span></button>`;
-  return head('The Wellness Centre · Simple view', 'One thing at a time.', 'Big buttons and short words. Everything here is optional.') +
-    `<p class="sstat">${W.flare ? 'Flare mode is on. Rest is part of the plan, not a failure.' : lastF ? `Last flare-up logged: ${esc(whenText(lastF).toLowerCase())}.` : 'No flare-ups logged.'}</p>
-    <div class="sgrid">
-      ${big('data-fnew', 'note-pencil', 'Log a flare-up', 'Save just the time if that’s all you can manage')}
-      ${big('data-enew', 'battery-medium', 'Log energy', 'A number, a note, or both')}
-      ${big('data-flarequick', 'leaf', W.flare ? 'Turn off flare mode' : 'Turn on flare mode', W.flare ? 'Scores and streaks come back' : 'Hides scores and pauses streaks')}
-      ${big('data-wtab="meds"', 'pill', 'Medication', 'What you take, as you record it')}
-      ${big('data-gpopen', 'file-text', 'GP summary', 'Preview it and download a PDF')}
-      ${big('data-wtab="garden"', 'wind', 'Breathe', 'A slow breathing guide')}
+  const card = (attr, icon, title, desc) => `<button class="hcard well" ${attr}><span class="hic"><i class="ph-light ph-${icon}" aria-hidden="true"></i></span><span class="htx"><b>${title}</b><small>${desc}</small></span><i class="ph-light ph-caret-right hgo" aria-hidden="true"></i></button>`;
+  const shown = WLIST.filter(([id]) => !W.cust.hidden.includes(id)), main = shown.filter(([id]) => WROOMICON[id]), more = shown.filter(([id]) => !WROOMICON[id]);
+  return `<div class="shome wel">
+    <div class="shead"><h1>Take your time.</h1><p class="ssub">Choose what feels useful right now.</p><p class="snote">Nothing is required.</p></div>
+    <div class="sbody">
+      <div class="smain"><div class="hgrid hg3">
+        ${card('data-fnew', 'wave-sine', 'Log a flare-up', 'Record how you’re feeling')}
+        ${card('data-enew', 'lightning', 'Log energy', 'Note your energy level')}
+        ${card('data-wtab="meds"', 'pill', 'Medication log', 'Note what you’ve taken')}
+        ${card('data-wtab="garden"', 'wind', 'Breathe', 'A slow breathing guide')}
+        ${card('data-wtab="nourish"', 'bowl-steam', 'Easy meals', 'Keep a simple food log')}
+        ${card('data-gpopen', 'chart-bar', 'View your summary', 'For discussion with your GP')}
+      </div>
+      <p class="sflare">${W.flare ? 'Flare mode is on. Rest is part of the plan.' : 'Having a harder day?'} <button class="linkbtn" data-flarequick>${W.flare ? 'Turn off flare mode' : 'Turn on flare mode'}</button></p></div>
+      <figure class="sphoto"><img src="images/site/simple-wellness.webp" alt="A soft armchair by a sunny window with plants and a mug" width="454" height="570"></figure>
     </div>
-    <h2 class="sh">All rooms</h2>
-    <ul class="slist">${WLIST.filter(([id]) => id === 'privacy' || !W.cust.hidden.includes(id)).map(([id, name]) => `<li><button data-wtab="${id}"><b>${name}</b><span>${WDESC[id]}</span></button></li>`).join('')}</ul>
-    <div class="two" style="margin-top:24px"><button class="btn line" data-layout>Switch to Retreat view</button><button class="btn line" data-intro>What is this place?</button></div>`;
+    <div class="srhead"><h2>The Wellness Centre Rooms</h2><p>Gentle spaces for different aspects of your wellbeing.</p></div>
+    <ul class="srooms">${main.map(([id, name]) => `<li><button data-wtab="${id}"><i class="ph-light ph-${WROOMICON[id]}" aria-hidden="true"></i><span>${name}</span></button></li>`).join('')}</ul>
+    ${more.length ? `<p class="smore">Also here: ${more.map(([id, name]) => `<button class="linkbtn" data-wtab="${id}">${name}</button>`).join(' · ')}</p>` : ''}
+    <p class="smore"><button class="linkbtn" data-layout>Switch to Retreat view</button> · <button class="linkbtn" data-intro>What is this place?</button></p>
+  </div>`;
 }
 function wIntro() {
   if (document.querySelector('dialog.intro')) return;
@@ -1316,22 +1323,27 @@ const WDEL = { wfood: id => W.food = W.food.filter(f => f.id !== id), comfort: i
 /* Command Simple view: a "Get started" home with big buttons straight to the everyday tools. S.csimple, on by default. */
 let CHOME = true;
 const CSIMPLE = () => !WELL() && S.csimple !== false;   // on for everyone until they switch it off
-const CACTS = [['kitchen', 'island', 'fork-knife', 'Log food', 'What you ate, with calories and protein'],
-  ['kitchen', 'glass', 'drop', 'Add water', 'One tap per glass'],
-  ['gym', 'bench', 'barbell', 'Log a workout', 'Exercises, sets, reps and weight'],
-  ['office', 'laptop', 'wallet', 'Add money in or out', 'Spending, income and what’s left'],
-  ['journal', 'jnote', 'notebook', 'Write today', 'A few lines in your journal'],
-  ['hallway', 'keys', 'check-square', 'Today’s habits', 'Tick off what you’ve done'],
-  ['bedroom', 'clock', 'moon', 'Log sleep', 'When you went to bed and woke up']];
+const CACTS = [['kitchen', 'island', 'fork-knife', 'Log food', 'Add a meal to your kitchen.'],
+  ['kitchen', 'glass', 'drop', 'Add water', 'Log your water intake.'],
+  ['gym', 'bench', 'barbell', 'Log a workout', 'Record a gym session.'],
+  ['office', 'laptop', 'coins', 'Add money in or out', 'Record an income or expense.'],
+  ['journal', 'jnote', 'book-open', 'Write today', 'Add a journal entry.'],
+  ['hallway', 'keys', 'check-square', 'Today’s habits', 'Check off your daily habits.'],
+  ['bedroom', 'clock', 'bed', 'Log sleep', 'Record last night’s sleep.']];
 function cSimpleHome() {
   const done = ROOMS.filter(r => HANDLED[r.id] && HANDLED[r.id]()).length;
-  const big = ([r, sp, ic, title, desc]) => `<button class="sbig" data-cgo="${r}:${sp}"><i class="ph-light ph-${ic}" aria-hidden="true"></i><span><b>${title}</b><small>${desc}</small></span></button>`;
-  return head('Command Centre · Simple view', 'Get started.', 'Pick what you want to do. The rooms are still there whenever you want them.') +
-    `<p class="sstat">${done} of ${ROOMS.length} rooms handled today.</p>
-    <div class="sgrid">${CACTS.map(big).join('')}</div>
-    <h2 class="sh">All rooms</h2>
-    <ul class="slist">${ROOMS.map(r => `<li><button data-cgo="${r.id}:"><b>${r.name}</b><span>${r.sec}</span></button></li>`).join('')}</ul>
-    <div class="two" style="margin-top:24px"><button class="btn line" data-layout>Switch to full view</button></div>`;
+  const card = ([r, sp, ic, title, desc]) => `<button class="hcard" data-cgo="${r}:${sp}"><span class="hic"><i class="ph-light ph-${ic}" aria-hidden="true"></i></span><span class="htx"><b>${title}</b><small>${desc}</small></span></button>`;
+  return `<div class="shome cmd">
+    <div class="shead"><p class="kick">Command Centre · Simple view</p><h1>Get started.</h1><p class="ssub">Choose one thing to do.</p></div>
+    <div class="sbody">
+      <div class="smain"><div class="hgrid hg2">${CACTS.map(card).join('')}</div>
+        <p class="sprog">${done} of ${ROOMS.length} rooms handled today.</p>
+        <div class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="${ROOMS.length}" aria-valuenow="${done}" aria-label="Rooms handled today"><span style="width:${Math.round(done / ROOMS.length * 100)}%"></span></div></div>
+      <figure class="sphoto"><img src="images/site/simple-command.webp" alt="A quiet desk by a window with a plant, a mug and a notebook" width="427" height="467"></figure>
+    </div>
+    <ul class="srooms">${ROOMS.map(r => `<li><button data-cgo="${r.id}:"><img src="images/rooms/${r.id}-thumb.webp" width="56" height="56" alt=""><span>${r.name}</span></button></li>`).join('')}</ul>
+    <p class="smore">Want the rooms and pictures? <button class="linkbtn" data-layout>Switch to full view</button></p>
+  </div>`;
 }
 function renderPanel() {
   if (CSIMPLE() && CHOME) { $('#panel').innerHTML = `<div class="view">${cSimpleHome()}</div>`; return; }
@@ -1358,6 +1370,7 @@ function renderStage() {
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
   const lb = $('#layoutBtn'); if (lb) { lb.hidden = WELL() ? !W.enabled : false; lb.textContent = WELL() ? (W.simple ? 'Retreat view' : 'Simple view') : (S.csimple !== false ? 'Full view' : 'Simple view'); }
   document.body.classList.toggle('cnomap', CSIMPLE() && CHOME);
+  document.body.classList.toggle('shomeon', (CSIMPLE() && CHOME) || (WELL() && WSIMPLE() && TAB.well === 'home'));
   $('#roomTag').textContent = wb ? `Wellness Centre · ${r.sec}` : `${r.n} · ${r.name}`;
   $('#roomState').hidden = wb && W.enabled && (TAB.well || 'today') !== 'today' && !W.flare;
   $('#roomState').textContent = wb ? (W.flare ? 'Flare mode' : W.enabled ? 'Front and back' : 'Optional') : easy() ? (W.flare ? 'Go easy' : 'Open') : done ? 'Handled' : 'Not yet';
