@@ -1334,15 +1334,26 @@ const CACTS = [['kitchen', 'island', 'fork-knife', 'Log food', 'Add a meal to yo
 /* Wellness Simple view nav, from the founder's mockup: Home · My logs · Rooms · Resources · Command Centre */
 function renderSnav() {
   const n = $('#snav'); if (!n) return;
-  if (!(WELL() && WSIMPLE() && TAB.well === 'home')) { n.innerHTML = ''; return; }
+  const wel = WELL() && WSIMPLE(), cmd = CSIMPLE(), on = wel || cmd;
+  document.body.classList.toggle('snavon', on);
+  if (!on) { n.innerHTML = ''; return; }
   const item = (attr, label) => `<button ${attr} role="menuitem">${label}</button>`;
+  const sep = '<hr>';
   const menu = (label, items) => `<details class="sdd"><summary>${label}<i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sdm" role="menu">${items.join('')}</div></details>`;
-  const spaces = WLIST.filter(([id]) => WROOMICON[id] && !W.cust.hidden.includes(id));
-  n.innerHTML = `<button class="sni on" data-wtab="home" aria-current="page">Home</button>` +
-    menu('My logs', [item('data-fnew', 'Log a flare-up'), item('data-enew', 'Log energy'), item('data-wtab="meds"', 'Medication'), item('data-wtab="nourish"', 'Food'), item('data-wtab="cycle"', 'Cycle'), item('data-wtab="journal"', 'Journal')]) +
-    menu('Rooms', spaces.map(([id, name]) => item(`data-wtab="${id}"`, name))) +
-    menu('Resources', [item('data-gpopen', 'GP summary'), item('data-wtab="insights"', 'Insights'), item('data-wtab="garden"', 'Breathing guide'), item('data-intro', 'What is this place?'), item('data-wtab="privacy"', 'Records & backups')]) +
-    (ACC === 'combined' ? `<button class="sni" data-mode="command">Command Centre<i class="ph-light ph-arrow-square-out" aria-hidden="true"></i></button>` : '');
+  const atHome = wel ? TAB.well === 'home' : CHOME;
+  let logs, rooms, other;
+  if (wel) {
+    logs = [item('data-fnew', 'Log a flare-up'), item('data-enew', 'Log energy'), item('data-wtab="meds"', 'Medication'), item('data-wtab="nourish"', 'Food'), item('data-wtab="cycle"', 'Cycle'), item('data-wtab="journal"', 'Journal'), sep, item('data-gpopen', 'GP summary'), item('data-wtab="insights"', 'Insights')];
+    rooms = [...WLIST.filter(([id]) => WROOMICON[id] && !W.cust.hidden.includes(id)).map(([id, name]) => item(`data-wtab="${id}"`, name)), sep, item('data-wtab="privacy"', 'Settings & backups')];
+    other = ['command', 'Command Centre'];
+  } else {
+    logs = CACTS.map(([r, sp, , title]) => item(`data-cgo="${r}:${sp}"`, title));
+    rooms = ROOMS.map(r => item(`data-cgo="${r.id}:"`, r.name));
+    other = ['wellness', 'Wellness Centre'];
+  }
+  n.innerHTML = `<button class="sni${atHome ? ' on' : ''}" ${wel ? 'data-wtab="home"' : 'data-chome'}${atHome ? ' aria-current="page"' : ''}>Home</button>` +
+    menu('Logs', logs) + menu('Rooms', rooms) +
+    (ACC === 'combined' ? `<span class="sdiv" aria-hidden="true"></span><button class="sni alt" data-mode="${other[0]}">${other[1]}<i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></button>` : '');
 }
 document.addEventListener('click', e => { document.querySelectorAll('.sdd[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('[role=menuitem]')) d.open = false; }); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sdd[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
@@ -1391,7 +1402,7 @@ function renderStage() {
     document.title = w ? 'The Wellness Centre' : 'Command Centre'; }
   renderSnav();
   const lb = $('#layoutBtn'); if (lb) { lb.hidden = WELL() ? !W.enabled : false; lb.textContent = WELL() ? (W.simple ? 'Retreat view' : 'Simple view') : (S.csimple !== false ? 'Full view' : 'Simple view'); }
-  if (lb && ((CSIMPLE() && CHOME) || (WELL() && WSIMPLE() && TAB.well === 'home'))) { lb.innerHTML = '<span>Full view</span><i class="tsw" aria-hidden="true"></i>'; lb.setAttribute('role', 'switch'); lb.setAttribute('aria-checked', 'false'); lb.classList.add('fvsw'); }
+  if (lb && (CSIMPLE() || (WELL() && WSIMPLE()))) { lb.innerHTML = '<span>Full view</span><i class="tsw" aria-hidden="true"></i>'; lb.setAttribute('role', 'switch'); lb.setAttribute('aria-checked', 'false'); lb.classList.add('fvsw'); }
   else if (lb) { lb.removeAttribute('role'); lb.removeAttribute('aria-checked'); lb.classList.remove('fvsw'); }
   document.body.classList.toggle('cnomap', CSIMPLE() && CHOME);
   document.body.classList.toggle('shomeon', (CSIMPLE() && CHOME) || (WELL() && WSIMPLE() && TAB.well === 'home'));
