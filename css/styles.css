@@ -419,3 +419,61 @@ dialog.ask p{margin:0 0 24px;color:var(--muted);line-height:1.55}
 .gpq li{font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)}
 .gpq li span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .gpfoot{font-size:12px;color:var(--muted);margin:20px 0 0}
+
+/* ---------- Wellness readability (Dec 2026) ----------
+   Stronger greys and larger secondary text inside the Wellness Centre only; same two colours. */
+body.wellmode{--muted:color-mix(in srgb,var(--fg) 74%,var(--bg));--faint:color-mix(in srgb,var(--fg) 60%,var(--bg))}
+body.wellmode .panel{font-size:15px}
+body.wellmode .panel .sub,body.wellmode .fhint{font-size:14.5px;line-height:1.5}
+body.wellmode .lbl{font-size:12px}
+body.wellmode .chip{height:40px;font-size:14px}
+body.wellmode .chip:not([aria-pressed="true"]){color:var(--fg)}
+body.wellmode .btn{height:46px;font-size:15px}
+body.wellmode .field{height:44px;font-size:15px}
+body.wellmode .ffield legend,body.wellmode .flab{font-size:15px}
+body.wellmode :focus-visible{outline:2.5px solid var(--fg);outline-offset:3px}
+body.wellmode .room .s{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.wside nav button span,.wside .sfoot button span{display:flex;flex-direction:column;line-height:1.25}
+.wside .sfoot button small,.wside nav button small{font-size:12px;color:var(--muted);margin-top:2px}
+.wside nav button[aria-current="true"] small{color:var(--fg)}
+.hallkey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.hallkey button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;font-size:14.5px;line-height:1.25}
+.hallkey button span{font-size:13px;color:var(--muted)}
+.hallkey button:hover{border-color:var(--fg)}
+@media(max-width:1200px){.hallkey{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.hallkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bodywrap{display:flex;flex-direction:column;height:100%;align-items:center}
+.bodywrap svg.body{flex:1;min-height:0}
+.maphint{margin:0 0 4px;text-align:center;color:#171716;font-size:16px;font-weight:500}
+.maphint span{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:2px}
+.mapsel{margin:6px 0 0;text-align:center;color:#171716;font-size:14px}
+svg.body .bp.on{fill:#171716;stroke-width:2.4}
+svg.body .bp:focus-visible{stroke-width:3.5;stroke-dasharray:4 3}
+/* Simple view: no room picture except the body map, bigger targets, centred column */
+body.wsimple.wnomap .main{grid-template-columns:minmax(0,1fr)}
+body.wsimple.wnomap .stage{display:none}
+body.wsimple.wnomap .panel{border-left:0;max-width:760px;width:100%;margin:0 auto}
+body.wsimple .panel{font-size:16px}
+body.wsimple .panel h1{font-size:32px}
+body.wsimple .panel .sub{font-size:16px}
+body.wsimple .btn{height:52px;font-size:16px}
+.sstat{margin:16px 0 0;font-size:16px}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.sbig{display:flex;align-items:center;gap:14px;min-height:84px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:left}
+.sbig i{font-size:30px;flex:none}
+.sbig span{display:flex;flex-direction:column;gap:3px}
+.sbig b{font-size:17px;font-weight:500}
+.sbig small{font-size:14px;color:var(--muted)}
+.sbig:hover{border-color:var(--fg)}
+.sh{font-size:18px;font-weight:500;margin:32px 0 8px}
+.slist{list-style:none;margin:0;padding:0}
+.slist button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:56px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:16px}
+.slist button span{font-size:14.5px;color:var(--muted);text-align:right}
+@media(max-width:640px){.sgrid{grid-template-columns:1fr}.slist button{flex-direction:column;gap:2px}.slist button span{text-align:left}}
+/* First-time introduction */
+dialog.intro{max-width:560px}
+dialog.intro ul{margin:12px 0 4px;padding-left:18px;display:grid;gap:10px;font-size:15px;line-height:1.5}
+dialog.intro li b{font-weight:500}
+.backups p{margin:0 0 10px;font-size:15px;line-height:1.55;color:var(--fg)}
+.link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;color:inherit;font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
