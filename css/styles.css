@@ -625,3 +625,32 @@ body:not(.wellmode) .themesw[aria-checked="false"] .sun,body.wellmode .themesw[a
 @media(max-width:900px){body.wellmode .stage .tag{display:none}.bodywrap{padding-top:8px}}
 .maphint span{opacity:.88}
 .mnavp > *{flex-shrink:0}
+
+/* Wellness extras (Dec 2026): font and background choices, Back button with a gentle slide, Pamper and Notepad */
+body.wellmode{font-family:var(--wfont,var(--font))}
+body.wellmode .num{font-family:var(--mono)}
+html[data-wbg][data-theme="light"] body.wellmode{--bg:var(--wtint)}
+html[data-wbg]:not([data-theme="light"]) body.wellmode{--bg:color-mix(in srgb,var(--wtint) 12%,var(--ink))}
+html[data-wbg] body.wellmode{--surface:color-mix(in srgb,var(--bg) 70%,var(--paper));--line:color-mix(in srgb,var(--fg) 13%,var(--bg));--track:color-mix(in srgb,var(--fg) 9%,var(--bg));background:var(--bg)}
+html[data-wbg]:not([data-theme="light"]) body.wellmode{--surface:color-mix(in srgb,var(--bg) 92%,var(--fg))}
+html[data-wbg=""] body.wellmode{}
+.bgchip{display:inline-flex;align-items:center;gap:8px}
+.bgchip .sw{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.wback{display:inline-flex;align-items:center;gap:8px;height:36px;margin:4px 0 12px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);font-size:14px}
+.wback:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.wback i{font-size:16px}
+@keyframes wslide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes wslideb{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.view.slide-in{animation:wslide .28s cubic-bezier(.2,.7,.2,1)}
+.view.slide-back{animation:wslideb .28s cubic-bezier(.2,.7,.2,1)}
+html.calm .view.slide-in,html.calm .view.slide-back{animation:none}
+@media(prefers-reduced-motion:reduce){.view.slide-in,.view.slide-back{animation:none}}
+.pidea p{margin:8px 0 0;font-size:18px;line-height:1.45}
+.ptip{align-items:center;gap:12px}
+.ptip > span:first-child{flex:1}
+.nrow{display:grid;grid-template-columns:1fr auto;gap:2px 16px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);text-align:left}
+.nrow b{font-weight:600;font-size:15px}
+.nrow small{grid-column:1;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrow .num{grid-column:2;grid-row:1;color:var(--muted);font-size:13px}
+.nrow:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.link{border:0;background:none;padding:0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
