@@ -12,7 +12,7 @@ const KEY = UID ? `cc.rooms.v1.user.${UID}` : 'cc.rooms.v1.local';
 
 /* ================= Data ================= */
 const fresh = () => ({
-  theme: 'dark', mode: 'command', journal: {},
+  theme: 'dark', mode: 'command', journal: {}, csimple: true,
   targets: { kcal: 2000, prot: 180, carb: 200, fat: 60, water: 3, sleep: 7, save: 1000 },
   pantry: [], grocery: [], recipes: [], plan: {},
   savedMeals: [{ id: 'sm1', name: 'Protein shake', kcal: 130, prot: 30, carb: 3, fat: 2 }],
@@ -1297,6 +1297,8 @@ document.addEventListener('click', e => {
   if (x = q('data-hide')) { const id = x.dataset.hide, h = W.cust.hidden, i = h.indexOf(id); if (i > -1) h.splice(i, 1); else { if (WLIST.filter(y => y[0] !== 'privacy' && !h.includes(y[0])).length <= 1) return toast('Keep at least one space'); h.push(id); } commit(); renderStage(); renderPanel(); renderDock(); return; }
   if (x = q('data-tile')) { const t = W.cust.tiles, i = t.indexOf(x.dataset.tile); if (i > -1) t.splice(i, 1); else { if (t.length >= 5) return toast('Five shortcuts at most'); t.push(x.dataset.tile); } commit(); renderPanel(); return; }
   if (x = q('data-wspot')) { const h = Object.values(WSPOTS).flat().find(y => y.id === x.dataset.wspot); WSPOT = WSPOT === h.id ? null : h.id; renderStage(); if (WSPOT) h.act(); return; }
+  if (x = q('data-layout') && !WELL()) { S.csimple = S.csimple === false; CHOME = S.csimple; spot = null; commit(S.csimple ? 'Simple view' : 'Full view'); renderStage(); renderPanel(); renderDock(); return; }
+  if (x = q('data-wmore')) { OPEN.wmore = !OPEN.wmore; renderDock(); return; }
   if (x = q('data-layout')) { W.simple = !W.simple; TAB.well = 'home'; commit(W.simple ? 'Simple view' : 'Retreat view'); renderStage(); renderPanel(); renderDock(); return; }
   if (x = q('data-flarequick')) { W.flare = !W.flare; if (W.flare && !W.flareDays.includes(K)) W.flareDays.push(K); document.body.classList.toggle('flare', W.flare); commit(W.flare ? 'Flare mode on. Go easy.' : 'Flare mode off'); if (W.flare) TAB.well = 'today'; renderStage(); renderPanel(); return; }
   if (x = q('data-mode')) { setMode(x.dataset.mode); return; }
@@ -1311,11 +1313,41 @@ function toggleArea(id) { if (!W.enabled) return toast('Turn on Wellbeing first'
 const WDEL = { wfood: id => W.food = W.food.filter(f => f.id !== id), comfort: i => W.comfort.splice(+i, 1), wcommit: id => W.commits = W.commits.filter(c => c.id !== id), wact: id => W.spoons[K].acts = W.spoons[K].acts.filter(a => a.id !== id), period: s => W.cycle.periods = W.cycle.periods.filter(p => p.start !== s), med: id => W.meds = W.meds.filter(m => m.id !== id), side: id => W.side = W.side.filter(m => m.id !== id), appt: id => W.appts = W.appts.filter(m => m.id !== id), question: id => W.questions = W.questions.filter(m => m.id !== id), move: id => W.moves = W.moves.filter(m => m.id !== id) };
 
 /* ================= Render ================= */
+/* Command Simple view: a "Get started" home with big buttons straight to the everyday tools. S.csimple, on by default. */
+let CHOME = true;
+const CSIMPLE = () => !WELL() && S.csimple !== false;   // on for everyone until they switch it off
+const CACTS = [['kitchen', 'island', 'fork-knife', 'Log food', 'What you ate, with calories and protein'],
+  ['kitchen', 'glass', 'drop', 'Add water', 'One tap per glass'],
+  ['gym', 'bench', 'barbell', 'Log a workout', 'Exercises, sets, reps and weight'],
+  ['office', 'laptop', 'wallet', 'Add money in or out', 'Spending, income and what’s left'],
+  ['journal', 'jnote', 'notebook', 'Write today', 'A few lines in your journal'],
+  ['hallway', 'keys', 'check-square', 'Today’s habits', 'Tick off what you’ve done'],
+  ['bedroom', 'clock', 'moon', 'Log sleep', 'When you went to bed and woke up']];
+function cSimpleHome() {
+  const done = ROOMS.filter(r => HANDLED[r.id] && HANDLED[r.id]()).length;
+  const big = ([r, sp, ic, title, desc]) => `<button class="sbig" data-cgo="${r}:${sp}"><i class="ph-light ph-${ic}" aria-hidden="true"></i><span><b>${title}</b><small>${desc}</small></span></button>`;
+  return head('Command Centre · Simple view', 'Get started.', 'Pick what you want to do. The rooms are still there whenever you want them.') +
+    `<p class="sstat">${done} of ${ROOMS.length} rooms handled today.</p>
+    <div class="sgrid">${CACTS.map(big).join('')}</div>
+    <h2 class="sh">All rooms</h2>
+    <ul class="slist">${ROOMS.map(r => `<li><button data-cgo="${r.id}:"><b>${r.name}</b><span>${r.sec}</span></button></li>`).join('')}</ul>
+    <div class="two" style="margin-top:24px"><button class="btn line" data-layout>Switch to full view</button></div>`;
+}
 function renderPanel() {
+  if (CSIMPLE() && CHOME) { $('#panel').innerHTML = `<div class="view">${cSimpleHome()}</div>`; return; }
   const v = V[spot || room];
-  $('#panel').innerHTML = `<div class="view">${v.html()}</div>`;
+  $('#panel').innerHTML = `<div class="view">${CSIMPLE() ? '<button class="tbtn cback" data-chome>← Simple view home</button>' : (WELL() ? '' : '<button class="tbtn cback phone" data-layout>Simple view</button>')}${v.html()}</div>`;
   v.wire && v.wire();
 }
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-cgo]'), h = e.target.closest('[data-chome]');
+  if (h) { CHOME = true; spot = null; renderStage(); renderPanel(); scrollTo(0, 0); return; }
+  if (!g) return;
+  const [id, sp] = g.dataset.cgo.split(':'), r = ROOMS.find(x => x.id === id);
+  CHOME = false;
+  if (id !== room) { room = id; const img = $('#roomImg'); img.src = `images/rooms/${id}.webp`; img.alt = r.alt; }
+  spot = sp || null; renderStage(); renderPanel(); renderDock(); scrollTo(0, 0);
+});
 
 function renderStage() {
   if (WELL()) room = 'wellbeing';
@@ -1324,7 +1356,8 @@ function renderStage() {
   document.body.classList.toggle('wsimple', WSIMPLE()); document.body.classList.toggle('wnomap', WSIMPLE() && (TAB.well || 'today') !== 'today');
   const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: TAB.well === 'home' ? 'Home' : (WLIST.find(x => x[0] === (TAB.well || 'today')) || WLIST[0])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
-  const lb = $('#layoutBtn'); if (lb) { lb.hidden = !(WELL() && W.enabled); lb.textContent = W.simple ? 'Retreat view' : 'Simple view'; }
+  const lb = $('#layoutBtn'); if (lb) { lb.hidden = WELL() ? !W.enabled : false; lb.textContent = WELL() ? (W.simple ? 'Retreat view' : 'Simple view') : (S.csimple !== false ? 'Full view' : 'Simple view'); }
+  document.body.classList.toggle('cnomap', CSIMPLE() && CHOME);
   $('#roomTag').textContent = wb ? `Wellness Centre · ${r.sec}` : `${r.n} · ${r.name}`;
   $('#roomState').hidden = wb && W.enabled && (TAB.well || 'today') !== 'today' && !W.flare;
   $('#roomState').textContent = wb ? (W.flare ? 'Flare mode' : W.enabled ? 'Front and back' : 'Optional') : easy() ? (W.flare ? 'Go easy' : 'Open') : done ? 'Handled' : 'Not yet';
@@ -1349,7 +1382,13 @@ function renderStage() {
 function renderDock() {
   if (WELL()) {
     const t = TAB.well || 'today';
-    $('#dock').innerHTML = '<span class="lbl lab">Wellness</span>' + (W.enabled ? [['home', 'Home', 'lobby'], ...WLIST].filter(x => x[0] === 'privacy' || !W.cust.hidden.includes(x[0])) : WLIST.slice(0, 1)).map(([id, name, img], i) => `<button class="room" data-wtab="${id}" aria-current="${id === t}" aria-label="${name}: ${WDESC[id]}"><img src="images/site/wellbeing-${img}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${pad(i + 1)}</span><br><span class="nm">${name}</span><br><span class="s">${WDESC[id]}</span></span></button>`).join('');
+    const card = ([id, name, img], i) => `<button class="room" data-wtab="${id}" aria-current="${id === t}" aria-label="${name}: ${WDESC[id]}"><img src="images/site/wellbeing-${img}-thumb.webp" width="52" height="52" alt=""><span class="meta"><span class="k num">${pad(i + 1)}</span><br><span class="nm">${name}</span><br><span class="s">${WDESC[id]}</span></span></button>`;
+    const shown = x => x[0] === 'privacy' || !W.cust.hidden.includes(x[0]);
+    const main = [['home', 'Home', 'lobby'], ...WLIST.slice(0, 6)].filter(shown), extra = WLIST.slice(6).filter(shown);
+    const more = OPEN.wmore || extra.some(x => x[0] === t);   // "More" opens by itself when you're in one of those rooms
+    $('#dock').innerHTML = '<span class="lbl lab">Wellness</span>' + (W.enabled
+      ? main.map(card).join('') + (extra.length ? `<button class="room more" data-wmore aria-expanded="${more}"><span class="meta"><span class="nm">${more ? 'Less' : 'More'}</span><br><span class="s">${more ? 'Hide records & settings' : 'Records & settings'}</span></span></button>` + (more ? extra.map((x, i) => card(x, main.length + i)).join('') : '') : '')
+      : WLIST.slice(0, 1).map(card).join(''));
     return;
   }
   $('#dock').innerHTML = '<span class="lbl lab">Rooms</span>' + ROOMS.map(r => {
@@ -1360,6 +1399,7 @@ function renderDock() {
 }
 
 function go(s) {
+  if (s) CHOME = false;
   spot = s; renderStage(); renderPanel();
   if (window.innerWidth <= 900 && s) $('#panel').scrollIntoView({ behavior: 'smooth' });
 }
@@ -1378,6 +1418,7 @@ function setMode(m) {
 }
 function pick(id) {
   if (WELL()) return;
+  CHOME = false;
   if (id === room) return go(null);
   const p = $('#plate'), r = ROOMS.find(x => x.id === id);
   p.classList.add('swap'); spot = null;

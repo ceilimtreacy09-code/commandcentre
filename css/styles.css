@@ -477,3 +477,13 @@ dialog.intro li b{font-weight:500}
 .backups p{margin:0 0 10px;font-size:15px;line-height:1.55;color:var(--fg)}
 .link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;color:inherit;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Command Simple view (S.csimple): Get started home without the room picture */
+body.cnomap .main{grid-template-columns:minmax(0,1fr)}
+body.cnomap .stage{display:none}
+body.cnomap .panel{border-left:0;max-width:760px;width:100%;margin:0 auto}
+.cback{margin-bottom:16px}
+/* Wellness dock: "More" holds the records and settings rooms */
+.room.more{justify-content:center;min-width:120px;border-style:dashed}
+.cback.phone{display:none}
+@media(max-width:900px){.cback.phone{display:inline-flex;align-items:center}}
