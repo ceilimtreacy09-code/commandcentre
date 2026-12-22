@@ -541,3 +541,54 @@ body.shomeon .hgrid{border:0;padding:0;margin:0}
 .hcard.well .hic{width:48px;height:48px;font-size:24px}
 .hcard.well b{font-size:18px}
 .hcard.well small{font-size:14px}
+/* Wellness full-view home: the six spaces as separate photo cards, like the Command Centre rooms (replaced the hall picture, Dec 2026) */
+.wrooms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wrooms button{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);text-align:left;color:var(--fg)}
+.wrooms button:hover{border-color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.wrooms img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.wrooms .wr{display:flex;flex-direction:column;gap:4px;padding:16px 20px 20px}
+.wrooms b{font-size:18px;font-weight:600}
+.wrooms small{font-size:14px;color:var(--muted)}
+@media(max-width:900px){.wrooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wrooms .wr{padding:12px 14px 14px}.wrooms b{font-size:16px}}
+@media(max-width:480px){.wrooms{grid-template-columns:1fr}}
+.wrooms img{height:auto}
+.srooms button span{min-width:0;line-height:1.25}
+.sextra{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.sextra button{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:none;text-align:left;color:var(--fg)}
+.sextra button:hover{border-color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.sextra i{font-size:24px;flex:none;color:var(--muted)}
+.sextra span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sextra b{font-size:15px;font-weight:600}
+.sextra small{font-size:13px;color:var(--muted)}
+@media(max-width:1200px){.sextra{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.sextra{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Top bar on the Simple-view homes, from the founder's mockups */
+.top{position:relative}
+.snav{display:none}
+body.shomeon .crumb,body.shomeon .score{display:none}
+body.shomeon .top .brand{gap:14px;font-size:17px}
+body.shomeon .top .brand #bName{padding-left:14px;border-left:1px solid var(--line)}
+body.shomeon:not(.wellmode) .modeseg{position:absolute;left:50%;transform:translateX(-50%)}
+body.shomeon.wellmode .modeseg{display:none}
+body.shomeon.wellmode .snav{display:flex;align-items:center;gap:4px;margin-left:24px}
+.snav .sni,.sdd summary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--fg);font-size:15px;cursor:pointer;list-style:none}
+.sdd summary::-webkit-details-marker{display:none}
+.snav .sni.on{background:color-mix(in srgb,var(--sage) 24%,var(--surface))}
+.snav .sni:hover,.sdd summary:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.snav .sni.on:hover{background:color-mix(in srgb,var(--sage) 24%,var(--surface))}
+.sdd{position:relative}
+.sdd[open] summary i{transform:rotate(180deg)}
+.sdm{position:absolute;top:40px;left:0;z-index:40;min-width:200px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.sdm button{height:40px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--fg);text-align:left;font-size:15px}
+.sdm button:hover,.sdm button:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+#layoutBtn.fvsw{display:inline-flex;align-items:center;gap:10px;border:0;background:none;color:var(--fg);font-size:15px;padding:0 8px}
+#layoutBtn.fvsw .tsw{position:relative;width:40px;height:22px;border-radius:99px;background:color-mix(in srgb,var(--fg) 22%,transparent)}
+#layoutBtn.fvsw .tsw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+@media(max-width:1100px){body.shomeon.wellmode .snav{display:none}}
+@media(max-width:900px){body.shomeon:not(.wellmode) .modeseg{position:static;transform:none}body.shomeon .top .brand #bName{display:none}}
+.sgl{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hgrid+.sgl{margin-top:24px}
+.hgrid.hg3c{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hg3c .hcard{flex-direction:column;align-items:flex-start;gap:12px;padding:20px}
+.hg3c .hcard .hic{padding:0 0 12px;border-right:0;border-bottom:1px solid var(--line);width:44px;height:auto;justify-content:start}
+@media(max-width:640px){.hgrid.hg3c{grid-template-columns:1fr}.hg3c .hcard{flex-direction:row;align-items:center;gap:14px;padding:14px 16px}.hg3c .hcard .hic{padding:0 14px 0 0;border-bottom:0;border-right:1px solid var(--line);width:36px}}

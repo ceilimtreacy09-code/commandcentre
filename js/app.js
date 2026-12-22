@@ -889,11 +889,12 @@ document.addEventListener('input', e => {
 
 /* ================= Simple view home and first-time introduction ================= */
 const WROOMICON = { today: 'leaf', energy: 'bed', movement: 'person-simple-tai-chi', nourish: 'bowl-steam', meds: 'chats-circle', garden: 'plant' };
+const WEXTRAICON = { cycle: 'drop', journal: 'notebook', insights: 'chart-line', privacy: 'gear-six' };
 function simpleHome() {
   const card = (attr, icon, title, desc) => `<button class="hcard well" ${attr}><span class="hic"><i class="ph-light ph-${icon}" aria-hidden="true"></i></span><span class="htx"><b>${title}</b><small>${desc}</small></span><i class="ph-light ph-caret-right hgo" aria-hidden="true"></i></button>`;
   const shown = WLIST.filter(([id]) => !W.cust.hidden.includes(id)), main = shown.filter(([id]) => WROOMICON[id]), more = shown.filter(([id]) => !WROOMICON[id]);
   return `<div class="shome wel">
-    <div class="shead"><h1>Take your time.</h1><p class="ssub">Choose what feels useful right now.</p><p class="snote">Nothing is required.</p></div>
+    <div class="shead"><p class="kick">The Wellness Centre · Simple view</p><h1>Take your time.</h1><p class="ssub">Choose what feels useful right now.</p><p class="snote">Nothing is required.</p></div>
     <div class="sbody">
       <div class="smain"><div class="hgrid hg3">
         ${card('data-fnew', 'wave-sine', 'Log a flare-up', 'Record how you’re feeling')}
@@ -908,8 +909,9 @@ function simpleHome() {
     </div>
     <div class="srhead"><h2>The Wellness Centre Rooms</h2><p>Gentle spaces for different aspects of your wellbeing.</p></div>
     <ul class="srooms">${main.map(([id, name]) => `<li><button data-wtab="${id}"><i class="ph-light ph-${WROOMICON[id]}" aria-hidden="true"></i><span>${name}</span></button></li>`).join('')}</ul>
-    ${more.length ? `<p class="smore">Also here: ${more.map(([id, name]) => `<button class="linkbtn" data-wtab="${id}">${name}</button>`).join(' · ')}</p>` : ''}
-    <p class="smore"><button class="linkbtn" data-layout>Switch to Retreat view</button> · <button class="linkbtn" data-intro>What is this place?</button></p>
+    <ul class="sextra">${more.map(([id, name]) => `<li><button data-wtab="${id}"><i class="ph-light ph-${WEXTRAICON[id] || 'circle'}" aria-hidden="true"></i><span><b>${name}</b><small>${WDESC[id]}</small></span></button></li>`).join('')}
+      <li><button data-layout><i class="ph-light ph-squares-four" aria-hidden="true"></i><span><b>Retreat view</b><small>Every space, with pictures</small></span></button></li></ul>
+    <p class="smore"><button class="linkbtn" data-intro>What is this place?</button></p>
   </div>`;
 }
 function wIntro() {
@@ -993,9 +995,8 @@ function renderRetreat() {
   const next = [...W.appts].filter(a => a.date >= K).sort((a, b) => a.date.localeCompare(b.date))[0];
   const lastF = sortByWhen(W.flares)[0];
   const status = W.flare ? 'Flare mode is on. Go gently today.' : lastF ? `Last flare-up logged: ${whenText(lastF).toLowerCase()}.` : 'No flare-ups logged.';
-  $('#whome').innerHTML = `<div class="hall"><img src="images/site/wellness-hall.webp" srcset="images/site/wellness-hall-900.webp 900w, images/site/wellness-hall.webp 1440w" sizes="(max-width:900px) 100vw, 1200px" width="1440" height="665" alt="The Wellness Centre hall with six arched rooms around a garden doorway">` +
-    ARCH.filter(a => !W.cust.hidden.includes(a[0])).map(([id, name, x, y, w, h]) => `<button class="arch" data-wtab="${id}" data-arch="${id}" data-ax="${(x + w / 2) / 14.4}" data-ay="${(y + h / 2) / 6.65}" style="left:${x / 14.4}%;top:${y / 6.65}%;width:${w / 14.4}%;height:${h / 6.65}%" aria-label="Enter ${name}: ${WDESC[id]}"><span>Enter</span></button>`).join('') + `</div>
-    <nav class="hallkey" aria-label="Rooms">${ARCH.filter(a => !W.cust.hidden.includes(a[0])).map(([id, name]) => `<button data-wtab="${id}"><b>${name}</b><span>${WDESC[id]}</span></button>`).join('')}</nav>
+  const wimg = id => (WLIST.find(x => x[0] === id) || [])[2];
+  $('#whome').innerHTML = `<ul class="wrooms" aria-label="Rooms">${ARCH.filter(a => !W.cust.hidden.includes(a[0])).map(([id, name]) => `<li><button data-wtab="${id}"><img src="images/site/wellbeing-${wimg(id)}-900.webp" width="900" height="600" alt="" loading="lazy"><span class="wr"><b>${name}</b><small>${WDESC[id]}</small></span></button></li>`).join('')}</ul>
     <div class="hbar"><div class="welcome" id="welcome"><div class="wt"><i class="ph-light ph-sun"></i><h2>${W.cust.greet ? 'Welcome, ' + esc(W.cust.greet) : 'Welcome'}</h2></div><p id="wdesc">Your personal wellness space. Move at your own pace, on your own terms.</p><p class="st">${status}${due ? ` · ${due} medication${due > 1 ? 's' : ''} due` : ''}${next ? ` · Next appointment ${shortDate(next.date)}` : ''}</p></div>
     <div class="qt">${W.cust.tiles.map(k => TILES[k]).filter(Boolean).map(([id, l, ic]) => `<button ${TILE_ACT[id] || `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${id === 'flare' && W.flare ? 'Flare mode on' : l}</button>`).join('')}</div></div>`;
 }
@@ -1330,13 +1331,29 @@ const CACTS = [['kitchen', 'island', 'fork-knife', 'Log food', 'Add a meal to yo
   ['journal', 'jnote', 'book-open', 'Write today', 'Add a journal entry.'],
   ['hallway', 'keys', 'check-square', 'Today’s habits', 'Check off your daily habits.'],
   ['bedroom', 'clock', 'bed', 'Log sleep', 'Record last night’s sleep.']];
+/* Wellness Simple view nav, from the founder's mockup: Home · My logs · Rooms · Resources · Command Centre */
+function renderSnav() {
+  const n = $('#snav'); if (!n) return;
+  if (!(WELL() && WSIMPLE() && TAB.well === 'home')) { n.innerHTML = ''; return; }
+  const item = (attr, label) => `<button ${attr} role="menuitem">${label}</button>`;
+  const menu = (label, items) => `<details class="sdd"><summary>${label}<i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sdm" role="menu">${items.join('')}</div></details>`;
+  const spaces = WLIST.filter(([id]) => WROOMICON[id] && !W.cust.hidden.includes(id));
+  n.innerHTML = `<button class="sni on" data-wtab="home" aria-current="page">Home</button>` +
+    menu('My logs', [item('data-fnew', 'Log a flare-up'), item('data-enew', 'Log energy'), item('data-wtab="meds"', 'Medication'), item('data-wtab="nourish"', 'Food'), item('data-wtab="cycle"', 'Cycle'), item('data-wtab="journal"', 'Journal')]) +
+    menu('Rooms', spaces.map(([id, name]) => item(`data-wtab="${id}"`, name))) +
+    menu('Resources', [item('data-gpopen', 'GP summary'), item('data-wtab="insights"', 'Insights'), item('data-wtab="garden"', 'Breathing guide'), item('data-intro', 'What is this place?'), item('data-wtab="privacy"', 'Records & backups')]) +
+    (ACC === 'combined' ? `<button class="sni" data-mode="command">Command Centre<i class="ph-light ph-arrow-square-out" aria-hidden="true"></i></button>` : '');
+}
+document.addEventListener('click', e => { document.querySelectorAll('.sdd[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('[role=menuitem]')) d.open = false; }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sdd[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 function cSimpleHome() {
   const done = ROOMS.filter(r => HANDLED[r.id] && HANDLED[r.id]()).length;
   const card = ([r, sp, ic, title, desc]) => `<button class="hcard" data-cgo="${r}:${sp}"><span class="hic"><i class="ph-light ph-${ic}" aria-hidden="true"></i></span><span class="htx"><b>${title}</b><small>${desc}</small></span></button>`;
   return `<div class="shome cmd">
     <div class="shead"><p class="kick">Command Centre · Simple view</p><h1>Get started.</h1><p class="ssub">Choose one thing to do.</p></div>
     <div class="sbody">
-      <div class="smain"><div class="hgrid hg2">${CACTS.map(card).join('')}</div>
+      <div class="smain"><p class="sgl">Body</p><div class="hgrid hg2">${CACTS.filter(c => ['island', 'glass', 'bench', 'clock'].includes(c[1])).map(card).join('')}</div>
+        <p class="sgl">Mind &amp; money</p><div class="hgrid hg3c">${CACTS.filter(c => ['laptop', 'jnote', 'keys'].includes(c[1])).map(card).join('')}</div>
         <p class="sprog">${done} of ${ROOMS.length} rooms handled today.</p>
         <div class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="${ROOMS.length}" aria-valuenow="${done}" aria-label="Rooms handled today"><span style="width:${Math.round(done / ROOMS.length * 100)}%"></span></div></div>
       <figure class="sphoto"><img src="images/site/simple-command.webp" alt="A quiet desk by a window with a plant, a mug and a notebook" width="427" height="467"></figure>
@@ -1368,7 +1385,14 @@ function renderStage() {
   document.body.classList.toggle('wsimple', WSIMPLE()); document.body.classList.toggle('wnomap', WSIMPLE() && (TAB.well || 'today') !== 'today');
   const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: TAB.well === 'home' ? 'Home' : (WLIST.find(x => x[0] === (TAB.well || 'today')) || WLIST[0])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
+  { const w = WELL(), ic = $('#bIco'), nm = $('#bName');   // the top bar names whichever centre you're in
+    if (ic) ic.src = `images/brand/${w ? 'wc' : 'cc'}-icon.webp`; if (nm) nm.textContent = w ? 'The Wellness Centre' : 'Command Centre';
+    const fav = document.querySelector('link[rel=icon]'); if (fav) fav.href = `images/brand/${w ? 'wc' : 'cc'}-icon-64.png`;
+    document.title = w ? 'The Wellness Centre' : 'Command Centre'; }
+  renderSnav();
   const lb = $('#layoutBtn'); if (lb) { lb.hidden = WELL() ? !W.enabled : false; lb.textContent = WELL() ? (W.simple ? 'Retreat view' : 'Simple view') : (S.csimple !== false ? 'Full view' : 'Simple view'); }
+  if (lb && ((CSIMPLE() && CHOME) || (WELL() && WSIMPLE() && TAB.well === 'home'))) { lb.innerHTML = '<span>Full view</span><i class="tsw" aria-hidden="true"></i>'; lb.setAttribute('role', 'switch'); lb.setAttribute('aria-checked', 'false'); lb.classList.add('fvsw'); }
+  else if (lb) { lb.removeAttribute('role'); lb.removeAttribute('aria-checked'); lb.classList.remove('fvsw'); }
   document.body.classList.toggle('cnomap', CSIMPLE() && CHOME);
   document.body.classList.toggle('shomeon', (CSIMPLE() && CHOME) || (WELL() && WSIMPLE() && TAB.well === 'home'));
   $('#roomTag').textContent = wb ? `Wellness Centre · ${r.sec}` : `${r.n} · ${r.name}`;
