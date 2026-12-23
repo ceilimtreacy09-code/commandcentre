@@ -990,7 +990,7 @@ function renderRetreat() {
   document.body.classList.toggle('retreat', on);
   if (!on) { $('#wside').innerHTML = ''; $('#whome').innerHTML = ''; document.body.classList.remove('athome'); return; }
   document.body.classList.toggle('athome', t === 'home');
-  $('#wside').innerHTML = `<a class="wbrand" href="index.html" aria-label="Command Centre home page"><img src="images/brand/wc-icon.webp" width="40" height="40" alt=""><span>The<b>Wellness Centre</b></span></a>` +
+  $('#wside').innerHTML = `<a class="wbrand" href="index.html" aria-label="Command Centre home page"><img data-mark="wc" src="${MARK(true)}" width="40" height="40" alt=""><span>The<b>Wellness Centre</b></span></a>` +
     SIDE_NAV.map(([g, items]) => `<div class="sg">${g}</div><nav>${items.filter(i => i[0] === 'home' || !W.cust.hidden.includes(i[0])).map(([id, l, ic]) => `<button data-wtab="${id}" aria-current="${id === t}"><i class="ph-light ph-${ic}" aria-hidden="true"></i><span>${l}${id !== 'home' && WDESC[id] ? `<small>${WDESC[id]}</small>` : ''}</span></button>`).join('')}</nav>`).join('') +
     `<div class="sfoot"><button data-flarequick class="${W.flare ? 'on' : ''}"><i class="ph-light ph-leaf"></i><span>${W.flare ? 'Flare mode on' : 'Flare mode'}</span></button>
      <button data-layout><i class="ph-light ph-layout"></i><span>Simple view</span></button>
@@ -1472,7 +1472,12 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-corner],[data-view],[data-wmeals]')) document.querySelectorAll('.sdd[open],.mnav[open]').forEach(d => d.open = false);   // menus close when an action is picked
   const cb = e.target.closest('[data-corner]'); if (cb) { document.getElementById(cb.dataset.corner)?.click(); return; }
   const v = e.target.closest('[data-view]'), ml = e.target.closest('[data-wmeals]');
-  if (v) { const want = v.dataset.view === 'simple', now = WELL() ? WSIMPLE() : CSIMPLE(); if (want !== now) document.querySelector('#layoutBtn')?.click(); else renderStage(); return; }
+  if (v) {   // set the view directly (toggling could flip the wrong way if the state and the switch ever disagreed)
+    const want = v.dataset.view === 'simple';
+    if (WELL()) { if (W.simple !== want) { W.simple = want; TAB.well = 'home'; commit(want ? 'Simple view' : 'Retreat view'); } }
+    else if ((S.csimple !== false) !== want) { S.csimple = want; CHOME = want; spot = null; commit(want ? 'Simple view' : 'Full view'); }
+    renderStage(); renderPanel(); renderDock(); return;
+  }
   if (ml) { e.stopPropagation(); wPush(); WSLIDE = 'fwd'; WSPOT = null; TAB.well = 'nourish'; TAB.nourish = 'meals'; OPEN.meal = null; OPEN.gp = false; renderStage(); renderPanel(); renderDock(); }
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sdd[open],.mnav[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
@@ -1544,7 +1549,7 @@ function renderStage() {
   const wb = room === 'wellbeing', r = wb ? { n: '', name: 'Wellness Centre', sec: TAB.well === 'home' ? 'Home' : (WLIST.find(x => x[0] === (TAB.well || 'today')) || WLIST[0])[1] } : ROOMS.find(x => x.id === room), done = wb ? false : HANDLED[room]();
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
   { const w = WELL(), ic = $('#bIco'), nm = $('#bName');   // the top bar names whichever centre you're in
-    if (ic) ic.src = `images/brand/${w ? 'wc' : 'cc'}-icon.webp`; if (nm) nm.textContent = w ? 'The Wellness Centre' : 'Command Centre';
+    if (ic) ic.src = MARK(w); if (nm) nm.textContent = w ? 'The Wellness Centre' : 'Command Centre';
     const fav = document.querySelector('link[rel=icon]'); if (fav) fav.href = `images/brand/${w ? 'wc' : 'cc'}-icon-64.png`;
     document.title = w ? 'The Wellness Centre' : 'Command Centre'; }
   renderSnav();
@@ -1682,7 +1687,11 @@ addEventListener('resize', () => $$('.pill input').forEach(el => el.dispatchEven
 /* Theme + backup */
 $('#localInfo')?.addEventListener('click', () => ask({ title: 'Saved on this device only', ok: 'Got it', cancel: 'Close', body: 'Your records are kept in this browser, under this account. They don’t sync to your other devices, and clearing your browser data deletes them. This isn’t a replacement for private account storage on a server. Export a backup regularly to keep a copy.' }));
 const curTheme = () => WELL() ? (S.wtheme || 'light') : S.theme;
-const applyTheme = () => { document.documentElement.dataset.theme = curTheme(); $('#theme').setAttribute('aria-checked', curTheme() === 'dark'); };
+/* Brand marks: the gold CC and the bronze lotus cut out of their logo squares, with a lighter or darker
+   version so they stay clear on both the dark and the light top bar. */
+const MARK = (wel, theme = curTheme()) => `images/brand/${wel ? (theme === 'light' ? 'wc-mark' : 'wc-mark-ondark') : (theme === 'light' ? 'cc-mark-onlight' : 'cc-mark')}.webp`;
+const brandMarks = () => { const ic = $('#bIco'); if (ic) ic.src = MARK(WELL()); $$('img[data-mark]').forEach(i => i.src = MARK(i.dataset.mark === 'wc')); };
+const applyTheme = () => { document.documentElement.dataset.theme = curTheme(); $('#theme').setAttribute('aria-checked', curTheme() === 'dark'); brandMarks(); };
 $('#theme').onclick = () => { const n = curTheme() === 'dark' ? 'light' : 'dark'; if (WELL()) S.wtheme = n; else S.theme = n; save(); applyTheme(); };
 $('#exportBtn').onclick = () => {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), download: `command-centre-${K}.json` });
@@ -1762,8 +1771,8 @@ function chooser() {
   if (S.chosen) return;
   const d = document.createElement('div'); d.className = 'chooser'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Choose your experience');
   d.innerHTML = `<div class="ch-in"><h2>Where would you like to start?</h2><p class="sub">You can switch any time from the top bar.</p>
-    <div class="ch-grid"><button data-choose="command"><img src="images/brand/cc-icon.webp" alt=""><b>Command Centre</b><span>Everything in its place. Training, food, money, habits and a journal.</span></button>
-    <button data-choose="wellness"><img src="images/brand/wc-icon.webp" alt=""><b>The Wellness Centre</b><span>Life at your own pace. For people living with fibromyalgia, and harder days.</span></button></div></div>`;
+    <div class="ch-grid"><button data-choose="command"><img data-mark="cc" src="${MARK(false)}" alt=""><b>Command Centre</b><span>Everything in its place. Training, food, money, habits and a journal.</span></button>
+    <button data-choose="wellness"><img data-mark="wc" src="${MARK(true)}" alt=""><b>The Wellness Centre</b><span>Life at your own pace. For people living with fibromyalgia, and harder days.</span></button></div></div>`;
   document.body.append(d);
   d.addEventListener('click', e => { const b = e.target.closest('[data-choose]'); if (!b) return; S.chosen = true; save(); d.remove(); if (b.dataset.choose !== (WELL() ? 'wellness' : 'command')) setMode(b.dataset.choose); });
 }
