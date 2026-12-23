@@ -195,11 +195,12 @@ dialog.demo::backdrop{background:rgba(23,23,22,.72)}
 .tr-end p{color:var(--muted);margin:0 0 16px}
 .tr-acts{display:flex;gap:8px;flex-wrap:wrap}.tr-acts .btn{height:42px;font-size:14px;padding:0 16px}
 /* first-visit tutorial offer */
-dialog.welcome-tour{width:min(460px,calc(100% - 24px));border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);padding:28px}
+dialog.welcome-tour{position:fixed;inset:auto 24px 24px auto;margin:0;z-index:50;width:min(380px,calc(100% - 32px));border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);padding:24px}
+@media(max-width:560px){dialog.welcome-tour{inset:auto 12px 12px 12px;width:auto;padding:18px}dialog.welcome-tour h2{font-size:22px}dialog.welcome-tour p{font-size:13.5px;margin-bottom:12px}dialog.welcome-tour .tr-acts{gap:6px}dialog.welcome-tour .tr-acts .btn{height:36px;padding:0 12px;font-size:13px}}
 dialog.welcome-tour::backdrop{background:rgba(23,23,22,.72)}
-dialog.welcome-tour h2{font:400 34px/1.05 var(--serif);margin:0 0 10px}
-dialog.welcome-tour p{color:var(--muted);margin:0 0 20px}
-dialog.welcome-tour .tr-acts .btn{height:46px}
+dialog.welcome-tour h2{font:400 26px/1.1 var(--serif);margin:0 0 8px}
+dialog.welcome-tour p{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+@media(min-width:561px){dialog.welcome-tour .tr-acts .btn{height:40px}}
 </style>
 <style>
 .day{padding:120px 0;border-top:1px solid var(--line)}
@@ -499,7 +500,7 @@ footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:16p
   let seen = false; try { seen = !!localStorage.getItem(K); } catch {}
   if (seen || location.hash || !d.showModal) return;
   const mark = () => { try { localStorage.setItem(K, '1'); } catch {} };
-  setTimeout(() => { d.showModal(); mark(); }, 900);
+  setTimeout(() => { d.show(); mark(); }, 1400);
   d.addEventListener('click', e => { if (e.target.closest('[data-tourclose]')) d.close(); });
 })();
 </script>

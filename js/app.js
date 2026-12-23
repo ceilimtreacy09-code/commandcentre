@@ -814,7 +814,7 @@ function bodyMap() {
    missed dose, never "a good day". Times can be approximate. Nothing leaves the device: the PDF is
    built in the browser and downloaded by the person, who decides who sees it. */
 
-const GP_NOTE = 'Command Centre Wellness helps you record symptoms and prepare for conversations with your GP. It doesn’t diagnose or treat fibromyalgia, and it isn’t a substitute for medical advice.';
+const GP_NOTE = 'The Wellness Centre helps you record symptoms and prepare for conversations with your GP. It doesn’t diagnose or treat fibromyalgia, and it isn’t a substitute for medical advice.';
 const HARDER = ['Getting up', 'Getting dressed', 'Washing', 'Cooking', 'Eating', 'Sleeping', 'Work or school', 'Looking after others', 'Concentrating', 'Walking', 'Going out'];
 const APPROX = [['', 'Set a time'], ['overnight', 'Overnight'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
 const APPROX_HOUR = { overnight: '03:00', morning: '09:00', afternoon: '15:00', evening: '20:00' };
@@ -945,7 +945,7 @@ function gpPreview() {
       ${sec('helped', 'What helped a little', g.helped.length ? `<ul class="gpq">${g.helped.map(f => `<li><span>${esc(whenText(f))}</span>${esc(f.helped)}</li>`).join('')}</ul>` : '<p class="sub">Nothing noted.</p>')}
       ${sec('energy', 'Energy', g.energy.length ? `<ul class="gpl">${g.energy.slice(0, 10).map(e => `<li>${esc(whenText(e))} <span class="num">${e.level != null ? e.level + '/10' : ''}</span>${e.note ? ` · ${esc(e.note)}` : ''}</li>`).join('')}</ul>` : '<p class="sub">No energy logged.</p>')}
       ${sec('meds', 'Medication, as recorded by me', g.meds.length ? `<ul class="gpl">${g.meds.map(m => `<li>${esc(m.name)} · ${m.start ? shortDate(m.start) : '—'} to ${m.end ? shortDate(m.end) : 'now'}${m.marked ? ` · marked as taken ${m.marked}×` : ''}</li>`).join('')}</ul><p class="fhint">Only what I entered. Times not marked are not counted as missed.</p>` : '<p class="sub">No medication recorded.</p>')}
-      <p class="gpfoot">Prepared by me with Command Centre Wellness on ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })}. Self-recorded notes, not a medical record.</p></article></div>`;
+      <p class="gpfoot">Prepared by me with The Wellness Centre on ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })}. Self-recorded notes, not a medical record.</p></article></div>`;
 }
 
 /* ---------- PDF (A4, one page where it fits) ---------- */
@@ -981,7 +981,7 @@ async function gpPdf() {
   if (inc('helped') && g.helped.length) { h3('What helped a little'); g.helped.forEach(f => para(`${whenText(f)}: ${f.helped}`)); }
   if (inc('energy') && g.energy.length) { h3('Energy'); para(g.energy.slice(0, 10).map(e => `${whenText(e)}${e.level != null ? ' ' + e.level + '/10' : ''}${e.note ? ' (' + e.note + ')' : ''}`).join('   ·   ')); }
   if (inc('meds') && g.meds.length) { h3('Medication, as recorded by me'); g.meds.forEach(m => para(`${m.name}: ${m.start || '?'} to ${m.end || 'now'}${m.marked ? `, marked as taken ${m.marked} time${m.marked > 1 ? 's' : ''}` : ''}`)); para('Only what I entered. Times not marked are not counted as missed.', { size: 8.5, gray: soft }); }
-  y += 12; para(`Prepared by me with Command Centre Wellness on ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })}. Self-recorded notes, not a medical record.`, { size: 8.5, gray: soft });
+  y += 12; para(`Prepared by me with The Wellness Centre on ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })}. Self-recorded notes, not a medical record.`, { size: 8.5, gray: soft });
   const blob = new Blob([P.output()], { type: 'application/pdf' }), url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = `GP-summary-${g.range}-${K}.pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   window.CC_LAST_PDF = blob; toast('PDF downloaded to this device');
@@ -1205,9 +1205,9 @@ function renderRetreat() {
   const lastF = sortByWhen(W.flares)[0];
   const status = W.flare ? 'Flare mode is on. Go gently today.' : lastF ? `Last flare-up logged: ${whenText(lastF).toLowerCase()}.` : 'No flare-ups logged.';
   const wimg = id => (WLIST.find(x => x[0] === id) || [])[2];
-  $('#whome').innerHTML = `<ul class="wrooms" aria-label="Rooms">${ARCH.filter(a => !W.cust.hidden.includes(a[0])).map(([id, name]) => `<li><button data-wtab="${id}"><img src="images/site/wellbeing-${wimg(id)}-900.webp" width="900" height="600" alt="" loading="lazy"><span class="wr"><b>${name}</b><small>${WDESC[id]}</small></span></button></li>`).join('')}</ul>
-    <div class="hbar"><div class="welcome" id="welcome"><div class="wt"><i class="ph-light ph-sun"></i><h2>${W.cust.greet ? 'Welcome, ' + esc(W.cust.greet) : 'Welcome'}</h2></div><p id="wdesc">Your personal wellness space. Move at your own pace, on your own terms.</p><p class="st">${status}${due ? ` · ${due} medication${due > 1 ? 's' : ''} due` : ''}${next ? ` · Next appointment ${shortDate(next.date)}` : ''}</p>${moodRow()}</div>
-    <div class="qt">${W.cust.tiles.map(k => TILES[k]).filter(Boolean).map(([id, l, ic]) => `<button ${TILE_ACT[id] || `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${id === 'flare' && W.flare ? 'Flare mode on' : l}</button>`).join('')}</div></div>`;
+  $('#whome').innerHTML = `<div class="hbar"><div class="welcome" id="welcome"><div class="wt"><i class="ph-light ph-sun"></i><h2>${W.cust.greet ? 'Welcome, ' + esc(W.cust.greet) : 'Welcome'}</h2></div><p id="wdesc">Your personal wellness space. Move at your own pace, on your own terms.</p><p class="st">${status}${due ? ` · ${due} medication${due > 1 ? 's' : ''} due` : ''}${next ? ` · Next appointment ${shortDate(next.date)}` : ''}</p>${moodRow()}</div>
+    <div class="qt">${W.cust.tiles.map(k => TILES[k]).filter(Boolean).map(([id, l, ic]) => `<button ${TILE_ACT[id] || `data-wtab="${id}"`} class="${id === 'flare' && W.flare ? 'on' : ''}"><i class="ph-light ph-${ic}"></i>${id === 'flare' && W.flare ? 'Flare mode on' : l}</button>`).join('')}</div></div>
+    <h2 class="h2sec wrl"><span>Rooms</span></h2><ul class="wrooms" aria-label="Rooms">${ARCH.filter(a => !W.cust.hidden.includes(a[0])).map(([id, name]) => `<li><button data-wtab="${id}"><img src="images/site/wellbeing-${wimg(id)}-900.webp" width="900" height="600" alt="" loading="lazy"><span class="wr"><b>${name}</b><small>${WDESC[id]}</small></span></button></li>`).join('')}</ul>`;
 }
 const wTabs = () => tabs('well', [['today', 'Today'], ['energy', 'Energy'], ['cycle', 'Cycle'], ['meds', 'Care'], ['calm', 'Calm'], ['insights', 'Insights'], ['privacy', 'Comfort & privacy']], TAB.well || 'today');
 const WV = {
@@ -1721,8 +1721,7 @@ function cSimpleHome() {
       <h2 class="h2sec"><span>Body</span></h2>
       <div class="h2grid g2">${pick(['island', 'glass', 'bench', 'clock']).map(c => card(c)).join('')}</div>
       <h2 class="h2sec"><span>Mind &amp; money</span></h2>
-      <div class="h2grid g3">${pick(['laptop', 'jnote', 'keys']).map(c => card(c, true)).join('')}</div>
-      <p class="h2wk"><button class="btn line" data-cgo="office:weekly"><i class="ph-light ph-chart-bar" aria-hidden="true"></i> This week’s report</button></p>
+      <div class="h2grid g2">${pick(['laptop', 'jnote', 'keys']).map(c => card(c)).join('')}${card(['office', 'weekly', 'chart-bar', 'This week', 'Your last 7 days at a glance.'])}</div>
     </div>
     <figure class="h2photo"><img src="images/site/simple-command.webp" alt="A quiet desk by a window with a plant, a mug and a notebook" width="427" height="467"></figure>
     <nav class="h2strip rooms" aria-label="All rooms"><span class="h2sl">All rooms</span>${ROOMS.map(r => `<button data-cgo="${r.id}:"><img src="images/rooms/${r.id}-thumb.webp" width="72" height="56" alt=""><span>${r.name}</span></button>`).join('')}</nav>
