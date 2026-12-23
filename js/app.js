@@ -260,7 +260,7 @@ const NUT = { // kcal, protein, carbs, fat per 100 g (or 100 ml)
   berries: [57, 0.7, 14.5, 0.3], honey: [304, 0.3, 82.4, 0], eggwhite: [52, 10.9, 0.7, 0.2], egg: [143, 12.6, 0.7, 9.5], bagel: [257, 10, 50, 1.5],
   ham: [104, 17, 3, 2], spinach: [23, 2.9, 3.6, 0.4], cottage: [72, 12.4, 2.7, 1.0], chicken: [120, 22.5, 0, 2.6], rice: [356, 8.1, 78, 0.6],
   beans: [100, 6.9, 13.6, 0.6], pepper: [26, 1, 6, 0.3], onion: [40, 1.1, 9.3, 0.1], salsa: [36, 1.5, 7, 0.2], pasta: [371, 13, 75, 1.5],
-  tuna: [116, 25.5, 0, 0.8], corn: [79, 2.7, 16, 1.2], tomato: [21, 1.0, 3.9, 0.2], pitta: [265, 9, 55, 1.2], lettuce: [15, 1.4, 2.9, 0.2],
+  tuna: [116, 25.5, 0, 0.8], corn: [79, 2.7, 16, 1.2], tomato: [21, 1.0, 3.9, 0.2], pitta: [265, 9, 55, 1.2], wrap: [312, 8.3, 52, 7.7], toast: [247, 13, 41, 3.4], prawns: [99, 24, 0.2, 0.3], chilli: [220, 0.5, 53, 0.5], lettuce: [15, 1.4, 2.9, 0.2],
   noodles: [364, 6, 80, 0.6], turkey: [126, 21, 0, 4.5], broccoli: [34, 2.8, 7, 0.4], soy: [53, 8, 4.9, 0.6], beef: [125, 21.5, 0, 4.5],
   cod: [82, 17.8, 0, 0.7], potato: [77, 2.0, 17.5, 0.1], peas: [81, 5.4, 14.5, 0.4], sweetpot: [86, 1.6, 20.1, 0.1], oil: [884, 0, 0, 100],
   mushroom: [22, 3.1, 3.3, 0.3], none: [0, 0, 0, 0]
@@ -289,7 +289,19 @@ const MEALBOOK = [
   ['dinner', 'Chicken and sweet potato traybake', 'One tray, little washing up.', [['chicken', 200, 'g', 'Chicken breast, chunks'], ['sweetpot', 350, 'g', 'Sweet potato, cubed'], ['pepper', 100, 'g', 'Peppers'], ['onion', 60, 'g', 'Red onion'], ['oil', 5, 'ml', 'Olive oil (1 tsp)']],
     'Heat the oven to 200°C.\nToss the sweet potato in the oil and seasoning and roast 15 minutes.\nAdd the chicken, peppers and onion and roast 20 more minutes, until the chicken is cooked through.'],
   ['dinner', 'Turkey bolognese pasta', 'The classic, made lean.', [['turkey', 170, 'g', 'Turkey mince, 5% fat'], ['pasta', 100, 'g', 'Pasta (dry)'], ['tomato', 250, 'g', 'Chopped tomatoes'], ['onion', 60, 'g', 'Onion'], ['mushroom', 80, 'g', 'Mushrooms']],
-    'Brown the turkey with the onion and mushrooms.\nAdd garlic, oregano and the tomatoes. Simmer 15 minutes.\nServe over the pasta.']
+    'Brown the turkey with the onion and mushrooms.\nAdd garlic, oregano and the tomatoes. Simmer 15 minutes.\nServe over the pasta.'],
+  ['breakfast', 'Egg-white breakfast burritos', 'Popular online · make five, freeze, microwave.', [['eggwhite', 200, 'g', 'Liquid egg whites'], ['potato', 150, 'g', 'Potato, diced'], ['ham', 60, 'g', 'Lean ham, chopped'], ['wrap', 64, 'g', 'Tortilla wrap (1)'], ['salsa', 40, 'g', 'Tomato salsa'], ['banana', 120, 'g', 'Banana, on the side']],
+    'Boil or air-fry the diced potato until golden.\nScramble the egg whites with the ham in a non-stick pan.\nFill the wrap with potato, eggs and salsa, roll tight and toast seam-side down.\nTo freeze: wrap in foil, then 2–3 minutes in the microwave from frozen.'],
+  ['breakfast', 'Egg-white muffin bites and toast', 'Popular online · bake a tray on Sunday.', [['eggwhite', 300, 'g', 'Liquid egg whites'], ['pepper', 80, 'g', 'Peppers, diced'], ['spinach', 40, 'g', 'Spinach'], ['ham', 50, 'g', 'Lean ham'], ['toast', 80, 'g', 'Wholemeal bread (2 slices)'], ['banana', 120, 'g', 'Banana']],
+    'Heat the oven to 180°C.\nSplit the veg and ham across 6 holes of a silicone muffin tray, pour over the egg whites.\nBake 18–20 minutes. Keeps 4 days in the fridge.\nServe with toast and the banana.'],
+  ['lunch', 'Honey pepper chicken and rice', 'Popular online · sticky, sweet, peppery.', [['chicken', 180, 'g', 'Chicken breast, diced'], ['rice', 90, 'g', 'Jasmine or basmati rice (dry)'], ['honey', 20, 'g', 'Honey'], ['soy', 20, 'ml', 'Light soy sauce'], ['broccoli', 120, 'g', 'Broccoli']],
+    'Cook the rice and steam the broccoli.\nSeason the chicken with lots of black pepper and garlic, then cook in a hot non-stick pan.\nAdd the honey and soy and let it bubble until sticky.\nServe over the rice with the broccoli.'],
+  ['lunch', 'Sweet chilli chicken bowl', 'Popular online · five minutes if the rice is prepped.', [['chicken', 180, 'g', 'Chicken breast, sliced'], ['rice', 90, 'g', 'Basmati rice (dry)'], ['chilli', 25, 'g', 'Sweet chilli sauce'], ['pepper', 100, 'g', 'Peppers'], ['corn', 60, 'g', 'Sweetcorn']],
+    'Cook the rice.\nStir-fry the chicken and peppers until the chicken is cooked through.\nToss with the sweet chilli sauce and sweetcorn.\nServe over the rice.'],
+  ['dinner', 'Garlic chicken orzo', 'Popular online · one pan, creamy without the cream.', [['chicken', 180, 'g', 'Chicken breast, diced'], ['pasta', 90, 'g', 'Orzo (dry)'], ['spinach', 60, 'g', 'Spinach'], ['onion', 50, 'g', 'Onion'], ['greek0', 60, 'g', '0% fat Greek yoghurt']],
+    'Brown the chicken with the onion and plenty of garlic.\nAdd the orzo and about 300 ml stock, then simmer 10 minutes, stirring, until the orzo is soft.\nStir in the spinach to wilt. Off the heat, stir in the yoghurt.'],
+  ['dinner', 'Honey garlic prawns and rice', 'Popular online · fastest dinner here.', [['prawns', 220, 'g', 'Raw king prawns'], ['rice', 90, 'g', 'Jasmine rice (dry)'], ['honey', 15, 'g', 'Honey'], ['soy', 20, 'ml', 'Light soy sauce'], ['broccoli', 120, 'g', 'Tenderstem broccoli']],
+    'Cook the rice and steam the broccoli.\nFry the prawns with garlic in a non-stick pan for 2–3 minutes until pink.\nAdd the honey and soy and toss until glossy.\nServe over the rice.']
 ].map(([meal, name, line, ing, steps], i) => ({ id: 'hp' + i, meal, name, line, ing, steps }));
 const macrosOf = (r, k = 1) => r.ing.reduce((t, [key, q]) => { const n = NUT[key] || NUT.none; return [0, 1, 2, 3].map(i => t[i] + n[i] * q / 100 * k); }, [0, 0, 0, 0]).map(v => Math.round(v));
 
