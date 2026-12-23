@@ -14,7 +14,7 @@ const KEY = UID ? `cc.rooms.v1.user.${UID}` : 'cc.rooms.v1.local';
 const fresh = () => ({
   theme: 'dark', mode: 'command', journal: {}, csimple: true,
   targets: { kcal: 2000, prot: 180, carb: 200, fat: 60, water: 3, sleep: 7, save: 1000 },
-  pantry: [], grocery: [], recipes: [], plan: {},
+  pantry: [], grocery: [], recipes: [], plan: {}, photos: [], wind: [], windDone: {}, budget: 0,
   savedMeals: [{ id: 'sm1', name: 'Protein shake', kcal: 130, prot: 30, carb: 3, fat: 2 }],
   workouts: [], customEx: [], measures: [],
   schedule: { Mon: 'Upper', Tue: 'Lower', Wed: 'Run', Thu: 'Upper', Fri: 'Lower', Sat: 'Run', Sun: 'Rest' },
@@ -117,6 +117,20 @@ const TICK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-
 const protOn = k => S.meals.filter(m => m.day === k).reduce((a, m) => a + m.prot, 0);
 const kcalOn = k => S.meals.filter(m => m.day === k).reduce((a, m) => a + m.kcal, 0);
 const sleepOn = k => S.sleep[k] || {};
+const bedSpread = () => { const m = last7().map(d => sleepOn(dk(d)).bed).filter(Boolean).map(b => { let v = +b.slice(0, 2) * 60 + +b.slice(3); if (v < 720) v += 1440; return v; }); return m.length >= 3 ? Math.round(Math.max(...m) - Math.min(...m)) : null; };
+const PKEY = id => `photo.${window.CC_UID || 'local'}.${id}`;
+function photoBlock() {
+  const P = [...(S.photos || [])].sort((a, b) => a.day.localeCompare(b.day));
+  return block('Progress photos', `<p class="sub" style="margin-bottom:10px">Kept on this device only. Never uploaded, and not in Export.</p>
+    ${P.length >= 2 ? `<div class="phcmp"><figure><img data-ph="${P[0].id}" alt="First photo"><figcaption class="num">${shortDate(P[0].day)}</figcaption></figure><figure><img data-ph="${P[P.length - 1].id}" alt="Latest photo"><figcaption class="num">${shortDate(P[P.length - 1].day)}</figcaption></figure></div>` : ''}
+    <div class="phgrid">${[...P].reverse().map(p => `<figure><img data-ph="${p.id}" alt="Progress photo, ${shortDate(p.day)}"><figcaption class="num">${shortDate(p.day)} <button class="tbtn" data-phdel="${p.id}">Delete</button></figcaption></figure>`).join('')}</div>
+    ${P.length ? '' : empty('No photos yet. Same spot, same light each time makes them easier to compare.')}
+    <button class="btn line" id="phAdd" style="margin-top:12px">Add a photo</button><input type="file" id="phFile" accept="image/*" hidden>`);
+}
+async function loadPhotos() { for (const im of $$('img[data-ph]')) { const b = await bgTx('readonly', s => s.get(PKEY(im.dataset.ph))).catch(() => null); if (b) im.src = URL.createObjectURL(b); } }
+document.addEventListener('click', e => { const x = e.target.closest('[data-phdel]'); if (!x) return;
+  if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'Tap again to delete'; return; }
+  const id = x.dataset.phdel; bgTx('readwrite', s => s.delete(PKEY(id))).catch(() => {}); S.photos = S.photos.filter(p => p.id !== id); commit('Photo deleted'); renderPanel(); });
 const monthTx = () => S.tx.filter(t => t.day.startsWith(MONTH));
 const sumTx = (list, kind) => list.filter(t => t.kind === kind).reduce((a, t) => a + t.amt, 0);
 const trainedMins = k => (S.well ? S.well.moves.filter(m => m.day === k).reduce((a, m) => a + m.mins, 0) : 0) + S.workouts.filter(w => w.day === k).reduce((a, w) => a + (w.mins || 1), 0) + S.sessions.filter(s => s.day === k).reduce((a, s) => a + s.mins, 0) + S.runs.filter(r => r.day === k).reduce((a, r) => a + Math.round(sec(r.time) / 60), 0);
@@ -404,10 +418,18 @@ const V = {
             <textarea class="field area" id="rSteps" placeholder="Method (optional)"></textarea>
             <button class="btn" id="addRecipe">Save recipe</button></div>`
         : `<div class="block">${DAYS.map(d => `<label class="trow"><span>${d}</span><select class="field" data-plan="${d}"><option value="">—</option>${S.recipes.map(r => `<option value="${r.id}" ${S.plan[d] === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`).join('')}
-            ${S.recipes.length ? '' : '<p class="empty">Add recipes first, then plan the week here.</p>'}</div>`);
+            ${S.recipes.length ? '' : '<p class="empty">Add recipes first, then plan the week here.</p>'}</div>` + (S.recipes.length ? `<div class="block"><button class="btn line" id="planShop">Add this week’s ingredients to the shopping list</button><p class="sub" style="margin-top:8px">Same ingredients are added together. Anything already on the list isn’t added twice.</p></div>` : ''));
     },
     wire() {
       wireTabs('cookbook');
+      if ($('#planShop')) $('#planShop').onclick = () => {
+        if (!Object.values(S.plan).some(Boolean)) return toast('Pick a recipe for at least one day first');
+        const tot = {};
+        Object.values(S.plan).filter(Boolean).forEach(id => { const r = S.recipes.find(x => x.id === id); if (!r) return; (r.ing || []).forEach(i => { const name = String(i.item || '').trim(); if (!name) return; const k = name.toLowerCase() + '|' + (i.unit || ''); tot[k] = tot[k] || { name, unit: i.unit || '', qty: 0 }; tot[k].qty += +i.qty || 0; }); });
+        const have = new Set(S.grocery.filter(g => !g.done).map(g => g.name.split(' · ')[0].toLowerCase())); let n = 0;
+        Object.values(tot).forEach(t => { if (have.has(t.name.toLowerCase())) return; S.grocery.push({ id: uid(), name: t.qty ? `${t.name} · ${+t.qty.toFixed(1)}${t.unit ? ' ' + t.unit : ''}` : t.name, done: false }); n++; });
+        commit(n ? `${n} item${n > 1 ? 's' : ''} added to the shopping list` : 'Everything is already on the list');
+      };
       $$('[data-hp]').forEach(b => b.onclick = () => { OPEN.hp = b.dataset.hp; OPEN.serves = null; renderPanel(); $('#panel').scrollTop = 0; });
       if ($('#closeHp')) $('#closeHp').onclick = () => { OPEN.hp = null; OPEN.serves = null; renderPanel(); };
       const hp = MEALBOOK.find(r => r.id === OPEN.hp);
@@ -552,11 +574,16 @@ const V = {
         `<div class="block gap"><div class="two">${F.map(([k, l, u]) => `<input class="field num" id="ms-${k}" type="number" step="0.1" min="0" placeholder="${l} ${u}">`).join('')}</div><button class="btn" id="addMs">Add check-in</button></div>` +
         block('Bodyweight trend', lineChart(ms.filter(m => m.kg).map(m => m.kg), v => v.toFixed(1) + ' kg')) +
         block('Timeline', `<ul>${ms.length ? [...ms].reverse().slice(0, 8).map(m => `<li class="row"><span class="num">${shortDate(m.at)}</span><span class="r num">${F.filter(([k]) => m[k]).map(([k, , u]) => `<span>${m[k]}${u}</span>`).join('')}${del('measure', m.id)}</span></li>`).join('') : empty('Weekly check-ins are plenty. Same time, same conditions.')}</ul>`) +
-        `<p class="sub" style="margin-top:20px">Progress photos are coming in a later version.</p>`;
+        photoBlock();
     },
     wire() { $('#addMs').onclick = () => { const m = { id: uid(), day: K, at: Date.now() }; let any = false;
       ['kg', 'waist', 'chest', 'arm'].forEach(k => { const v = +$('#ms-' + k).value; if (v > 0) { m[k] = v; any = true; } });
-      if (!any) return toast('Add at least one number'); S.measures.push(m); commit('Check-in saved'); renderPanel(); }; }
+      if (!any) return toast('Add at least one number'); S.measures.push(m); commit('Check-in saved'); renderPanel(); };
+      if ($('#phAdd')) $('#phAdd').onclick = () => $('#phFile').click();
+      if ($('#phFile')) $('#phFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        try { const id = uid(), b = await shrinkImage(f); await bgTx('readwrite', s => s.put(b, PKEY(id))); S.photos.push({ id, day: K }); commit('Photo saved on this device'); renderPanel(); }
+        catch { toast('Couldn’t save that photo. Try another one.'); } };
+      loadPhotos(); }
   },
 
   /* ---------- 05 Study / Journal ---------- */
@@ -572,7 +599,19 @@ const V = {
       const avg = days.map(d => sleepOn(dk(d)).h).filter(v => v != null);
       return head('03 · Bedroom · Sleep', 'Rest.', W.enabled && wday().sleepq != null ? `Sleep quality ${wday().sleepq}/10 from your wellbeing check-in.` : HANDLED.bedroom() ? 'Seven hours banked. Bedroom’s lit.' : `Aim for ${TARGET.sleep} h. Tap the clock to log last night.`) +
         stats([['Last night', s.h != null ? `${s.h}<small>h</small>` : '—'], ['Energy', s.energy != null ? `${s.energy}<small>/10</small>` : '—'], ['7-day avg', avg.length ? `${(avg.reduce((a, b) => a + b, 0) / avg.length).toFixed(1)}<small>h</small>` : '—']]) +
-        block('Sleep, last 7 days', bars(days.map(d => ({ x: wd(d)[0], v: sleepOn(dk(d)).h || 0 })), TARGET.sleep), `Solid = ${TARGET.sleep} h+`);
+        block('Sleep, last 7 days', bars(days.map(d => ({ x: wd(d)[0], v: sleepOn(dk(d)).h || 0 })), TARGET.sleep), `Solid = ${TARGET.sleep} h+`) +
+        block('Bed and wake times', `<div class="three"><input class="field num" id="bedT" type="time" aria-label="Went to bed" value="${s.bed || ''}"><input class="field num" id="wakeT" type="time" aria-label="Woke up" value="${s.wake || ''}"><button class="btn line" id="saveTimes">Save</button></div>
+          <p class="sub" style="margin-top:8px">${bedSpread() != null ? `Your bedtime moved by about ${bedSpread()} minutes across the last 7 nights. Closer together tends to mean better sleep.` : 'Add bed and wake times and the hours are worked out for you.'}</p>`) +
+        block('Wind-down', `${S.wind.length ? S.wind.map(w => `<button class="check ${(S.windDone[K] || []).includes(w.id) ? 'done' : ''}" data-wind="${w.id}"><span class="box">${TICK}</span><span class="t">${esc(w.text)}</span></button>`).join('') : empty('Write your own wind-down steps, then tick them off each night.')}
+          <div class="two" style="margin-top:10px"><input class="field" id="windNew" placeholder="e.g. Phone on charge outside the room"><button class="btn line" id="windAdd">Add</button></div>${S.wind.length ? `<button class="tbtn" id="windClear" style="margin-top:8px">Remove all steps</button>` : ''}`);
+    },
+    wire() {
+      $('#saveTimes').onclick = () => { const b = $('#bedT').value, w = $('#wakeT').value; if (!b && !w) return toast('Add a time');
+        const s = { ...sleepOn(K), bed: b, wake: w }; if (b && w) { let m = (+w.slice(0, 2) * 60 + +w.slice(3)) - (+b.slice(0, 2) * 60 + +b.slice(3)); if (m <= 0) m += 1440; s.h = Math.round(m / 30) / 2; }
+        S.sleep[K] = s; commit(s.h != null && b && w ? `Saved: ${s.h} h` : 'Saved'); renderPanel(); };
+      $('#windAdd').onclick = () => { const v = $('#windNew').value.trim(); if (!v) return; S.wind.push({ id: uid(), text: v }); commit('Added'); renderPanel(); };
+      if ($('#windClear')) $('#windClear').onclick = () => { if ($('#windClear').dataset.sure !== '1') { $('#windClear').dataset.sure = '1'; $('#windClear').textContent = 'Tap again to remove all'; return; } S.wind = []; commit('Removed'); renderPanel(); };
+      $$('[data-wind]').forEach(b => b.onclick = () => { const d = S.windDone[K] || (S.windDone[K] = []), i = d.indexOf(b.dataset.wind); i > -1 ? d.splice(i, 1) : d.push(b.dataset.wind); commit(); renderPanel(); });
     }
   },
   clock: {
@@ -597,10 +636,38 @@ const V = {
       return head('04 · Office · Money', 'Count it.', HANDLED.office() ? 'Today’s money is logged. Office is lit.' : 'Log anything that moved today, or mark a no-spend day.') +
         stats([['In', eur(sumTx(m, 'in'))], ['Out', eur(sumTx(m, 'out'))], ['Saved', eur(sumTx(m, 'save'))]]) +
         `<div class="block">${toggle('noSpend', 'No-spend day', S.nospend[K])}</div>` +
+        block('Monthly budget', S.budget ? `<div class="bar"><span style="width:${pct(sumTx(m, 'out'), S.budget)}%"></span></div><p class="sub num" style="margin-top:8px">${eur(sumTx(m, 'out'))} of ${eur(S.budget)} spent · ${sumTx(m, 'out') <= S.budget ? eur(S.budget - sumTx(m, 'out')) + ' left this month' : eur(sumTx(m, 'out') - S.budget) + ' over'}</p>` : '<p class="sub">Set a spending limit for the month and see what’s left.</p>') +
+        `<div class="block"><div class="two" style="grid-template-columns:1fr auto"><input class="field num" id="budAmt" type="number" min="0" step="10" placeholder="€ budget for the month" value="${S.budget || ''}" aria-label="Monthly budget in euro"><button class="btn line" id="budSave">Save</button></div></div>` +
+        `<div class="block"><button class="btn line" data-cgo="office:weekly">This week’s report</button></div>` +
         block('This month', `<ul>${m.length ? [...m].reverse().slice(0, 8).map(t => `<li class="row"><span>${esc(t.note || { in: 'Income', out: 'Spending', save: 'Savings' }[t.kind])}</span><span class="r num"><span>${shortDate(t.at)}</span><span class="${t.kind === 'out' ? 'neg' : 'pos'}">${t.kind === 'out' ? '−' : '+'}${eur(t.amt)}</span>${del('tx', t.id)}</span></li>`).join('') : empty('Nothing yet this month.')}</ul>`) +
         (today.length ? '' : '');
     },
-    wire() { $('#noSpend').onclick = () => { S.nospend[K] = !S.nospend[K]; commit(S.nospend[K] ? 'No-spend day' : 'Unmarked'); renderPanel(); }; }
+    wire() { $('#noSpend').onclick = () => { S.nospend[K] = !S.nospend[K]; commit(S.nospend[K] ? 'No-spend day' : 'Unmarked'); renderPanel(); };
+      $('#budSave').onclick = () => { const v = Math.max(0, Math.round(+$('#budAmt').value || 0)); S.budget = v; commit(v ? 'Budget saved' : 'Budget removed'); renderPanel(); }; }
+  },
+  weekly: {
+    html() {
+      const ds = last7().map(dk), F = ds[0], inW = x => x.day >= F && x.day <= K;
+      const trained = ds.filter(k => trainedMins(k) > 0).length, mins = ds.reduce((a, k) => a + trainedMins(k), 0);
+      const fed = ds.filter(k => S.meals.some(m => m.day === k)), avgP = fed.length ? Math.round(fed.reduce((a, k) => a + protOn(k), 0) / fed.length) : null, avgK = fed.length ? Math.round(fed.reduce((a, k) => a + kcalOn(k), 0) / fed.length) : null;
+      const sl = ds.map(k => sleepOn(k).h).filter(v => v != null), wt = ds.map(k => S.water[k]).filter(v => v != null);
+      const tx = S.tx.filter(inW), jn = ds.filter(k => HANDLED.journal && S.journal[k] && (S.journal[k].text || S.journal[k].well)).length;
+      const hab = S.habits.length ? Math.round(S.habits.reduce((a, h) => a + ds.filter(k => h.done.includes(k)).length, 0) / (S.habits.length * 7) * 100) : null;
+      const handled = ds.map(k => ROOMS.filter(r => r.id !== 'trading' && HANDLED[r.id] && (k === K ? HANDLED[r.id]() : false)).length);
+      const R = [
+        ['Training', `${trained} of 7 days`, mins ? `${mins} minutes in total` : 'Nothing logged'],
+        ['Food', avgP != null ? `${avgP} g protein a day` : 'Nothing logged', avgK != null ? `${fmt(avgK)} kcal a day, on the ${fed.length} day${fed.length > 1 ? 's' : ''} you logged` : ''],
+        ['Water', wt.length ? `${(wt.reduce((a, b) => a + b, 0) / wt.length).toFixed(1)} L a day` : 'Nothing logged', wt.length ? `on ${wt.length} day${wt.length > 1 ? 's' : ''}` : ''],
+        ['Sleep', sl.length ? `${(sl.reduce((a, b) => a + b, 0) / sl.length).toFixed(1)} h a night` : 'Nothing logged', sl.length ? `${sl.filter(v => v >= TARGET.sleep).length} night${sl.filter(v => v >= TARGET.sleep).length === 1 ? '' : 's'} at ${TARGET.sleep} h or more` : ''],
+        ['Money', tx.length ? `${eur(sumTx(tx, 'in'))} in · ${eur(sumTx(tx, 'out'))} out` : 'Nothing logged', sumTx(tx, 'save') ? `${eur(sumTx(tx, 'save'))} saved` : ''],
+        ['Journal', `${jn} of 7 days`, ''],
+        ['Habits', hab != null ? `${hab}% done` : 'No habits set', '']
+      ];
+      return head('Command Centre · This week', 'Your week.', `${shortDate(F)} to ${shortDate(K)}. Only what you logged. Days with nothing logged aren’t counted.`) +
+        `<div class="block"><ul>${R.map(([l, a, b]) => `<li class="row" style="flex-wrap:wrap"><span><b>${l}</b></span><span class="r num">${a}</span>${b ? `<span class="sub num" style="width:100%">${b}</span>` : ''}</li>`).join('')}</ul></div>` +
+        `<div class="block"><button class="btn line" id="wkCopy">Copy as text</button></div>`;
+    },
+    wire() { $('#wkCopy').onclick = () => { const t = [...$$('#panel .row')].map(r => r.innerText.replace(/\n+/g, ' · ')).join('\n'); navigator.clipboard?.writeText('My week\n' + t).then(() => toast('Copied'), () => toast('Couldn’t copy')); }; }
   },
   laptop: {
     html: () => head('04 · Office · Laptop', 'Add a transaction.', 'Money in or out. Note what it was for.') +
@@ -1230,7 +1297,7 @@ const WV = {
     if (W.flare && planHas() && !OPEN.planEdit) return `<div class="flarebox"><div class="lbl">For today</div><h2 style="margin:6px 0 12px">You wrote this for a day like today.</h2>${PLANQ.filter(([k]) => (p[k] || '').trim()).map(([k, l]) => `<div class="block"><div class="lbl">${l}</div><p style="white-space:pre-line;margin-top:6px">${esc(p[k])}</p></div>`).join('')}<button class="tbtn" data-planedit>Edit the plan</button></div>` +
       block('Comfort list', `<ul>${W.comfort.map(c => `<li class="row"><span>${esc(c)}</span></li>`).join('')}</ul>`);
     return `<p class="sub" style="margin:16px 0">Write it when you’re feeling more like yourself. Everything saves as you type, and every part is optional.</p>` +
-      PLANQ.map(([k, l, ph]) => `<label class="ffield flab">${l}<textarea class="field area" data-plan="${k}" rows="3" placeholder="${ph}">${esc(p[k] || '')}</textarea></label>`).join('') +
+      PLANQ.map(([k, l, ph]) => `<label class="ffield flab">${l}<textarea class="field area" data-bplan="${k}" rows="3" placeholder="${ph}">${esc(p[k] || '')}</textarea></label>`).join('') +
       `<p class="sub" style="margin:12px 0 16px">${planHas() ? 'Saved. When you turn on flare mode, this opens by itself.' : 'Nothing written yet.'}</p>${OPEN.planEdit ? '<button class="btn line" data-plandone>Done</button>' : ''}`;
   },
   insights() {
@@ -1451,7 +1518,7 @@ V.wellbeing = {
     }
     if (t === 'journal') { wireJournal(); loadVoice(); }
     if (t === 'water') on('#wGoalSave', () => { const v = Math.round(+$('#wGoal').value); if (!(v >= 250 && v <= 5000)) return toast('Pick between 250 and 5000 ml'); W.waterGoal = v; commit('Goal saved'); renderPanel(); });
-    if (t === 'plan') $$('[data-plan]').forEach(el => el.oninput = () => { W.plan[el.dataset.plan] = el.value; save(); });
+    if (t === 'plan') $$("[data-bplan]").forEach(el => el.oninput = () => { W.plan[el.dataset.bplan] = el.value; save(); });
     if (t === 'nourish') {
       wireSeg('fWhen'); wireSeg('fFeel');
       on('#fAdd', () => { const n = $('#fName').value.trim(); if (!n) return toast('What did you have?'); W.food.push({ id: uid(), day: K, at: Date.now(), name: n, when: segVal('fWhen'), feel: segVal('fFeel') }); commit('Logged'); renderPanel(); });
@@ -1655,6 +1722,7 @@ function cSimpleHome() {
       <div class="h2grid g2">${pick(['island', 'glass', 'bench', 'clock']).map(c => card(c)).join('')}</div>
       <h2 class="h2sec"><span>Mind &amp; money</span></h2>
       <div class="h2grid g3">${pick(['laptop', 'jnote', 'keys']).map(c => card(c, true)).join('')}</div>
+      <p class="h2wk"><button class="btn line" data-cgo="office:weekly"><i class="ph-light ph-chart-bar" aria-hidden="true"></i> This week’s report</button></p>
     </div>
     <figure class="h2photo"><img src="images/site/simple-command.webp" alt="A quiet desk by a window with a plant, a mug and a notebook" width="427" height="467"></figure>
     <nav class="h2strip rooms" aria-label="All rooms"><span class="h2sl">All rooms</span>${ROOMS.map(r => `<button data-cgo="${r.id}:"><img src="images/rooms/${r.id}-thumb.webp" width="72" height="56" alt=""><span>${r.name}</span></button>`).join('')}</nav>
