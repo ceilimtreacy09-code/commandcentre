@@ -1122,7 +1122,10 @@ const WV = {
     return block('Make it yours', `<div class="gap">
         <div class="trow" style="grid-template-columns:1fr minmax(0,280px)"><label for="cGreet">Your name, for the welcome</label><div class="two" style="grid-template-columns:1fr auto"><input class="field" id="cGreet" maxlength="24" placeholder="Optional" value="${esc(W.cust.greet)}"><button class="btn line" id="cGreetSave">Save</button></div></div>
         <div><div class="sub" style="margin:6px 0 10px">Font</div><div class="chips" role="group" aria-label="Font">${Object.entries(WFONTS).map(([k, f]) => `<button class="chip" data-wfont="${k}" aria-pressed="${(W.cust.font || 'geist') === k}" style="font-family:${f[1]}">${f[0]}</button>`).join('')}</div></div>
-        <div><div class="sub" style="margin:6px 0 10px">Background</div><div class="chips" role="group" aria-label="Background">${Object.entries(WBGS).map(([k, b]) => `<button class="chip bgchip" data-wbg="${k}" aria-pressed="${(W.cust.bg || 'default') === k}"><span class="sw" style="background:${b[1] || 'var(--bg)'}"></span>${b[0]}</button>`).join('')}</div></div>
+        <div><div class="sub" style="margin:6px 0 10px">Background</div><div class="chips" role="group" aria-label="Background">${Object.entries(WBGS).map(([k, b]) => `<button class="chip bgchip" data-wbg="${k}" aria-pressed="${(W.cust.bg || 'default') === k}"><span class="sw" style="background:${b[1] || 'var(--bg)'}"></span>${b[0]}</button>`).join('')}<button class="chip bgchip" data-wbgphoto aria-pressed="${W.cust.bg === 'photo'}"><i class="ph-light ph-image" aria-hidden="true"></i>Your picture</button></div>
+          <input type="file" id="wbgFile" accept="image/*" hidden>
+          ${W.cust.bg === 'photo' ? `<div class="chips" role="group" aria-label="Picture strength" style="margin-top:12px"><span class="sub" style="align-self:center;margin-right:4px">Picture</span>${[['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']].map(([k, l]) => `<button class="chip" data-wbgs="${k}" aria-pressed="${(W.cust.bgs || 'medium') === k}">${l}</button>`).join('')}<button class="chip" data-wbgchange>Change picture</button><button class="chip" data-wbgdel>Remove</button></div>` : ''}
+          <p class="sub" style="margin-top:8px">Your picture stays on this device only. It isn’t included in Export.</p></div>
         <label class="trow" style="grid-template-columns:1fr 200px"><span>Open on</span><select class="field" id="cStart">${[['home', 'Home'], ...SP.map(x => [x[0], `${x[1]} · ${WDESC[x[0]]}`])].map(([v, l]) => `<option value="${v}" ${W.cust.start === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <div><div class="sub" style="margin:6px 0 10px">Spaces to show</div><div class="chips">${SP.map(([id, l]) => `<button class="chip" data-hide="${id}" aria-pressed="${!W.cust.hidden.includes(id)}">${l}</button>`).join('')}</div></div>
         <div><div class="sub" style="margin:6px 0 10px">Home shortcuts · pick up to five</div><div class="chips">${Object.entries(TILES).map(([k, t]) => `<button class="chip" data-tile="${k}" aria-pressed="${W.cust.tiles.includes(k)}">${t[1]}</button>`).join('')}</div></div></div>`) +
@@ -1321,6 +1324,13 @@ V.wellbeing = {
       on('#cGreetSave', saveName);
       $$('[data-wfont]').forEach(b => b.onclick = () => { W.cust.font = b.dataset.wfont; applyLook(); commit('Font changed'); renderPanel(); });
       $$('[data-wbg]').forEach(b => b.onclick = () => { W.cust.bg = b.dataset.wbg; applyLook(); commit('Background changed'); renderPanel(); });
+      const pickPhoto = () => $('#wbgFile').click();
+      on('[data-wbgphoto]', async () => { if (await bgGet()) { W.cust.bg = 'photo'; applyLook(); commit('Your picture is on'); renderPanel(); } else pickPhoto(); });
+      on('[data-wbgchange]', pickPhoto);
+      $('#wbgFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!f.type.startsWith('image/')) return toast('That isn’t a picture');
+        try { await bgPut(await shrinkImage(f)); W.cust.bg = 'photo'; applyLook(); commit('Your picture is on'); renderPanel(); } catch { toast('Couldn’t use that picture. Try another one.'); } };
+      $$('[data-wbgs]').forEach(b => b.onclick = () => { W.cust.bgs = b.dataset.wbgs; applyLook(); save(); renderPanel(); });
+      on('[data-wbgdel]', async () => { await bgDel(); W.cust.bg = 'default'; applyLook(); commit('Picture removed'); renderPanel(); });
       $('#cStart').onchange = e => { W.cust.start = e.target.value; commit('Saved'); };
       on('#simpleT', () => { W.simple = !W.simple; commit(); renderStage(); renderPanel(); renderDock(); });
       on('#calmT', () => { W.calm = !W.calm; applyComfort(); commit(); renderPanel(); });
@@ -1344,12 +1354,29 @@ const WFONTS = { geist: ['Geist', "'Geist Variable',ui-sans-serif,system-ui,sans
   serif: ['Serif', "'Lora Variable',Georgia,serif", 'https://cdn.jsdelivr.net/npm/@fontsource-variable/lora@5.1.1/index.css'], round: ['Rounded', "'Nunito Variable',ui-rounded,system-ui,sans-serif", 'https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5.1.1/index.css'] };
 const WBGS = { default: ['Default', ''], sand: ['Sand', '#E9DFCF'], sage: ['Sage', '#DCE5D6'], blush: ['Blush', '#F0DFDC'], lavender: ['Lavender', '#E3DFEC'], sky: ['Sky', '#DCE6EC'] };
 /* Applies the Wellness Centre font and background (Settings → Make it yours). Only inside Wellness. */
+/* Your own background picture: kept in IndexedDB on this device (never localStorage), one per account, shrunk to 1920px first. */
+const BGKEY = () => 'bg.' + (window.CC_UID || 'local');
+const bgDB = () => new Promise((res, rej) => { const r = indexedDB.open('cc.wellness', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const bgTx = (mode, fn) => bgDB().then(db => new Promise((res, rej) => { const t = db.transaction('files', mode), q = fn(t.objectStore('files')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+const bgGet = () => bgTx('readonly', s => s.get(BGKEY())).catch(() => null);
+const bgPut = blob => bgTx('readwrite', s => s.put(blob, BGKEY()));
+const bgDel = () => bgTx('readwrite', s => s.delete(BGKEY())).catch(() => {});
+const shrinkImage = file => new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const k = Math.min(1, 1920 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', .86); };
+  im.onerror = () => { URL.revokeObjectURL(u); rej(); }; im.src = u; });
+let BGURL = '';
 const applyLook = () => {
+  const root = document.documentElement;
+  if (W.cust?.bg === 'photo') {
+    root.dataset.wbgs = W.cust.bgs || 'medium';
+    bgGet().then(b => { if (!b) { root.dataset.wbg = ''; return; } if (BGURL) URL.revokeObjectURL(BGURL); BGURL = URL.createObjectURL(b); root.style.setProperty('--wphoto', `url("${BGURL}")`); root.dataset.wbg = WELL() ? 'photo' : ''; });
+  }
   const r = document.documentElement, f = WFONTS[W.cust?.font] || WFONTS.geist, on = WELL();
   if (f[2] && !document.querySelector(`link[href="${f[2]}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f[2]; document.head.append(l); }
   r.style.setProperty('--wfont', f[1]);
   const b = (WBGS[W.cust?.bg] || WBGS.default)[1];
-  r.dataset.wbg = on && b ? W.cust.bg : '';
+  if (W.cust?.bg !== 'photo') r.dataset.wbg = on && b ? W.cust.bg : ''; else if (!on) r.dataset.wbg = '';
   if (b) r.style.setProperty('--wtint', b); else r.style.removeProperty('--wtint');
 };
 const addToList = ids => { let n = 0; ids.forEach(id => MEALS.find(m => m.id === id).ing.forEach(i => { if (!S.grocery.some(g => g.name === i && !g.done)) { S.grocery.push({ id: uid(), name: i, done: false }); n++; } })); commit(`${n} items added to the fridge list`); };

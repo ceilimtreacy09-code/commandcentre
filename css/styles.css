@@ -629,11 +629,10 @@ body:not(.wellmode) .themesw[aria-checked="false"] .sun,body.wellmode .themesw[a
 /* Wellness extras (Dec 2026): font and background choices, Back button with a gentle slide, Pamper and Notepad */
 body.wellmode{font-family:var(--wfont,var(--font))}
 body.wellmode .num{font-family:var(--mono)}
-html[data-wbg][data-theme="light"] body.wellmode{--bg:var(--wtint)}
-html[data-wbg]:not([data-theme="light"]) body.wellmode{--bg:color-mix(in srgb,var(--wtint) 12%,var(--ink))}
-html[data-wbg] body.wellmode{--surface:color-mix(in srgb,var(--bg) 70%,var(--paper));--line:color-mix(in srgb,var(--fg) 13%,var(--bg));--track:color-mix(in srgb,var(--fg) 9%,var(--bg));background:var(--bg)}
-html[data-wbg]:not([data-theme="light"]) body.wellmode{--surface:color-mix(in srgb,var(--bg) 92%,var(--fg))}
-html[data-wbg=""] body.wellmode{}
+html[data-wbg]:not([data-wbg=""]):not([data-wbg=photo])[data-theme="light"] body.wellmode{--bg:var(--wtint)}
+html[data-wbg]:not([data-wbg=""]):not([data-wbg=photo]):not([data-theme="light"]) body.wellmode{--bg:color-mix(in srgb,var(--wtint) 12%,var(--ink))}
+html[data-wbg]:not([data-wbg=""]):not([data-wbg=photo]) body.wellmode{--surface:color-mix(in srgb,var(--bg) 70%,var(--paper));--line:color-mix(in srgb,var(--fg) 13%,var(--bg));--track:color-mix(in srgb,var(--fg) 9%,var(--bg));background:var(--bg)}
+html[data-wbg]:not([data-wbg=""]):not([data-wbg=photo]):not([data-theme="light"]) body.wellmode{--surface:color-mix(in srgb,var(--bg) 92%,var(--fg))}
 .bgchip{display:inline-flex;align-items:center;gap:8px}
 .bgchip .sw{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
 .wback{display:inline-flex;align-items:center;gap:8px;height:36px;margin:4px 0 12px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);font-size:14px}
@@ -654,3 +653,9 @@ html.calm .view.slide-in,html.calm .view.slide-back{animation:none}
 .nrow .num{grid-column:2;grid-row:1;color:var(--muted);font-size:13px}
 .nrow:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
 .link{border:0;background:none;padding:0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+/* Your own background picture (Wellness). A wash of the page colour keeps text readable; panels stay solid. */
+html[data-wbg=photo] body.wellmode{--wwash:82%;background:linear-gradient(color-mix(in srgb,var(--bg) var(--wwash),transparent),color-mix(in srgb,var(--bg) var(--wwash),transparent)),var(--wphoto) center/cover fixed}
+html[data-wbg=photo][data-wbgs=medium] body.wellmode{--wwash:66%}
+html[data-wbg=photo][data-wbgs=strong] body.wellmode{--wwash:45%}
+html[data-wbg=photo] body.wellmode .main,html[data-wbg=photo] body.wellmode .wmain,html[data-wbg=photo] body.wellmode #whome{background:transparent}
+html[data-wbg=photo] body.wellmode .top{background:var(--bg)}
