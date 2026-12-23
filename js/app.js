@@ -253,6 +253,46 @@ function lineChart(values, f) {
 
 /* ================= Views ================= */
 /* Each view returns HTML. Its optional wire() hooks up events after render. */
+/* High-protein, low-fat, carb-dense meals for training days. Macros are worked out from the ingredients
+   with standard per-100 g values (NUT), so they scale with servings. Estimates: brands differ, labels win. */
+const NUT = { // kcal, protein, carbs, fat per 100 g (or 100 ml)
+  oats: [379, 13.2, 67.7, 6.5], whey: [400, 78, 8, 6], skim: [34, 3.4, 5.0, 0.1], greek0: [57, 10.3, 3.6, 0.4], banana: [89, 1.1, 22.8, 0.3],
+  berries: [57, 0.7, 14.5, 0.3], honey: [304, 0.3, 82.4, 0], eggwhite: [52, 10.9, 0.7, 0.2], egg: [143, 12.6, 0.7, 9.5], bagel: [257, 10, 50, 1.5],
+  ham: [104, 17, 3, 2], spinach: [23, 2.9, 3.6, 0.4], cottage: [72, 12.4, 2.7, 1.0], chicken: [120, 22.5, 0, 2.6], rice: [356, 8.1, 78, 0.6],
+  beans: [100, 6.9, 13.6, 0.6], pepper: [26, 1, 6, 0.3], onion: [40, 1.1, 9.3, 0.1], salsa: [36, 1.5, 7, 0.2], pasta: [371, 13, 75, 1.5],
+  tuna: [116, 25.5, 0, 0.8], corn: [79, 2.7, 16, 1.2], tomato: [21, 1.0, 3.9, 0.2], pitta: [265, 9, 55, 1.2], lettuce: [15, 1.4, 2.9, 0.2],
+  noodles: [364, 6, 80, 0.6], turkey: [126, 21, 0, 4.5], broccoli: [34, 2.8, 7, 0.4], soy: [53, 8, 4.9, 0.6], beef: [125, 21.5, 0, 4.5],
+  cod: [82, 17.8, 0, 0.7], potato: [77, 2.0, 17.5, 0.1], peas: [81, 5.4, 14.5, 0.4], sweetpot: [86, 1.6, 20.1, 0.1], oil: [884, 0, 0, 100],
+  mushroom: [22, 3.1, 3.3, 0.3], none: [0, 0, 0, 0]
+};
+const MEALBOOK = [
+  ['breakfast', 'Protein overnight oats', 'Make it the night before. Tastes like dessert.', [['oats', 80, 'g', 'Porridge oats'], ['whey', 30, 'g', 'Whey protein'], ['skim', 250, 'ml', 'Skimmed milk'], ['greek0', 100, 'g', '0% fat Greek yoghurt'], ['banana', 120, 'g', 'Banana, sliced'], ['honey', 10, 'g', 'Honey']],
+    'Stir the oats, whey and milk together in a jar.\nTop with the yoghurt, cover and chill overnight.\nAdd the banana and honey in the morning.'],
+  ['breakfast', 'Egg-white scramble bagel', 'Ten minutes, big protein, keeps you full.', [['eggwhite', 250, 'g', 'Liquid egg whites'], ['egg', 50, 'g', 'Whole egg (1)'], ['bagel', 90, 'g', 'Plain bagel'], ['ham', 60, 'g', 'Lean ham'], ['spinach', 50, 'g', 'Spinach'], ['banana', 120, 'g', 'Banana, on the side']],
+    'Toast the bagel.\nWilt the spinach in a non-stick pan, then add the egg whites and egg and stir gently until just set.\nPile the eggs and ham on the bagel. Banana on the side.'],
+  ['breakfast', 'Berry protein pancakes', 'Blend, pour, flip. No flour needed.', [['oats', 60, 'g', 'Porridge oats'], ['eggwhite', 150, 'g', 'Liquid egg whites'], ['whey', 25, 'g', 'Whey protein'], ['banana', 100, 'g', 'Banana'], ['berries', 100, 'g', 'Blueberries'], ['greek0', 100, 'g', '0% fat Greek yoghurt, to top'], ['honey', 15, 'g', 'Honey, to drizzle']],
+    'Blend the oats, egg whites, whey and banana until smooth.\nCook small pancakes in a non-stick pan, about 1 minute a side.\nTop with yoghurt, berries and honey.'],
+  ['breakfast', 'Cottage cheese and fruit bowl', 'No cooking. Good before an early session.', [['cottage', 250, 'g', 'Low-fat cottage cheese'], ['oats', 60, 'g', 'Porridge oats'], ['berries', 150, 'g', 'Mixed berries'], ['banana', 100, 'g', 'Banana'], ['honey', 20, 'g', 'Honey']],
+    'Spoon the cottage cheese into a bowl.\nTop with the oats, fruit and honey.'],
+  ['lunch', 'Chicken burrito bowl', 'Prep three at once for the week.', [['chicken', 180, 'g', 'Chicken breast'], ['rice', 90, 'g', 'Basmati rice (dry)'], ['beans', 80, 'g', 'Kidney beans, drained'], ['pepper', 100, 'g', 'Peppers, sliced'], ['onion', 50, 'g', 'Red onion'], ['salsa', 60, 'g', 'Tomato salsa'], ['greek0', 50, 'g', '0% fat Greek yoghurt']],
+    'Cook the rice.\nSeason the chicken with smoked paprika, cumin and garlic, then pan-fry or grill until cooked through.\nSoften the peppers and onion in the same pan.\nBuild the bowl: rice, beans, chicken, veg, salsa, yoghurt.'],
+  ['lunch', 'Tuna tomato pasta', 'Cupboard meal. Fifteen minutes.', [['pasta', 100, 'g', 'Pasta (dry)'], ['tuna', 110, 'g', 'Tuna in spring water, drained (1 tin)'], ['tomato', 200, 'g', 'Chopped tomatoes'], ['corn', 80, 'g', 'Sweetcorn'], ['onion', 40, 'g', 'Onion, diced'], ['greek0', 50, 'g', '0% fat Greek yoghurt']],
+    'Boil the pasta.\nSoften the onion in a splash of water, add the tomatoes and simmer 5 minutes.\nStir in the tuna, sweetcorn and drained pasta. Take off the heat and stir in the yoghurt.'],
+  ['lunch', 'Chicken salsa pittas', 'Two pittas. Packs well for work or college.', [['pitta', 120, 'g', 'Pitta breads (2)'], ['chicken', 170, 'g', 'Chicken breast, cooked and sliced'], ['lettuce', 60, 'g', 'Lettuce'], ['salsa', 80, 'g', 'Tomato salsa'], ['greek0', 60, 'g', '0% fat Greek yoghurt'], ['banana', 120, 'g', 'Banana, on the side']],
+    'Cook and slice the chicken.\nWarm the pittas and split them open.\nFill with lettuce, chicken, salsa and a spoon of yoghurt.'],
+  ['lunch', 'Turkey teriyaki noodles', 'Sweet, salty, quick stir-fry.', [['noodles', 90, 'g', 'Rice noodles (dry)'], ['turkey', 180, 'g', 'Turkey mince, 5% fat'], ['pepper', 100, 'g', 'Peppers'], ['broccoli', 100, 'g', 'Broccoli'], ['soy', 20, 'ml', 'Light soy sauce'], ['honey', 15, 'g', 'Honey']],
+    'Soak or boil the noodles.\nBrown the turkey in a hot non-stick pan, then add the veg for 3 minutes.\nStir in the soy and honey, then toss through the noodles.'],
+  ['dinner', 'Lean beef chilli and rice', 'Batch-cook four portions and freeze.', [['beef', 180, 'g', 'Beef mince, 5% fat'], ['rice', 90, 'g', 'Basmati rice (dry)'], ['beans', 100, 'g', 'Kidney beans, drained'], ['tomato', 200, 'g', 'Chopped tomatoes'], ['onion', 80, 'g', 'Onion'], ['pepper', 80, 'g', 'Pepper']],
+    'Brown the mince, then add the onion and pepper.\nAdd chilli powder, cumin and garlic, then the tomatoes and beans. Simmer 20 minutes.\nServe over the rice.'],
+  ['dinner', 'Cod, potatoes and peas', 'Light on fat, big on fuel.', [['cod', 220, 'g', 'Cod fillet'], ['potato', 350, 'g', 'Baby potatoes'], ['peas', 120, 'g', 'Frozen peas'], ['greek0', 60, 'g', '0% fat Greek yoghurt, with lemon and dill']],
+    'Boil the potatoes for 15 minutes, adding the peas for the last 3.\nBake the cod at 200°C for 12–15 minutes with lemon, salt and pepper.\nMix the yoghurt with lemon and dill and serve on the side.'],
+  ['dinner', 'Chicken and sweet potato traybake', 'One tray, little washing up.', [['chicken', 200, 'g', 'Chicken breast, chunks'], ['sweetpot', 350, 'g', 'Sweet potato, cubed'], ['pepper', 100, 'g', 'Peppers'], ['onion', 60, 'g', 'Red onion'], ['oil', 5, 'ml', 'Olive oil (1 tsp)']],
+    'Heat the oven to 200°C.\nToss the sweet potato in the oil and seasoning and roast 15 minutes.\nAdd the chicken, peppers and onion and roast 20 more minutes, until the chicken is cooked through.'],
+  ['dinner', 'Turkey bolognese pasta', 'The classic, made lean.', [['turkey', 170, 'g', 'Turkey mince, 5% fat'], ['pasta', 100, 'g', 'Pasta (dry)'], ['tomato', 250, 'g', 'Chopped tomatoes'], ['onion', 60, 'g', 'Onion'], ['mushroom', 80, 'g', 'Mushrooms']],
+    'Brown the turkey with the onion and mushrooms.\nAdd garlic, oregano and the tomatoes. Simmer 15 minutes.\nServe over the pasta.']
+].map(([meal, name, line, ing, steps], i) => ({ id: 'hp' + i, meal, name, line, ing, steps }));
+const macrosOf = (r, k = 1) => r.ing.reduce((t, [key, q]) => { const n = NUT[key] || NUT.none; return [0, 1, 2, 3].map(i => t[i] + n[i] * q / 100 * k); }, [0, 0, 0, 0]).map(v => Math.round(v));
+
 const V = {
   /* ---------- 01 Kitchen ---------- */
   kitchen: {
@@ -320,7 +360,19 @@ const V = {
   },
   cookbook: {
     html() {
-      const tab = TAB.cookbook || 'book', open = S.recipes.find(r => r.id === OPEN.recipe);
+      const hp = MEALBOOK.find(r => r.id === OPEN.hp);
+      if (hp) {
+        const sv = OPEN.serves || 1, [kc, pr, cb, ft] = macrosOf(hp, sv);
+        return head('01 · Kitchen · Cookbook · High protein', esc(hp.name) + '.', esc(hp.line)) +
+          `<div class="block"><button class="tbtn" id="closeHp">← All high-protein meals</button></div>
+           <div class="block">${pill({ id: 'srv', min: 1, max: 6, step: 1, value: sv, fmt: v => `${v}<small>${v > 1 ? 'servings' : 'serving'}</small>`, label: 'Make', ticks: ['1', '3', '6'] })}</div>` +
+          stats([['Calories', `${fmt(kc)}<small>kcal</small>`], ['Protein', `${pr}<small>g</small>`], ['Carbs', `${cb}<small>g</small>`], ['Fat', `${ft}<small>g</small>`]]) +
+          block('Ingredients', `<ul>${hp.ing.map(([, q, u, item]) => `<li class="row"><span>${esc(item)}</span><span class="r num">${+(q * sv).toFixed(0)} ${u}</span></li>`).join('')}</ul>`) +
+          block('Method', `<p class="sub" style="white-space:pre-line">${esc(hp.steps)}</p>`) +
+          `<div class="block"><div class="two"><button class="btn" id="hpLog">Log one serving</button><button class="btn line" id="hpSave">Add to my recipes</button></div>
+           <p class="sub" style="margin-top:12px">Macros are estimates from standard nutrition values for ${sv > 1 ? 'these ' + sv + ' servings' : 'one serving'}. Brands vary, so check your labels.</p></div>`;
+      }
+      const tab = TAB.cookbook || 'hp', open = S.recipes.find(r => r.id === OPEN.recipe);
       if (open) {
         const sv = OPEN.serves || open.serves, k = sv / open.serves;
         return head('01 · Kitchen · Cookbook', esc(open.name) + '.', `Serves ${open.serves} as written.`) +
@@ -332,8 +384,9 @@ const V = {
       }
       const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       return head('01 · Kitchen · Cookbook', 'Recipes.', 'Your own collection, and the week’s meal prep.') +
-        tabs('cookbook', [['book', 'Recipes'], ['add', 'Add recipe'], ['plan', 'Meal prep']], tab) +
-        (tab === 'book' ? `<div class="block"><ul>${S.recipes.length ? S.recipes.map(r => `<li class="row"><button class="link" data-recipe="${r.id}">${esc(r.name)}</button><span class="r num">serves ${r.serves}</span></li>`).join('') : empty('No recipes yet. Add the ones you actually cook.')}</ul></div>`
+        tabs('cookbook', [['hp', 'High protein'], ['book', 'My recipes'], ['add', 'Add recipe'], ['plan', 'Meal prep']], tab) +
+        (tab === 'hp' ? [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']].map(([m, t]) => block(t, `<ul>${MEALBOOK.filter(r => r.meal === m).map(r => { const [kc, pr, cb, ft] = macrosOf(r); return `<li><button class="hprow" data-hp="${r.id}"><span><b>${esc(r.name)}</b><small>${esc(r.line)}</small></span><span class="num">${fmt(kc)} kcal · ${pr}g protein · ${cb}g carbs · ${ft}g fat</span></button></li>`; }).join('')}</ul>`)).join('') + `<p class="sub" style="margin:8px 0 16px">High protein, low fat, plenty of carbs for training. Numbers are per serving, estimated from standard values.</p>` :
+        tab === 'book' ? `<div class="block"><ul>${S.recipes.length ? S.recipes.map(r => `<li class="row"><button class="link" data-recipe="${r.id}">${esc(r.name)}</button><span class="r num">serves ${r.serves}</span></li>`).join('') : empty('No recipes yet. Add the ones you actually cook.')}</ul></div>`
         : tab === 'add' ? `<div class="block gap"><div class="two"><input class="field" id="rName" placeholder="Recipe name"><input class="field num" id="rServes" type="number" min="1" max="20" placeholder="Serves"></div>
             <textarea class="field area" id="rIng" placeholder="Ingredients, one per line: 500 g chicken breast"></textarea>
             <textarea class="field area" id="rSteps" placeholder="Method (optional)"></textarea>
@@ -343,6 +396,14 @@ const V = {
     },
     wire() {
       wireTabs('cookbook');
+      $$('[data-hp]').forEach(b => b.onclick = () => { OPEN.hp = b.dataset.hp; OPEN.serves = null; renderPanel(); $('#panel').scrollTop = 0; });
+      if ($('#closeHp')) $('#closeHp').onclick = () => { OPEN.hp = null; OPEN.serves = null; renderPanel(); };
+      const hp = MEALBOOK.find(r => r.id === OPEN.hp);
+      if (hp) {
+        $('#hpLog').onclick = () => { const [kcal, prot, carb, fat] = macrosOf(hp); S.meals.push({ id: uid(), day: K, at: Date.now(), name: hp.name, kcal, prot, carb, fat }); commit(`Logged: ${hp.name}`); };
+        $('#hpSave').onclick = () => { if (S.recipes.some(r => r.name === hp.name)) return toast('Already in your recipes');
+          S.recipes.push({ id: uid(), name: hp.name, serves: 1, ing: hp.ing.map(([, q, u, item]) => ({ qty: q, unit: u, item })), steps: hp.steps }); commit('Added to your recipes, and the meal-prep planner'); };
+      }
       if ($('#srv')) wirePill('srv', v => `${v}<small>servings</small>`, v => { OPEN.serves = v; const y = $('#panel').scrollTop; renderPanel(); $('#panel').scrollTop = y; });
       if ($('#closeRecipe')) $('#closeRecipe').onclick = () => { OPEN.recipe = null; OPEN.serves = null; renderPanel(); };
       if ($('#addRecipe')) $('#addRecipe').onclick = () => {

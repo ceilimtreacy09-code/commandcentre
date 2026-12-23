@@ -779,3 +779,11 @@ body.shomeon.shomeon .panel{overflow:auto}
 #nright{height:40px;align-items:center;align-self:center}
 #nright .nseg{margin:0}
 .themesw{align-self:center}
+.hprow{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);text-align:left}
+.hprow span:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hprow b{font-weight:600;font-size:15.5px}
+.hprow small{color:var(--muted);font-size:13.5px}
+.hprow .num{flex:none;font-size:13px;color:var(--muted);text-align:right;max-width:46%}
+.hprow:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+@media(max-width:640px){.hprow{flex-direction:column;align-items:flex-start;gap:6px}.hprow .num{max-width:none;text-align:left}}
+.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
