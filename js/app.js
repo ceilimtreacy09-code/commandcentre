@@ -990,16 +990,23 @@ function simpleHome() {
       <h1 class="h2title">Take your time${W.cust.greet ? ', ' + esc(W.cust.greet) : ''}.<br>Choose what feels useful right now.</h1>
       <p class="h2sub">Nothing is required.</p>
       ${moodRow()}
+      <h2 class="h2sec"><span>Log how you are</span></h2>
       <div class="h2grid g3">
         ${card('data-fnew', 'clipboard-text', 'Log a flare-up', 'Record how you’re feeling')}
         ${card('data-enew', 'battery-medium', 'Log energy', 'Note your energy level')}
         ${card('data-wtab="meds"', 'pill', 'Medication log', 'Note what you’ve taken')}
+      </div>
+      <h2 class="h2sec"><span>Look after yourself</span></h2>
+      <div class="h2grid g3">
         ${card('data-wtab="garden"', 'wind', 'Breathe', 'A slow breathing guide')}
-        ${card('data-wmeals', 'bowl-steam', 'Easy meals', 'Ten easy meals, with recipes')}
-        ${card('data-gpopen', 'file-text', 'View your summary', 'For discussion with your GP')}
         ${card('data-wtab="water"', 'drop-half', 'Water', waterToday() ? `${waterToday()} ml today` : 'A sip at a time')}
+        ${card('data-wmeals', 'bowl-steam', 'Easy meals', 'Ten easy meals, with recipes')}
+      </div>
+      <h2 class="h2sec"><span>Plan and share</span></h2>
+      <div class="h2grid g3">
         ${card('data-wtab="plan"', 'lifebuoy', 'Bad day plan', planHas() ? 'Ready for a hard day' : 'Write it on a good day')}
         ${card('data-wtab="journal"', 'microphone', 'Journal', 'Write, or say it out loud')}
+        ${card('data-gpopen', 'file-text', 'GP summary', 'A page to share with your GP')}
       </div>
       <p class="h2flare">${W.flare ? 'Flare mode is on. Rest is part of the plan. ' : ''}<button class="linkbtn" data-flarequick>${W.flare ? 'Turn off flare mode' : 'Having a harder day? Turn on flare mode'}</button></p>
     </div>
