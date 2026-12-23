@@ -787,3 +787,30 @@ body.shomeon.shomeon .panel{overflow:auto}
 .hprow:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
 @media(max-width:640px){.hprow{flex-direction:column;align-items:flex-start;gap:6px}.hprow .num{max-width:none;text-align:left}}
 .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+/* Wellness sidebar, tidied: description only under the room you're in; quiet flare row; Simple view + Settings side by side */
+body.retreat .wside{padding:18px 12px 14px}
+.wside .sg{padding:16px 12px 6px}
+.wside nav button{padding:7px 12px;min-height:38px}
+.wside nav button small{font-size:12px}
+.sfoot{gap:6px}
+.wside .sfoot button.sflare{border:1px solid var(--line);justify-content:flex-start}
+.wside .sfoot button.sflare.on{background:none;color:var(--fg);border-color:var(--acc-fill);box-shadow:none}
+.sflare .sdot{width:8px;height:8px;border-radius:50%;background:var(--acc-fill);margin-left:auto;flex:none}
+.sfoot .srow{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sfoot .srow button{padding:8px 10px;gap:8px}
+/* one-tap day check-in */
+.mood{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+.mood .mq{font-size:13.5px;color:var(--muted);margin-right:4px}
+.mood .mq.sub{margin:0 0 0 4px;font-size:12.5px}
+.mood button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--fg);font-size:14px}
+.mood button i{font-size:22px}
+.mood button[aria-pressed="true"]{border-color:var(--acc-fill);background:color-mix(in srgb,var(--acc-fill) 14%,transparent)}
+.welcome .mood{margin:12px 0 0}
+.apform{display:grid;grid-template-columns:1.4fr 1fr .8fr auto;gap:8px}
+@media(max-width:640px){.apform{grid-template-columns:1fr 1fr}.apform #apWho{grid-column:1/-1}}
+.vlist{margin-top:12px}
+.vlist li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.vlist audio{grid-column:1/-1;width:100%;height:40px}
+/* bigger text, Wellness only */
+html.bigtext body.wellmode :is(#panel,#whome){zoom:1.15}
+@media(max-width:640px){.mood .mq:first-child{width:100%}.mood button{flex:1;justify-content:center;padding:8px 10px}}
