@@ -2006,7 +2006,7 @@ function chooser() {
 
 /* Boot */
 applyTheme();
-const hash = location.hash.slice(1); if (hash === 'wellness' || hash === 'wellbeing') S.mode = 'wellness'; else if (ROOMS.some(r => r.id === hash)) { room = hash; S.mode = 'command'; }
+const hash = location.hash.slice(1); if (hash === 'wellness' || hash === 'wellbeing') S.mode = 'wellness'; else if (ROOMS.some(r => r.id === hash)) { room = hash; S.mode = 'command'; CHOME = false; }
 /* plan access, set by js/access.js: 'command', 'wellness' or 'combined' */
 if (ACC !== 'combined') { S.mode = ACC; S.chosen = true; document.querySelectorAll('.modeseg').forEach(e => e.hidden = true); if (ACC === 'command' && room === 'wellbeing') room = 'gym'; }
 if (WELL()) { room = 'wellbeing'; document.body.classList.add('wellmode'); TAB.well = W.cust.start || 'home'; }
