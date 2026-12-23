@@ -87,6 +87,7 @@ p{margin:0}
 .bill button{height:44px;min-width:180px;padding:0 24px;border:0;border-radius:999px;background:none;color:var(--fg);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .25s var(--ease),color .25s var(--ease)}
 .bill button[aria-pressed="true"]{background:var(--cream);color:var(--ink);font-weight:500}
 .bill{border-color:var(--goldline)!important}
+@media(max-width:560px){.bill{display:flex;flex-wrap:wrap;justify-content:center;border-radius:18px;max-width:100%}.bill button{flex:1 1 45%}}
 .save{font-size:13px;font-weight:500;padding:4px 11px;border-radius:999px;background:var(--cream);color:var(--ink);letter-spacing:.02em}
 @media(max-width:560px){.bill button{min-width:0;padding:0 18px}.head{padding:48px 0 40px}.head p.sub{font-size:17px}}
 </style>

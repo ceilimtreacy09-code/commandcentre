@@ -890,28 +890,32 @@ document.addEventListener('input', e => {
 /* ================= Simple view home and first-time introduction ================= */
 const WROOMICON = { today: 'leaf', energy: 'bed', movement: 'person-simple-tai-chi', nourish: 'bowl-steam', meds: 'chats-circle', garden: 'plant' };
 const WEXTRAICON = { cycle: 'drop', journal: 'notebook', insights: 'chart-line', pamper: 'flower', notes: 'note-pencil', privacy: 'gear-six' };
+/* Expandable section: keeps long pages calm. Open/closed is remembered while you use the app. */
+const SECDEF = { look: 1, meds: 1 };
+const xsec = (key, title, sub, inner) => { const open = OPEN.sg && key in OPEN.sg ? OPEN.sg[key] : !!SECDEF[key];
+  return `<details class="sgrp" data-sgrp="${key}" ${open ? 'open' : ''}><summary><span><b>${title}</b><small>${sub}</small></span><i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sgb">${inner}</div></details>`; };
+document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('sgrp')) (OPEN.sg || (OPEN.sg = {}))[d.dataset.sgrp] = d.open; }, true);
 function simpleHome() {
-  const card = (attr, icon, title, desc) => `<button class="hcard well" ${attr}><span class="hic"><i class="ph-light ph-${icon}" aria-hidden="true"></i></span><span class="htx"><b>${title}</b><small>${desc}</small></span><i class="ph-light ph-caret-right hgo" aria-hidden="true"></i></button>`;
-  const shown = WLIST.filter(([id]) => !W.cust.hidden.includes(id)), main = shown.filter(([id]) => WROOMICON[id]), more = shown.filter(([id]) => !WROOMICON[id]);
-  return `<div class="shome wel">
-    <div class="shead"><p class="kick">The Wellness Centre · Simple view</p><h1>Take your time${W.cust.greet ? ', ' + esc(W.cust.greet) : ''}.</h1><p class="ssub">Choose what feels useful right now.</p><p class="snote">Nothing is required.</p></div>
-    <div class="sbody">
-      <div class="smain"><div class="hgrid hg3">
-        ${card('data-fnew', 'wave-sine', 'Log a flare-up', 'Record how you’re feeling')}
-        ${card('data-enew', 'lightning', 'Log energy', 'Note your energy level')}
+  const card = (attr, icon, title, desc) => `<button class="h2card" ${attr}><i class="ph-light ph-${icon} h2ic" aria-hidden="true"></i><span class="h2tx"><b>${title}</b><small>${desc}</small></span></button>`;
+  const main = WLIST.filter(([id]) => WROOMICON[id] && !W.cust.hidden.includes(id));
+  return `<div class="home2 wel">
+    <div class="h2main">
+      <p class="h2kick">The Wellness Centre · Simple view</p>
+      <h1 class="h2title">Take your time${W.cust.greet ? ', ' + esc(W.cust.greet) : ''}.<br>Choose what feels useful right now.</h1>
+      <p class="h2sub">Nothing is required.</p>
+      <div class="h2grid g3">
+        ${card('data-fnew', 'clipboard-text', 'Log a flare-up', 'Record how you’re feeling')}
+        ${card('data-enew', 'battery-medium', 'Log energy', 'Note your energy level')}
         ${card('data-wtab="meds"', 'pill', 'Medication log', 'Note what you’ve taken')}
         ${card('data-wtab="garden"', 'wind', 'Breathe', 'A slow breathing guide')}
         ${card('data-wmeals', 'bowl-steam', 'Easy meals', 'Ten easy meals, with recipes')}
-        ${card('data-gpopen', 'chart-bar', 'View your summary', 'For discussion with your GP')}
+        ${card('data-gpopen', 'file-text', 'View your summary', 'For discussion with your GP')}
       </div>
-      <p class="sflare">${W.flare ? 'Flare mode is on. Rest is part of the plan.' : 'Having a harder day?'} <button class="linkbtn" data-flarequick>${W.flare ? 'Turn off flare mode' : 'Turn on flare mode'}</button></p></div>
-      <figure class="sphoto"><img src="images/site/simple-wellness.webp" alt="A soft armchair by a sunny window with plants and a mug" width="454" height="570"></figure>
+      <p class="h2flare">${W.flare ? 'Flare mode is on. Rest is part of the plan. ' : ''}<button class="linkbtn" data-flarequick>${W.flare ? 'Turn off flare mode' : 'Having a harder day? Turn on flare mode'}</button></p>
     </div>
-    <div class="srhead"><h2>The Wellness Centre Rooms</h2><p>Gentle spaces for different aspects of your wellbeing.</p></div>
-    <ul class="srooms">${main.map(([id, name]) => `<li><button data-wtab="${id}"><i class="ph-light ph-${WROOMICON[id]}" aria-hidden="true"></i><span>${name}</span></button></li>`).join('')}</ul>
-    <ul class="sextra">${more.map(([id, name]) => `<li><button data-wtab="${id}"><i class="ph-light ph-${WEXTRAICON[id] || 'circle'}" aria-hidden="true"></i><span><b>${name}</b><small>${WDESC[id]}</small></span></button></li>`).join('')}
-      <li><button data-layout><i class="ph-light ph-squares-four" aria-hidden="true"></i><span><b>Retreat view</b><small>Every space, with pictures</small></span></button></li></ul>
-    <p class="smore"><button class="linkbtn" data-intro>What is this place?</button></p>
+    <figure class="h2photo"><img src="images/site/simple-wellness.webp" alt="A soft armchair by a sunny window with plants and a mug" width="454" height="570"></figure>
+    <nav class="h2strip" aria-label="Wellness rooms">${main.map(([id, name]) => `<button data-wtab="${id}"><i class="ph-light ph-${WROOMICON[id]}" aria-hidden="true"></i><span>${name.replace(' Room', '')}</span></button>`).join('')}</nav>
+    <p class="h2foot">Saved on this device only · <button class="linkbtn" data-corner="exportBtn">Export</button> · <button class="linkbtn" data-corner="importBtn">Import</button> · <a href="signout.html">Sign out</a></p>
   </div>`;
 }
 function wIntro() {
@@ -1047,19 +1051,19 @@ const WV = {
   meds() {
     if (OPEN.gp) return gpPreview();
     const tk = W.taken[K] || [];
-    return block('Medication', `<p class="sub" style="margin-bottom:10px">A personal log of what your doctor has prescribed. This app never suggests doses or changes.</p>
+    return xsec('meds', 'Medication', 'What you take, your treatment history and side effects', block('Medication', `<p class="sub" style="margin-bottom:10px">A personal log of what your doctor has prescribed. This app never suggests doses or changes.</p>
         <ul>${W.meds.filter(m => !m.end).map(m => { const due = m.time && !tk.includes(m.id) && m.time <= nowHM();
           return `<li class="row"><button class="check ${tk.includes(m.id) ? 'done' : ''}" data-med="${m.id}" style="padding:0;border:0;width:auto"><span class="box">${TICK}</span><span class="t">${esc(m.name)}</span></button><span class="r num">${due ? '<span class="duetag">Due</span>' : ''}<span>${esc(m.time || '')}</span><button class="tbtn" data-stopmed="${m.id}">Stopped</button></span></li>`; }).join('') || empty('No medications added.')}</ul>
         <p class="sub" style="margin-top:8px">Times show as “Due” here once they pass. Browsers can’t send reminders when the app is closed, so keep your phone alarms too.</p>
         <div class="three" style="margin-top:10px"><input class="field" id="mdName" placeholder="Name, as prescribed"><input class="field num" id="mdTime" type="time"><button class="btn line" id="mdAdd">Add</button></div>`) +
       block('Treatment history', `<ul>${[...W.meds].sort((a, b) => (b.start || '').localeCompare(a.start || '')).map(m => `<li class="row"><span>${esc(m.name)}</span><span class="r num"><span>${m.start ? shortDate(m.start) : '—'} – ${m.end ? shortDate(m.end) : 'now'}</span>${del('med', m.id)}</span></li>`).join('') || empty('Medications you add and stop are kept here.')}</ul>`) +
       block('Side effects I’ve noticed', `<ul>${W.side.slice(-5).reverse().map(s => `<li class="row"><span>${esc(s.text)}</span><span class="r num"><span>${shortDate(s.day)}</span>${del('side', s.id)}</span></li>`).join('') || empty('Nothing noted.')}</ul>
-        <div class="two" style="margin-top:8px"><input class="field" id="seNew" placeholder="What did you notice?"><button class="btn line" id="seAdd">Note it</button></div>`) +
-      block('Appointments', `<ul>${[...W.appts].sort((a, b) => a.date.localeCompare(b.date)).map(a => `<li class="row"><span>${esc(a.who)}</span><span class="r num"><span>${shortDate(a.date)}</span>${del('appt', a.id)}</span></li>`).join('') || empty('No appointments.')}</ul>
+        <div class="two" style="margin-top:8px"><input class="field" id="seNew" placeholder="What did you notice?"><button class="btn line" id="seAdd">Note it</button></div>`) + '') +
+      xsec('appts', 'Appointments and questions', 'Upcoming visits and what you want to ask', block('Appointments', `<ul>${[...W.appts].sort((a, b) => a.date.localeCompare(b.date)).map(a => `<li class="row"><span>${esc(a.who)}</span><span class="r num"><span>${shortDate(a.date)}</span>${del('appt', a.id)}</span></li>`).join('') || empty('No appointments.')}</ul>
         <div class="three" style="margin-top:8px"><input class="field" id="apWho" placeholder="Who / where"><input class="field num" id="apDate" type="date"><button class="btn line" id="apAdd">Add</button></div>`) +
       block('Questions for my doctor', `<ul>${W.questions.map(q => `<li class="row"><span>${esc(q.text)}</span><span class="r">${del('question', q.id)}</span></li>`).join('') || empty('Write questions down as they come up.')}</ul>
-        <div class="two" style="margin-top:8px"><input class="field" id="qNew" placeholder="Add a question"><button class="btn line" id="qAdd">Add</button></div>`) +
-      block('GP summary', `<p class="sub" style="margin-bottom:10px">A one-page overview of your flare-up log for a day, week, month or year. Preview it, then download a PDF to share yourself.</p><button class="btn" data-gpopen>Preview GP summary</button>`);
+        <div class="two" style="margin-top:8px"><input class="field" id="qNew" placeholder="Add a question"><button class="btn line" id="qAdd">Add</button></div>`) + '') +
+      xsec('gpsum', 'GP summary', 'A one-page overview you can download and share', block('GP summary', `<p class="sub" style="margin-bottom:10px">A one-page overview of your flare-up log for a day, week, month or year. Preview it, then download a PDF to share yourself.</p><button class="btn" data-gpopen>Preview GP summary</button>`));
   },
   garden() {
     return `<div class="block"><div class="breath" id="breath"><div class="orb"></div><div class="bt" id="bt">Box breathing · 4 in, 4 hold, 4 out, 4 hold</div></div>
@@ -1119,30 +1123,27 @@ const WV = {
   },
   privacy() {
     const SP = WLIST.filter(x => x[0] !== 'privacy');
-    return block('Make it yours', `<div class="gap">
-        <div class="trow" style="grid-template-columns:1fr minmax(0,280px)"><label for="cGreet">Your name, for the welcome</label><div class="two" style="grid-template-columns:1fr auto"><input class="field" id="cGreet" maxlength="24" placeholder="Optional" value="${esc(W.cust.greet)}"><button class="btn line" id="cGreetSave">Save</button></div></div>
+    return `<p class="sub sintro">Everything here is optional. Open a section to change it.</p>` + `<details class="sgrp" data-sgrp="look" ${(OPEN.sg && 'look' in OPEN.sg ? OPEN.sg.look : true) ? 'open' : ''}><summary><span><b>Look and feel</b><small>Your name, font, background, brightness and motion</small></span><i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sgb"><div class="gap"><div class="trow" style="grid-template-columns:1fr minmax(0,280px)"><label for="cGreet">Your name, for the welcome</label><div class="two" style="grid-template-columns:1fr auto"><input class="field" id="cGreet" maxlength="24" placeholder="Optional" value="${esc(W.cust.greet)}"><button class="btn line" id="cGreetSave">Save</button></div></div>
         <div><div class="sub" style="margin:6px 0 10px">Font</div><div class="chips" role="group" aria-label="Font">${Object.entries(WFONTS).map(([k, f]) => `<button class="chip" data-wfont="${k}" aria-pressed="${(W.cust.font || 'geist') === k}" style="font-family:${f[1]}">${f[0]}</button>`).join('')}</div></div>
         <div><div class="sub" style="margin:6px 0 10px">Background</div><div class="chips" role="group" aria-label="Background">${Object.entries(WBGS).map(([k, b]) => `<button class="chip bgchip" data-wbg="${k}" aria-pressed="${(W.cust.bg || 'default') === k}"><span class="sw" style="background:${b[1] || 'var(--bg)'}"></span>${b[0]}</button>`).join('')}<button class="chip bgchip" data-wbgphoto aria-pressed="${W.cust.bg === 'photo'}"><i class="ph-light ph-image" aria-hidden="true"></i>Your picture</button></div>
           <input type="file" id="wbgFile" accept="image/*" hidden>
           ${W.cust.bg === 'photo' ? `<div class="chips" role="group" aria-label="Picture strength" style="margin-top:12px"><span class="sub" style="align-self:center;margin-right:4px">Picture</span>${[['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']].map(([k, l]) => `<button class="chip" data-wbgs="${k}" aria-pressed="${(W.cust.bgs || 'medium') === k}">${l}</button>`).join('')}<button class="chip" data-wbgchange>Change picture</button><button class="chip" data-wbgdel>Remove</button></div>` : ''}
-          <p class="sub" style="margin-top:8px">Your picture stays on this device only. It isn’t included in Export.</p></div>
-        <label class="trow" style="grid-template-columns:1fr 200px"><span>Open on</span><select class="field" id="cStart">${[['home', 'Home'], ...SP.map(x => [x[0], `${x[1]} · ${WDESC[x[0]]}`])].map(([v, l]) => `<option value="${v}" ${W.cust.start === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <p class="sub" style="margin-top:8px">Your picture stays on this device only. It isn’t included in Export.</p></div></div><div class="gap" style="margin-top:16px">${toggle('noScoreT', 'Turn off scores and room lights everywhere', W.noScore)}
+        ${toggle('calmT', 'Reduce motion across the app', W.calm)}
+        <div><div class="sub" style="margin-bottom:10px">Screen brightness</div><div class="seg" id="softSeg">${['Normal', 'Softer', 'Softest'].map((t, i) => `<button type="button" data-soft="${i}" aria-pressed="${(W.soft || 0) === i}">${t}</button>`).join('')}</div></div></div>
+</div></details><details class="sgrp" data-sgrp="home" ${OPEN.sg && OPEN.sg['home'] ? 'open' : ''}><summary><span><b>Home and spaces</b><small>Where the Wellness Centre opens, which spaces show, home shortcuts</small></span><i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sgb"><div class="gap"><label class="trow" style="grid-template-columns:1fr 200px"><span>Open on</span><select class="field" id="cStart">${[['home', 'Home'], ...SP.map(x => [x[0], `${x[1]} · ${WDESC[x[0]]}`])].map(([v, l]) => `<option value="${v}" ${W.cust.start === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <div><div class="sub" style="margin:6px 0 10px">Spaces to show</div><div class="chips">${SP.map(([id, l]) => `<button class="chip" data-hide="${id}" aria-pressed="${!W.cust.hidden.includes(id)}">${l}</button>`).join('')}</div></div>
-        <div><div class="sub" style="margin:6px 0 10px">Home shortcuts · pick up to five</div><div class="chips">${Object.entries(TILES).map(([k, t]) => `<button class="chip" data-tile="${k}" aria-pressed="${W.cust.tiles.includes(k)}">${t[1]}</button>`).join('')}</div></div></div>`) +
-      `<div class="block backups" id="backups"><div class="bh"><h2>Your records and backups</h2></div>
+        <div><div class="sub" style="margin:6px 0 10px">Home shortcuts · pick up to five</div><div class="chips">${Object.entries(TILES).map(([k, t]) => `<button class="chip" data-tile="${k}" aria-pressed="${W.cust.tiles.includes(k)}">${t[1]}</button>`).join('')}</div></div>
+${toggle('simpleT', 'Simple layout (no hall, rooms along the bottom)', W.simple)}</div></div></details><details class="sgrp" data-sgrp="records" ${OPEN.sg && OPEN.sg['records'] ? 'open' : ''}><summary><span><b>Your records and backups</b><small>Export, restore or copy your records</small></span><i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sgb"><div class="backups" id="backups">
         <p>Your records are saved in this web browser, on this device, for your account. They aren’t uploaded or synced anywhere.</p>
         <p><b>They can be lost</b> if you clear your browser’s data or history, use a private window, or switch to another phone, computer or browser.</p>
         <p><b>To keep a backup:</b> choose <b>Export a backup</b>. A file downloads to this device. Keep it somewhere private, because it contains your health notes.</p>
         <p><b>To restore:</b> choose <b>Restore from a backup</b> and pick that file. You’ll be asked before it replaces what’s here.</p>
         <div class="two" style="margin-top:12px"><button class="btn" data-backup="export">Export a backup</button><button class="btn line" data-backup="import">Restore from a backup</button></div>
         <p class="fhint">The same options are always in the bottom corner: Export · Import. <button class="link" data-intro>Show the introduction again</button></p></div>
-      <div class="block"><p class="sub">Your wellbeing records are stored only in this browser on this device. They are never sent, sold or used for advertising. Command Centre does not diagnose, prescribe or treat any condition. Talk to your doctor about your health.</p></div>
-      <div class="block gap">${toggle('noScoreT', 'Turn off scores and room lights everywhere', W.noScore)}
-        ${toggle('calmT', 'Reduce motion across the app', W.calm)}
-        ${toggle('simpleT', 'Simple layout (no hall, rooms along the bottom)', W.simple)}
-        <div><div class="sub" style="margin-bottom:10px">Screen brightness</div><div class="seg" id="softSeg">${['Normal', 'Softer', 'Softest'].map((t, i) => `<button type="button" data-soft="${i}" aria-pressed="${(W.soft || 0) === i}">${t}</button>`).join('')}</div></div></div>
-      <div class="block gap"><button class="btn line" id="wExport">Copy my wellbeing data</button><textarea class="field area" id="wJson" readonly hidden></textarea></div>
-      <div class="block"><button class="btn line" id="wDel" style="color:var(--fg)">Permanently delete wellbeing data</button><div id="wDelC" hidden style="margin-top:10px"><p class="sub">This can’t be undone. Export first if you want a copy.</p><button class="btn" id="wDelYes" style="margin-top:8px">Yes, delete everything in this room</button></div></div>`;
+<div class="gap" style="margin-top:16px"><button class="btn line" id="wExport">Copy my wellbeing data</button><textarea class="field area" id="wJson" readonly hidden></textarea></div>
+</div></details><details class="sgrp" data-sgrp="privacy" ${OPEN.sg && OPEN.sg['privacy'] ? 'open' : ''}><summary><span><b>Privacy</b><small>What happens to your data, and deleting it</small></span><i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sgb"><div><p class="sub">Your wellbeing records are stored only in this browser on this device. They are never sent, sold or used for advertising. Command Centre does not diagnose, prescribe or treat any condition. Talk to your doctor about your health.</p></div>
+<div style="margin-top:16px"><button class="btn line" id="wDel" style="color:var(--fg)">Permanently delete wellbeing data</button><div id="wDelC" hidden style="margin-top:10px"><p class="sub">This can’t be undone. Export first if you want a copy.</p><button class="btn" id="wDelYes" style="margin-top:8px">Yes, delete everything in this room</button></div></div></div></details>`;
   }
 };
 
@@ -1323,18 +1324,18 @@ V.wellbeing = {
       $('#cGreet').onkeydown = e => { if (e.key === 'Enter') saveName(); };
       on('#cGreetSave', saveName);
       $$('[data-wfont]').forEach(b => b.onclick = () => { W.cust.font = b.dataset.wfont; applyLook(); commit('Font changed'); renderPanel(); });
-      $$('[data-wbg]').forEach(b => b.onclick = () => { W.cust.bg = b.dataset.wbg; applyLook(); commit('Background changed'); renderPanel(); });
+      $$('button[data-wbg]').forEach(b => b.onclick = () => { W.cust.bg = b.dataset.wbg; applyLook(); commit('Background changed'); renderPanel(); });
       const pickPhoto = () => $('#wbgFile').click();
       on('[data-wbgphoto]', async () => { if (await bgGet()) { W.cust.bg = 'photo'; applyLook(); commit('Your picture is on'); renderPanel(); } else pickPhoto(); });
       on('[data-wbgchange]', pickPhoto);
       $('#wbgFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!f.type.startsWith('image/')) return toast('That isn’t a picture');
         try { await bgPut(await shrinkImage(f)); W.cust.bg = 'photo'; applyLook(); commit('Your picture is on'); renderPanel(); } catch { toast('Couldn’t use that picture. Try another one.'); } };
-      $$('[data-wbgs]').forEach(b => b.onclick = () => { W.cust.bgs = b.dataset.wbgs; applyLook(); save(); renderPanel(); });
+      $$('button[data-wbgs]').forEach(b => b.onclick = () => { W.cust.bgs = b.dataset.wbgs; applyLook(); save(); renderPanel(); });
       on('[data-wbgdel]', async () => { await bgDel(); W.cust.bg = 'default'; applyLook(); commit('Picture removed'); renderPanel(); });
       $('#cStart').onchange = e => { W.cust.start = e.target.value; commit('Saved'); };
       on('#simpleT', () => { W.simple = !W.simple; commit(); renderStage(); renderPanel(); renderDock(); });
       on('#calmT', () => { W.calm = !W.calm; applyComfort(); commit(); renderPanel(); });
-      $$('[data-soft]').forEach(b => b.onclick = () => { W.soft = +b.dataset.soft; applyComfort(); commit(); renderPanel(); });
+      $$('button[data-soft]').forEach(b => b.onclick = () => { W.soft = +b.dataset.soft; applyComfort(); commit(); renderPanel(); });
       on('#wExport', () => { const ta = $('#wJson'); ta.hidden = false; ta.value = JSON.stringify(W, null, 2); ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => {}); } catch {} });
       on('#wDel', () => { $('#wDelC').hidden = false; });
       on('#wDelYes', () => { Object.keys(W).forEach(k => delete W[k]); Object.assign(W, WDEF()); document.body.classList.remove('flare'); TAB.well = 'today'; commit('Wellbeing data deleted'); renderPanel(); });
@@ -1455,7 +1456,7 @@ function navParts() {
 function renderSnav() {
   const n = $('#snav'), r = $('#nright'), m = $('#mnavp'); if (!n) return;
   const p = navParts();
-  const menu = (label, items) => `<details class="sdd"><summary>${label}<i class="ph-light ph-caret-down" aria-hidden="true"></i></summary><div class="sdm" role="menu">${items.join('')}</div></details>`;
+  const menu = (label, items) => `<details class="sdd"><summary>${label}</summary><div class="sdm" role="menu">${items.join('')}</div></details>`;
   n.innerHTML = `<button class="sni${p.atHome ? ' on' : ''}" ${p.homeAttr}${p.atHome ? ' aria-current="page"' : ''}>Home</button>` + menu('Logs', p.logs) + menu('Rooms', p.rooms) +
     (p.centre ? `<span class="sdiv" aria-hidden="true"></span>${p.centre}` : '');
   if (r) r.innerHTML = p.view;
@@ -1468,26 +1469,31 @@ function renderSnav() {
 }
 document.addEventListener('click', e => { document.querySelectorAll('.sdd[open],.mnav[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('[role=menuitem],.mi,.nseg button')) d.open = false; }); });
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-corner],[data-view],[data-wmeals]')) document.querySelectorAll('.sdd[open],.mnav[open]').forEach(d => d.open = false);   // menus close when an action is picked
   const cb = e.target.closest('[data-corner]'); if (cb) { document.getElementById(cb.dataset.corner)?.click(); return; }
   const v = e.target.closest('[data-view]'), ml = e.target.closest('[data-wmeals]');
   if (v) { const want = v.dataset.view === 'simple', now = WELL() ? WSIMPLE() : CSIMPLE(); if (want !== now) document.querySelector('#layoutBtn')?.click(); else renderStage(); return; }
-  if (ml) { e.stopPropagation(); WSPOT = null; TAB.well = 'nourish'; TAB.nourish = 'meals'; OPEN.meal = null; OPEN.gp = false; renderStage(); renderPanel(); renderDock(); }
+  if (ml) { e.stopPropagation(); wPush(); WSLIDE = 'fwd'; WSPOT = null; TAB.well = 'nourish'; TAB.nourish = 'meals'; OPEN.meal = null; OPEN.gp = false; renderStage(); renderPanel(); renderDock(); }
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sdd[open],.mnav[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 function cSimpleHome() {
   const done = ROOMS.filter(r => HANDLED[r.id] && HANDLED[r.id]()).length;
-  const card = ([r, sp, ic, title, desc]) => `<button class="hcard" data-cgo="${r}:${sp}"><span class="hic"><i class="ph-light ph-${ic}" aria-hidden="true"></i></span><span class="htx"><b>${title}</b><small>${desc}</small></span></button>`;
-  return `<div class="shome cmd">
-    <div class="shead"><p class="kick">Command Centre · Simple view</p><h1>Get started.</h1><p class="ssub">Choose one thing to do.</p></div>
-    <div class="sbody">
-      <div class="smain"><p class="sgl">Body</p><div class="hgrid hg2">${CACTS.filter(c => ['island', 'glass', 'bench', 'clock'].includes(c[1])).map(card).join('')}</div>
-        <p class="sgl">Mind &amp; money</p><div class="hgrid hg3c">${CACTS.filter(c => ['laptop', 'jnote', 'keys'].includes(c[1])).map(card).join('')}</div>
-        <p class="sprog">${done} of ${ROOMS.length} rooms handled today.</p>
-        <div class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="${ROOMS.length}" aria-valuenow="${done}" aria-label="Rooms handled today"><span style="width:${Math.round(done / ROOMS.length * 100)}%"></span></div></div>
-      <figure class="sphoto"><img src="images/site/simple-command.webp" alt="A quiet desk by a window with a plant, a mug and a notebook" width="427" height="467"></figure>
+  const card = ([r, sp, ic, title, desc], small) => `<button class="h2card row${small ? ' sm' : ''}" data-cgo="${r}:${sp}"><i class="ph-light ph-${ic} h2ic" aria-hidden="true"></i><span class="h2tx"><b>${title}</b>${small ? '' : `<small>${desc}</small>`}</span></button>`;
+  const pick = ids => CACTS.filter(c => ids.includes(c[1]));
+  return `<div class="home2 cmd">
+    <div class="h2main">
+      <p class="h2kick">Command Centre · Simple view</p>
+      <h1 class="h2title">Get started.</h1>
+      <p class="h2sub">Choose one thing to do.</p>
+      <div class="h2prog"><span class="num">${done} of ${ROOMS.length}</span> rooms handled today<span class="h2bar" role="progressbar" aria-label="Rooms handled today" aria-valuemin="0" aria-valuemax="${ROOMS.length}" aria-valuenow="${done}"><i style="width:${Math.round(done / ROOMS.length * 100)}%"></i></span></div>
+      <h2 class="h2sec"><span>Body</span></h2>
+      <div class="h2grid g2">${pick(['island', 'glass', 'bench', 'clock']).map(c => card(c)).join('')}</div>
+      <h2 class="h2sec"><span>Mind &amp; money</span></h2>
+      <div class="h2grid g3">${pick(['laptop', 'jnote', 'keys']).map(c => card(c, true)).join('')}</div>
     </div>
-    <ul class="srooms">${ROOMS.map(r => `<li><button data-cgo="${r.id}:"><img src="images/rooms/${r.id}-thumb.webp" width="56" height="56" alt=""><span>${r.name}</span></button></li>`).join('')}</ul>
-    <p class="smore">Want the rooms and pictures? <button class="linkbtn" data-layout>Switch to full view</button></p>
+    <figure class="h2photo"><img src="images/site/simple-command.webp" alt="A quiet desk by a window with a plant, a mug and a notebook" width="427" height="467"></figure>
+    <nav class="h2strip rooms" aria-label="All rooms"><span class="h2sl">All rooms</span>${ROOMS.map(r => `<button data-cgo="${r.id}:"><img src="images/rooms/${r.id}-thumb.webp" width="72" height="56" alt=""><span>${r.name}</span></button>`).join('')}</nav>
+    <p class="h2foot">Saved on this device only · <button class="linkbtn" data-corner="exportBtn">Export</button> · <button class="linkbtn" data-corner="importBtn">Import</button> · <a href="signout.html">Sign out</a></p>
   </div>`;
 }
 /* Back: every Wellness page and room keeps where you came from. Back closes an open form first, then goes to the last page. */
@@ -1496,7 +1502,11 @@ const wState = () => ({ tab: TAB.well || 'home', spot: WSPOT });
 function wPush() { if (!WELL()) return; const s = wState(), l = WHIST[WHIST.length - 1]; if (!l || l.tab !== s.tab || l.spot !== s.spot) WHIST.push(s); if (WHIST.length > 30) WHIST.shift(); }
 function wBack() {
   WSLIDE = 'back';
-  if (OPEN.flare || OPEN.energy || OPEN.gp || OPEN.meal || OPEN.note) { OPEN.flare = OPEN.energy = OPEN.gp = false; OPEN.meal = null; OPEN.note = null; renderPanel(); return; }
+  if (OPEN.flare || OPEN.energy || OPEN.gp || OPEN.meal || OPEN.note) {
+    OPEN.flare = OPEN.energy = OPEN.gp = false; OPEN.meal = null; OPEN.note = null;
+    const l = WHIST[WHIST.length - 1];   // opened straight from another page (e.g. Home): go back there, not to the room behind the form
+    if (!(l && l.tab !== (TAB.well || 'home'))) { renderPanel(); return; }
+  }
   if (WSPOT) { WSPOT = null; renderStage(); renderPanel(); return; }
   let p = WHIST.pop(); while (p && p.tab === (TAB.well || 'home') && !p.spot) p = WHIST.pop();
   TAB.well = p ? p.tab : 'home'; WSPOT = p ? p.spot : null; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock();
