@@ -1,5 +1,5 @@
 /* Legal and cookie pages. Same two colours, serif headings and Geist body as the homepage. */
-:root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ivory);--bg:var(--ink);--muted:color-mix(in srgb,var(--fg) 66%,var(--bg));--faint:color-mix(in srgb,var(--fg) 40%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;--mono:'Geist Mono Variable',ui-monospace,monospace;color-scheme:dark}
+:root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ivory);--bg:var(--ink);--muted:color-mix(in srgb,var(--fg) 72%,var(--bg));--faint:color-mix(in srgb,var(--fg) 64%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;--mono:'Geist Mono Variable',ui-monospace,monospace;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--faint)}

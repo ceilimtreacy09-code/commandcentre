@@ -2,8 +2,8 @@
   --ink:#171716; --paper:#ECE9E2; --plate:#EFE9E4;
   --fg:var(--paper); --bg:var(--ink);
   --surface:color-mix(in srgb,var(--bg) 93%,var(--fg));
-  --muted:color-mix(in srgb,var(--fg) 58%,var(--bg));
-  --faint:color-mix(in srgb,var(--fg) 34%,var(--bg));
+  --muted:color-mix(in srgb,var(--fg) 70%,var(--bg));
+  --faint:color-mix(in srgb,var(--fg) 63%,var(--bg));
   --line:color-mix(in srgb,var(--fg) 12%,var(--bg));
   --track:color-mix(in srgb,var(--fg) 9%,var(--bg));
   --font:'Geist Variable',ui-sans-serif,system-ui,sans-serif;
@@ -422,7 +422,7 @@ dialog.ask p{margin:0 0 24px;color:var(--muted);line-height:1.55}
 
 /* ---------- Wellness readability (Dec 2026) ----------
    Stronger greys and larger secondary text inside the Wellness Centre only; same two colours. */
-body.wellmode{--muted:color-mix(in srgb,var(--fg) 74%,var(--bg));--faint:color-mix(in srgb,var(--fg) 60%,var(--bg))}
+body.wellmode{--muted:color-mix(in srgb,var(--fg) 78%,var(--bg));--faint:color-mix(in srgb,var(--fg) 68%,var(--bg))}
 body.wellmode .panel{font-size:15px}
 body.wellmode .panel .sub,body.wellmode .fhint{font-size:14.5px;line-height:1.5}
 body.wellmode .lbl{font-size:12px}
@@ -677,8 +677,8 @@ html[data-wbg=photo] body.wellmode .top{background:var(--bg)}
 /* ===== Redesign (Dec 2026, branch redesign-review): founder's mockups. Serif display type, brass (Command) and sage (Wellness).
    Scoped to the top bar and the two Simple homes; everything below the top bar in Full view keeps its existing styles. ===== */
 :root{--serif:'Lora Variable',Georgia,'Times New Roman',serif}
-body{--acc-fill:#7C6846;--acc-ink:#C7AD7D}
-body.wellmode{--acc-fill:#5C7856;--acc-ink:#A2BF97}
+body{--acc-fill:#6E5B3C;--acc-ink:#C7AD7D}
+body.wellmode{--acc-fill:#4A6444;--acc-ink:#A2BF97}
 html[data-theme="light"] body{--acc-ink:#7A6440}
 html[data-theme="light"] body.wellmode{--acc-ink:#4E6B48}
 /* top bar */

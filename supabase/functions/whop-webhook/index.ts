@@ -8,7 +8,7 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 
 const enc = new TextEncoder();
 async function hmac(keyBytes: Uint8Array, msg: string) {
-  const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const key = await crypto.subtle.importKey('raw', keyBytes as BufferSource, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
   return btoa(String.fromCharCode(...sig));
 }
@@ -31,7 +31,7 @@ async function verified(req: Request, body: string) {
   return false;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('ok');
   const body = await req.text();
   if (!(await verified(req, body))) return new Response('unauthorised', { status: 401 });
@@ -53,8 +53,14 @@ Deno.serve(async (req) => {
   const { data: map } = await db.from('whop_plans').select('plan').eq('whop_plan_id', planId).maybeSingle();
   const { data: cur } = await db.from('memberships').select('plan,note').eq('email', email).maybeSingle();
   if (cur?.note === 'founder') return new Response('founder, unchanged');
-  const plan = map?.plan ?? cur?.plan ?? 'combined';
-  const { error } = await db.from('memberships').upsert({ email, plan, status: active ? 'active' : 'inactive', whop_membership_id: d.id ?? null, whop_plan_id: planId || null, updated_at: new Date().toISOString() });
+  // A Whop plan we don't know is never turned into access: it used to default to Combined, which would give
+  // a Command-only or Wellness-only buyer both centres. Unknown plans are saved inactive and flagged for the founder.
+  const plan = map?.plan ?? cur?.plan ?? null;
+  const unmapped = !map?.plan && planId !== '';
+  const row: Record<string, unknown> = { email, plan: plan ?? 'command', status: active && plan ? 'active' : 'inactive', whop_membership_id: d.id ?? null, whop_plan_id: planId || null, updated_at: new Date().toISOString() };
+  if (!plan) row.note = `needs plan: Whop plan ${planId || '(none)'} is not in whop_plans`;
+  const { error } = await db.from('memberships').upsert(row);
+  if (unmapped) console.warn('whop-webhook: unmapped plan', planId);
   if (error) return new Response(error.message, { status: 500 });
   return new Response('ok');
 });

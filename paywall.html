@@ -18,8 +18,8 @@
 :root{
   --ink:#171716;--ivory:#ECE9E2;
   --fg:var(--ivory);--bg:var(--ink);
-  --muted:color-mix(in srgb,var(--fg) 66%,var(--bg));
-  --faint:color-mix(in srgb,var(--fg) 42%,var(--bg));
+  --muted:color-mix(in srgb,var(--fg) 72%,var(--bg));
+  --faint:color-mix(in srgb,var(--fg) 64%,var(--bg));
   --line:color-mix(in srgb,var(--fg) 15%,var(--bg));
   --card:color-mix(in srgb,var(--bg) 92%,var(--fg));
   --serif:'Instrument Serif',Georgia,serif;
@@ -46,8 +46,6 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:760px){.wrap{padding:0 20px}}
 </style>
-</head>
-<body>
 
 <style>
 .backdrop{position:absolute;inset:0 0 auto 0;height:1100px;z-index:-1;overflow:hidden}
@@ -72,13 +70,6 @@ p{margin:0}
 @media(max-width:600px){.ghostbtn{display:none}}
 @media(max-width:480px){.brand span{font-size:15px;letter-spacing:.1em}.brand img{width:30px;height:30px}.brand{gap:10px}.cta{padding:0 16px;height:40px}}
 </style>
-<div class="backdrop" aria-hidden="true"><img src="images/site/wellbeing-entry.webp" alt=""></div>
-<header class="nav"><div class="wrap">
-  <a class="brand" href="index.html"><img src="images/brand/cc-icon.webp" alt=""><span>Command Centre</span></a>
-  <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="index.html#residence">Command Centre</a><a href="wellness.html">Wellness Centre</a><a href="paywall.html" aria-current="page">Membership</a><a href="index.html#about">About</a></nav>
-  <div class="acts"><a class="ghostbtn" href="signin.html">Sign In</a><a class="cta" href="#plans">Get Started</a></div>
-</div></header>
-
 <style>
 .head{text-align:center;padding:30px 0 44px}
 .head h1{font:400 clamp(46px,5.4vw,72px)/1 var(--serif);margin:10px 0 14px;letter-spacing:-.015em}
@@ -91,13 +82,6 @@ p{margin:0}
 .save{font-size:13px;font-weight:500;padding:4px 11px;border-radius:999px;background:var(--cream);color:var(--ink);letter-spacing:.02em}
 @media(max-width:560px){.bill button{min-width:0;padding:0 18px}.head{padding:48px 0 40px}.head p.sub{font-size:17px}}
 </style>
-<section class="head"><div class="wrap">
-  <p class="label">Membership</p>
-  <h1>Choose Your Centre</h1>
-  <p class="sub">Two focused experiences. One account. Built to help you organise your ambitions, your wellbeing, and everyday life.</p>
-  <div class="bill" role="group" aria-label="Billing period" id="billTop"></div>
-</div></section>
-
 <style>
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:center;padding-top:16px;padding-bottom:40px}
 .plan{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:color-mix(in srgb,#1a1612 94%,transparent);--card:#1a1612;border:1px solid var(--goldline);transition:border-color .3s}
@@ -128,7 +112,7 @@ p{margin:0}
 .choose{margin-top:auto;height:48px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ivory) 80%,transparent);background:none;font-size:17px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .choose:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 /* combined sits taller like the mockup */
-.plan.feature{--fg:var(--ink);--bg:var(--cream);--card:var(--cream);--gold:#3b3a2e;--muted:color-mix(in srgb,var(--ink) 64%,var(--ivory));--faint:color-mix(in srgb,var(--ink) 44%,var(--ivory));--line:color-mix(in srgb,var(--ink) 14%,var(--ivory));background:var(--card);color:var(--fg);border-color:transparent;transform:none;align-self:stretch;margin:-16px 0}
+.plan.feature{--fg:var(--ink);--bg:var(--cream);--card:var(--cream);--gold:#3b3a2e;--muted:color-mix(in srgb,var(--ink) 72%,var(--ivory));--faint:color-mix(in srgb,var(--ink) 64%,var(--ivory));--line:color-mix(in srgb,var(--ink) 14%,var(--ivory));background:var(--card);color:var(--fg);border-color:transparent;transform:none;align-self:stretch;margin:-16px 0}
 
 .plan.feature .choose{background:var(--green);color:var(--cream);border-color:var(--green);height:52px}
 .plan.feature{padding:7px;border:0}
@@ -138,6 +122,89 @@ p{margin:0}
 @media(max-width:1060px){.plans{grid-template-columns:minmax(0,560px);justify-content:center}.plan.feature{order:-1;transform:none}}
 @media(max-width:560px){.body{padding:4px 22px 24px}.plan h2{font-size:30px;white-space:normal}.pr b{font-size:38px}}
 </style>
+<style>
+.assure{display:grid;grid-template-columns:repeat(4,1fr);border-radius:14px;background:var(--cream);color:var(--ink);padding:26px 8px;margin:24px 0 0}
+.assure div{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:0 24px;border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.assure div:first-child{border:0}
+.assure svg{width:32px;height:32px;fill:none;stroke:#4a4436;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.assure b{display:block;font:400 21px/1.2 var(--serif)}
+.assure span{display:block;line-height:1.45;margin-top:2px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 66%,var(--ivory))}
+@media(max-width:1060px){.assure{grid-template-columns:1fr 1fr;gap:22px 0}.assure div:nth-child(3){border:0}}
+@media(max-width:560px){.assure{grid-template-columns:1fr;padding:20px 0}.assure div{border:0}}
+</style>
+<style>
+.faq h2{font:400 clamp(40px,5vw,64px)/1 var(--serif);margin:16px 0 40px}
+</style>
+<style>
+.faq{padding:120px 0 120px}
+.faq .wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:64px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:24px;padding:22px 0;font-size:17px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:10px;height:10px;margin-top:7px;flex:none;border-right:1.4px solid var(--muted);border-bottom:1.4px solid var(--muted);transform:rotate(45deg);transition:transform .3s var(--ease)}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq details p{margin:0 0 22px;color:var(--muted);max-width:60ch}
+@media(max-width:860px){.faq .wrap{grid-template-columns:1fr;gap:8px}.compare{padding:88px 0 24px}.faq{padding:72px 0 88px}}
+</style>
+<style>
+footer{border-top:1px solid var(--line);padding:32px 0;font-size:13.5px;color:var(--faint)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--fg)}
+</style>
+<style>
+dialog.co{width:min(980px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--fg);overflow:auto}
+dialog.co::backdrop{background:rgba(23,23,22,.86)}
+dialog.co[open]{animation:rise .45s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.co-grid{display:grid;grid-template-columns:1fr 1fr}
+.co-sum{background:var(--card);padding:32px;border-right:1px solid var(--line)}
+.co-sum figure{margin:0 0 24px;border-radius:14px;overflow:hidden;aspect-ratio:16/8}
+.co-sum figure img{width:100%;height:100%;object-fit:cover}
+.co-sum h3{font:400 34px/1.05 var(--serif);margin:8px 0 4px}
+.co-sum .tag{text-align:left;margin:0 0 20px}
+.seg{display:flex;padding:3px;border-radius:999px;border:1px solid var(--line);margin-bottom:20px}
+.seg button{flex:1;height:38px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.lines{list-style:none;margin:0;padding:0;font-size:14.5px}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.lines li span:last-child{font-family:var(--mono)}
+.lines li.tot{font-weight:500;font-size:16px}
+.co-pay{padding:32px;display:flex;flex-direction:column}
+.co-pay h4{font:400 30px/1.1 var(--serif);margin:8px 0 12px}
+.co-pay > p:not(.label){color:var(--muted);font-size:14.5px;margin:0 0 24px}
+.go{height:56px;border-radius:12px;border:0;background:var(--fg);color:var(--bg);font-size:16px;font-weight:500;cursor:pointer;width:100%}
+.go:hover{opacity:.9}
+.go[disabled]{opacity:.45;cursor:default}
+#embed:not(:empty){min-height:420px;margin-top:4px}
+.fine{font-size:12.5px;color:var(--faint);line-height:1.55;margin:20px 0 0}
+.lock{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:auto;padding-top:24px}
+.lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;z-index:2}
+.x svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none}
+@media(max-width:760px){.co-grid{grid-template-columns:1fr}.co-sum{border-right:0;border-bottom:1px solid var(--line);padding:24px}.co-pay{padding:24px}.co-sum figure{display:none}}
+.banner{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:20;background:var(--ivory);color:var(--ink);border-radius:14px;padding:16px 20px;display:flex;gap:20px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
+.banner a{font-weight:500;white-space:nowrap}
+.banner .bx{border:0;background:none;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer;opacity:.6}.banner .bx:hover{opacity:1}
+@media(max-width:640px){.banner{left:12px;right:12px;transform:none;top:12px}}
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true"><img src="images/site/wellbeing-entry.webp" alt=""></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="images/brand/cc-icon.webp" alt=""><span>Command Centre</span></a>
+  <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="index.html#residence">Command Centre</a><a href="wellness.html">Wellness Centre</a><a href="paywall.html" aria-current="page">Membership</a><a href="index.html#about">About</a></nav>
+  <div class="acts"><a class="ghostbtn" href="signin.html">Sign In</a><a class="cta" href="#plans">Get Started</a></div>
+</div></header>
+
+<section class="head"><div class="wrap">
+  <p class="label">Membership</p>
+  <h1>Choose Your Centre</h1>
+  <p class="sub">Two focused experiences. One account. Built to help you organise your ambitions, your wellbeing, and everyday life.</p>
+  <div class="bill" role="group" aria-label="Billing period" id="billTop"></div>
+</div></section>
+
 <section id="plans"><div class="wrap plans">
   <article class="plan" data-plan="command">
     <figure><img class="ph" src="images/site/plan-command.webp" alt="" loading="lazy"></figure>
@@ -193,16 +260,6 @@ p{margin:0}
   </article>
 </div></section>
 
-<style>
-.assure{display:grid;grid-template-columns:repeat(4,1fr);border-radius:14px;background:var(--cream);color:var(--ink);padding:26px 8px;margin:24px 0 0}
-.assure div{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:0 24px;border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
-.assure div:first-child{border:0}
-.assure svg{width:32px;height:32px;fill:none;stroke:#4a4436;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.assure b{display:block;font:400 21px/1.2 var(--serif)}
-.assure span{display:block;line-height:1.45;margin-top:2px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 66%,var(--ivory))}
-@media(max-width:1060px){.assure{grid-template-columns:1fr 1fr;gap:22px 0}.assure div:nth-child(3){border:0}}
-@media(max-width:560px){.assure{grid-template-columns:1fr;padding:20px 0}.assure div{border:0}}
-</style>
 <div class="wrap"><div class="assure">
   <div><svg viewBox="0 0 32 32"><path d="M16 4l10 4v7c0 6.5-4.2 11-10 13-5.8-2-10-6.5-10-13V8z"/><path d="M11.5 16l3 3 6-6"/></svg><p><b>Secure &amp; Private</b><span>Your data is always protected</span></p></div>
   <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="14" rx="2"/><path d="M2 25h28"/></svg><p><b>Use Anywhere</b><span>Web, tablet &amp; mobile. Records stay on each device</span></p></div>
@@ -210,22 +267,7 @@ p{margin:0}
   <div><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 13h22M11 4v6M21 4v6M12 18l8 6M20 18l-8 6"/></svg><p><b>Cancel Anytime</b><span>No long-term commitment</span></p></div>
 </div></div>
 
-<style>
-.faq h2{font:400 clamp(40px,5vw,64px)/1 var(--serif);margin:16px 0 40px}
-</style>
 
-<style>
-.faq{padding:120px 0 120px}
-.faq .wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:64px}
-.faq details{border-top:1px solid var(--line)}
-.faq details:last-child{border-bottom:1px solid var(--line)}
-.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:24px;padding:22px 0;font-size:17px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";width:10px;height:10px;margin-top:7px;flex:none;border-right:1.4px solid var(--muted);border-bottom:1.4px solid var(--muted);transform:rotate(45deg);transition:transform .3s var(--ease)}
-.faq details[open] summary::after{transform:rotate(-135deg)}
-.faq details p{margin:0 0 22px;color:var(--muted);max-width:60ch}
-@media(max-width:860px){.faq .wrap{grid-template-columns:1fr;gap:8px}.compare{padding:88px 0 24px}.faq{padding:72px 0 88px}}
-</style>
 <section class="faq"><div class="wrap">
   <div><p class="label">Questions</p><h2>Before you join.</h2></div>
   <div>
@@ -238,56 +280,15 @@ p{margin:0}
   </div>
 </div></section>
 
-<style>
-footer{border-top:1px solid var(--line);padding:32px 0;font-size:13.5px;color:var(--faint)}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--fg)}
-</style>
 <footer><div class="wrap"><span>© 2026 Command Centre · Made in Ireland</span><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a> · <a href="signin.html">Sign in</a> · <a href="https://whop.com/@me/settings/memberships/" target="_blank" rel="noopener">Manage membership</a> · <a href="legal.html">Terms and privacy</a> · <a href="cookies.html">Cookies</a></span></div></footer>
 
-<style>
-dialog.co{width:min(980px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--fg);overflow:auto}
-dialog.co::backdrop{background:rgba(23,23,22,.86)}
-dialog.co[open]{animation:rise .45s var(--ease)}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}}
-.co-grid{display:grid;grid-template-columns:1fr 1fr}
-.co-sum{background:var(--card);padding:32px;border-right:1px solid var(--line)}
-.co-sum figure{margin:0 0 24px;border-radius:14px;overflow:hidden;aspect-ratio:16/8}
-.co-sum figure img{width:100%;height:100%;object-fit:cover}
-.co-sum h3{font:400 34px/1.05 var(--serif);margin:8px 0 4px}
-.co-sum .tag{text-align:left;margin:0 0 20px}
-.seg{display:flex;padding:3px;border-radius:999px;border:1px solid var(--line);margin-bottom:20px}
-.seg button{flex:1;height:38px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer;font-size:14px}
-.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.lines{list-style:none;margin:0;padding:0;font-size:14.5px}
-.lines li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.lines li span:last-child{font-family:var(--mono)}
-.lines li.tot{font-weight:500;font-size:16px}
-.co-pay{padding:32px;display:flex;flex-direction:column}
-.co-pay h4{font:400 30px/1.1 var(--serif);margin:8px 0 12px}
-.co-pay > p:not(.label){color:var(--muted);font-size:14.5px;margin:0 0 24px}
-.go{height:56px;border-radius:12px;border:0;background:var(--fg);color:var(--bg);font-size:16px;font-weight:500;cursor:pointer;width:100%}
-.go:hover{opacity:.9}
-.go[disabled]{opacity:.45;cursor:default}
-#embed:not(:empty){min-height:420px;margin-top:4px}
-.fine{font-size:12.5px;color:var(--faint);line-height:1.55;margin:20px 0 0}
-.lock{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:auto;padding-top:24px}
-.lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
-.x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;z-index:2}
-.x svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none}
-@media(max-width:760px){.co-grid{grid-template-columns:1fr}.co-sum{border-right:0;border-bottom:1px solid var(--line);padding:24px}.co-pay{padding:24px}.co-sum figure{display:none}}
-.banner{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:20;background:var(--ivory);color:var(--ink);border-radius:14px;padding:16px 20px;display:flex;gap:20px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
-.banner a{font-weight:500;white-space:nowrap}
-.banner .bx{border:0;background:none;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer;opacity:.6}.banner .bx:hover{opacity:1}
-@media(max-width:640px){.banner{left:12px;right:12px;transform:none;top:12px}}
-</style>
-<dialog class="co" id="co" aria-labelledby="coTitle">
+<dialog class="co" id="co" aria-label="Checkout">
   <button class="x" type="button" id="coX" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
   <div class="co-grid">
     <div class="co-sum">
       <figure><img id="coImg" src="images/site/plan-combined.webp" alt=""></figure>
       <p class="label">Your membership</p>
-      <h3 id="coTitle"></h3><p class="tag" id="coTag"></p>
+      <h3 id="coTitle">Your plan</h3><p class="tag" id="coTag"></p>
       <div class="seg" role="group" aria-label="Billing period" id="billCo"></div>
       <ul class="lines">
         <li><span id="lnPlan"></span><span id="lnPrice"></span></li>
