@@ -6,8 +6,8 @@
 <title>Membership — Command Centre</title>
 <meta name="description" content="Choose the Command Centre, the Wellness Centre, or both. Weekly, monthly, yearly or every 2 years. Cancel any time.">
 <meta name="claude:search" content="Membership page for Command Centre with three plans: Command Centre, the Wellness Centre, and a Combined membership with both. Monthly or yearly billing with a yearly saving, a comparison table, short answers to common questions, and a checkout panel handled securely by Whop. Dark, warm, photographic design.">
-<link rel="icon" href="images/brand/cc-icon-64.png">
-<link rel="apple-touch-icon" href="images/brand/cc-icon-180.png">
+<link rel="icon" href="images/brand/cc-peak-64.png">
+<link rel="apple-touch-icon" href="images/brand/cc-peak-180.png">
 <link rel="preload" as="image" href="images/site/wellbeing-entry.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
@@ -56,6 +56,7 @@ p{margin:0}
 .nav .wrap{display:flex;align-items:center;height:76px;gap:32px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none}
 .brand img{width:36px;height:36px;border-radius:9px;object-fit:cover}
+.brand .ccw{width:196px;height:21px;border-radius:0}
 .brand span{font:400 21px/1 var(--serif);letter-spacing:.16em;text-transform:uppercase}
 .links{display:flex;gap:40px;margin:0 auto;font-size:15.5px}
 .links a{text-decoration:none;color:color-mix(in srgb,var(--fg) 82%,transparent);padding:26px 0;border-bottom:1px solid transparent;transition:color .2s}
@@ -68,7 +69,7 @@ p{margin:0}
 .cta:hover{opacity:.88}
 @media(max-width:980px){.links{display:none}.nav .wrap{justify-content:space-between}}
 @media(max-width:600px){.ghostbtn{display:none}}
-@media(max-width:480px){.brand span{font-size:15px;letter-spacing:.1em}.brand img{width:30px;height:30px}.brand{gap:10px}.cta{padding:0 16px;height:40px}}
+@media(max-width:480px){.brand span{font-size:15px;letter-spacing:.1em}.brand .ccw{width:150px;height:16px}.brand{gap:10px}.cta{padding:0 16px;height:40px}}
 </style>
 <style>
 .head{text-align:center;padding:30px 0 44px}
@@ -193,7 +194,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
 
 <div class="backdrop" aria-hidden="true"><img src="images/site/wellbeing-entry.webp" alt=""></div>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="index.html"><img src="images/brand/cc-mark.webp" alt=""><span>Command Centre</span></a>
+  <a class="brand" href="index.html"><img class="ccw" src="images/brand/cc-word.svg" width="196" height="21" alt="Command Centre"></a>
   <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="index.html#residence">Command Centre</a><a href="wellness.html">Wellness Centre</a><a href="paywall.html" aria-current="page">Membership</a><a href="index.html#about">About</a></nav>
   <div class="acts"><a class="ghostbtn" href="signin.html">Sign In</a><a class="cta" href="#plans">Get Started</a></div>
 </div></header>

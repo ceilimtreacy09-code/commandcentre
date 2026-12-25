@@ -1777,7 +1777,7 @@ function renderStage() {
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (WELL() ? 'wellness' : 'command')));
   { const w = WELL(), ic = $('#bIco'), nm = $('#bName');   // the top bar names whichever centre you're in
     if (ic) ic.src = MARK(w); if (nm) nm.textContent = w ? 'The Wellness Centre' : 'Command Centre';
-    const fav = document.querySelector('link[rel=icon]'); if (fav) fav.href = `images/brand/${w ? 'wc' : 'cc'}-icon-64.png`;
+    const fav = document.querySelector('link[rel=icon]'); if (fav) fav.href = `images/brand/${w ? 'wc-icon' : 'cc-peak'}-64.png`;
     document.title = w ? 'The Wellness Centre' : 'Command Centre'; }
   renderSnav();
   const lb = $('#layoutBtn'); if (lb) { lb.hidden = WELL() ? !W.enabled : false; lb.textContent = WELL() ? (W.simple ? 'Retreat view' : 'Simple view') : (S.csimple !== false ? 'Full view' : 'Simple view'); }
@@ -1914,9 +1914,9 @@ addEventListener('resize', () => $$('.pill input').forEach(el => el.dispatchEven
 /* Theme + backup */
 $('#localInfo')?.addEventListener('click', () => ask({ title: 'Saved on this device only', ok: 'Got it', cancel: 'Close', body: 'Your records are kept in this browser, under this account. They don’t sync to your other devices, and clearing your browser data deletes them. This isn’t a replacement for private account storage on a server. Export a backup regularly to keep a copy.' }));
 const curTheme = () => WELL() ? (S.wtheme || 'light') : S.theme;
-/* Brand marks: the gold CC and the bronze lotus cut out of their logo squares, with a lighter or darker
+/* Brand marks: the mountain peak from the Command Centre logo and the bronze lotus, with a lighter or darker
    version so they stay clear on both the dark and the light top bar. */
-const MARK = (wel, theme = curTheme()) => `images/brand/${wel ? (theme === 'light' ? 'wc-mark' : 'wc-mark-ondark') : (theme === 'light' ? 'cc-mark-onlight' : 'cc-mark')}.webp`;
+const MARK = (wel, theme = curTheme()) => `images/brand/${wel ? (theme === 'light' ? 'wc-mark.webp' : 'wc-mark-ondark.webp') : (theme === 'light' ? 'cc-peak-onlight.svg' : 'cc-peak.svg')}`;
 const brandMarks = () => { const ic = $('#bIco'); if (ic) ic.src = MARK(WELL()); $$('img[data-mark]').forEach(i => i.src = MARK(i.dataset.mark === 'wc')); };
 const applyTheme = () => { document.documentElement.dataset.theme = curTheme(); $('#theme').setAttribute('aria-checked', curTheme() === 'dark'); brandMarks(); };
 $('#theme').onclick = () => { const n = curTheme() === 'dark' ? 'light' : 'dark'; if (WELL()) S.wtheme = n; else S.theme = n; save(); applyTheme(); };
