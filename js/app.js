@@ -13,7 +13,7 @@ const KEY = UID ? `cc.rooms.v1.user.${UID}` : 'cc.rooms.v1.local';
 /* ================= Data ================= */
 const fresh = () => ({
   theme: 'dark', mode: 'command', journal: {}, csimple: true,
-  targets: { kcal: 2000, prot: 180, carb: 200, fat: 60, water: 3, sleep: 7, save: 1000 },
+  targets: { kcal: 2000, prot: 180, carb: 200, fat: 60, water: 2, sleep: 7, save: 1000 },
   pantry: [], grocery: [], recipes: [], plan: {}, photos: [], wind: [], windDone: {}, budget: 0,
   savedMeals: [{ id: 'sm1', name: 'Protein shake', kcal: 130, prot: 30, carb: 3, fat: 2 }],
   workouts: [], customEx: [], measures: [],
@@ -25,7 +25,7 @@ const fresh = () => ({
     sit:  { name: 'Sit-ups, 2 min',  goal: 50,      cur: null },
     run:  { name: '3.2 km run',      goal: '14:00', cur: null, time: true }
   },
-  meals: [], water: {},
+  meals: [], water: {}, water2L: true,
   sleep: {},                       // { 'YYYY-MM-DD': { h, energy } }
   tx: [], nospend: {},
   trades: [], notrade: {},
@@ -54,6 +54,7 @@ function normalise(input) {
   if (!['bench', 'targets', 'tx', 'meals', 'habits', 'well', 'workouts'].some(k => k in input)) throw new Error('This file isn’t a Command Centre backup.');
   let d; try { d = JSON.parse(JSON.stringify(input)); } catch { throw new Error('This backup can’t be read.'); }
   const base = fresh();
+  if (!d.water2L) { if (isObj(d.targets) && Number(d.targets.water) === 3) d.targets.water = 2; d.water2L = true; }   // once: move the old 3 L default to 2 L; a target set after this is kept
   for (const [k, v] of Object.entries(base)) {
     if (!(k in d) || d[k] === null) { d[k] = v; continue; }
     if (Array.isArray(v) && !Array.isArray(d[k])) throw new Error(`The backup’s “${k}” section is damaged.`);
