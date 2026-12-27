@@ -769,6 +769,7 @@ function wireChecklist() {}
 
 /* ================= 07 Wellbeing & Recovery ================= */
 let W = S.well;
+if (W && W.simple == null) W.simple = true;   // easy view first (Dec 2026); Full is one tap away and remembered
 const SYM = [['pain', 'Pain'], ['fatigue', 'Fatigue'], ['fog', 'Brain fog'], ['stiff', 'Muscle stiffness'], ['head', 'Headache'], ['sleepq', 'Sleep quality'], ['stress', 'Stress'], ['digest', 'Digestive symptoms'], ['sensory', 'Sensory sensitivity']];
 const SYM_GROUPS = [['Body', ['pain', 'stiff', 'head']], ['Energy and mind', ['fatigue', 'fog', 'stress', 'sensory']], ['Sleep and digestion', ['sleepq', 'digest']]];
 const wday = (k = K) => W.days[k] || (W.days[k] = {});
@@ -1080,7 +1081,7 @@ function simpleHome() {
     </div>
     <figure class="h2photo"><img src="images/site/simple-wellness.webp" alt="A soft armchair by a sunny window with plants and a mug" width="454" height="570"></figure>
     <nav class="h2strip" aria-label="Wellness rooms">${main.map(([id, name]) => `<button data-wtab="${id}"><i class="ph-light ph-${WROOMICON[id]}" aria-hidden="true"></i><span>${name.replace(' Room', '')}</span></button>`).join('')}</nav>
-    <p class="h2foot">Saved on this device only · <button class="linkbtn" data-corner="exportBtn">Export</button> · <button class="linkbtn" data-corner="importBtn">Import</button> · <button class="linkbtn" data-wbig>${W.big ? 'Normal text' : 'Bigger text'}</button> · <a href="signout.html">Sign out</a></p>
+    <p class="h2foot"><a href="index.html">Start page</a> · Saved on this device only · <button class="linkbtn" data-corner="exportBtn">Export</button> · <button class="linkbtn" data-corner="importBtn">Import</button> · <button class="linkbtn" data-wbig>${W.big ? 'Normal text' : 'Bigger text'}</button> · <a href="signout.html">Sign out</a></p>
   </div>`;
 }
 /* ---------- one-tap day check-in, water, bad day plan, appointment calendar files, voice notes ---------- */
@@ -1195,7 +1196,7 @@ function renderRetreat() {
   document.body.classList.toggle('retreat', on);
   if (!on) { $('#wside').innerHTML = ''; $('#whome').innerHTML = ''; document.body.classList.remove('athome'); return; }
   document.body.classList.toggle('athome', t === 'home');
-  $('#wside').innerHTML = `<a class="wbrand" href="index.html" aria-label="Command Centre home page"><img data-mark="wc" src="${MARK(true)}" width="40" height="40" alt=""><span>The<b>Wellness Centre</b></span></a>` +
+  $('#wside').innerHTML = `<a class="wbrand" href="index.html" aria-label="Back to the start page"><img data-mark="wc" src="${MARK(true)}" width="40" height="40" alt=""><span>The<b>Wellness Centre</b></span></a>` +
     SIDE_NAV.map(([g, items]) => `<div class="sg">${g}</div><nav aria-label="${g}">${items.filter(i => i[0] === 'home' || !W.cust.hidden.includes(i[0])).map(([id, l, ic]) => `<button data-wtab="${id}" aria-current="${id === t}" title="${WDESC[id] || ''}"><i class="ph-light ph-${ic}" aria-hidden="true"></i><span>${l}${id === t && id !== 'home' && WDESC[id] ? `<small>${WDESC[id]}</small>` : ''}</span></button>`).join('')}</nav>`).join('') +
     `<div class="sfoot"><button data-flarequick class="sflare ${W.flare ? 'on' : ''}" aria-pressed="${!!W.flare}"><i class="ph-light ph-leaf" aria-hidden="true"></i><span>${W.flare ? 'Flare mode is on' : 'Flare mode'}</span>${W.flare ? '<em class="sdot" aria-hidden="true"></em>' : ''}</button>
      <div class="srow"><button data-layout title="Switch to Simple view"><i class="ph-light ph-layout" aria-hidden="true"></i><span>Simple</span></button>
@@ -1628,7 +1629,7 @@ document.addEventListener('click', e => {
   if (x = q('data-later')) { const c = W.commits.find(y => y.id === x.dataset.later); const d = new Date(); d.setDate(d.getDate() + 1); c.day = dk(d); commit('Moved to tomorrow'); renderPanel(); return; }
   if (x = q('data-act')) { const a = W.spoons[K].acts.find(y => y.id === x.dataset.act); a.done = !a.done; commit(); renderPanel(); return; }
   if (x = q('data-cs')) { const dd = W.cycle.days[K] || (W.cycle.days[K] = { s: [] }); const i = dd.s.indexOf(x.dataset.cs); i > -1 ? dd.s.splice(i, 1) : dd.s.push(x.dataset.cs); commit(); renderPanel(); return; }
-  if (x = q('data-wtab')) { wPush(); WSPOT = null; TAB.well = x.dataset.wtab; OPEN.note = null; WSLIDE = 'fwd'; OPEN.meal = null; OPEN.gp = false; $('#panel').scrollTop = 0; renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); return; }
+  if (x = q('data-wtab')) { wPush(); WSPOT = null; TAB.well = x.dataset.wtab; OPEN.note = null; OPEN.meal = null; OPEN.gp = false; wsmooth(() => { $('#panel').scrollTop = 0; scrollTo(0, 0); renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#wellness'); }); return; }
   if (x = q('data-hide')) { const id = x.dataset.hide, h = W.cust.hidden, i = h.indexOf(id); if (i > -1) h.splice(i, 1); else { if (WLIST.filter(y => y[0] !== 'privacy' && !h.includes(y[0])).length <= 1) return toast('Keep at least one space'); h.push(id); } commit(); renderStage(); renderPanel(); renderDock(); return; }
   if (x = q('data-tile')) { const t = W.cust.tiles, i = t.indexOf(x.dataset.tile); if (i > -1) t.splice(i, 1); else { if (t.length >= 5) return toast('Five shortcuts at most'); t.push(x.dataset.tile); } commit(); renderPanel(); return; }
   if (x = q('data-wspot')) { const h = Object.values(WSPOTS).flat().find(y => y.id === x.dataset.wspot); WSPOT = WSPOT === h.id ? null : h.id; renderStage(); if (WSPOT) h.act(); return; }
@@ -1677,10 +1678,13 @@ function navParts() {
   }
   const simple = wel ? WSIMPLE() : CSIMPLE();
   const seg = (cls, label, opts, cur) => `<div class="nseg ${cls}" role="group" aria-label="${label}" data-on="${opts.findIndex(o => o[0] === cur)}"><span class="knob" aria-hidden="true"></span>${opts.map(([v, l, attr]) => `<button ${attr} aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
-  const centre = ACC === 'combined' ? seg('cseg', 'Centre', [['command', 'Command', 'data-mode="command"'], ['wellness', 'Wellness', 'data-mode="wellness"']], wel ? 'wellness' : 'command') : '';
+  const centre = ACC === 'combined' ? seg('cseg', 'Centre', [['command', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 18.500L9 8l3.500 5.500L15 10l6.500 8.500z"/></svg>Command', 'data-mode="command"'], ['wellness', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19c-3.500-2.500-4.500-7-0-13c4.500 6 3.500 10.500 0 13zM12 19c-4.500.5-8-2-9-7c2.500 0 4.500.7 6 2.200M12 19c4.500.5 8-2 9-7c-2.500 0-4.500.7-6 2.200"/></svg>Wellness', 'data-mode="wellness"']], wel ? 'wellness' : 'command') : '';
   const view = seg('vseg', 'View', [['simple', 'Simple', 'data-view="simple"'], ['full', 'Full', 'data-view="full"']], simple ? 'simple' : 'full');
   return { logs, rooms, homeAttr, atHome, centre, view };
 }
+/* read-only: what js/app-look.js needs to draw the icon rail */
+window.CC_NAV = () => { const p = navParts(), wel = WELL(); return { wel, home: p.homeAttr, atHome: p.atHome, logs: p.logs, acts: CACTS, showHome: wel || CSIMPLE(), at: [room, spot || '', TAB.well || 'home', CSIMPLE(), CHOME].join('|'),
+  rooms: wel ? WLIST.filter(([id]) => WROOMICON[id] && !W.cust.hidden.includes(id)).map(([id, name]) => [`data-wtab="${id}"`, id, name, !p.atHome && TAB.well === id]) : ROOMS.map(r => [`data-cgo="${r.id}:"`, r.id, r.name, !(CSIMPLE() && CHOME) && room === r.id]) }; };
 function renderSnav() {
   const n = $('#snav'), r = $('#nright'), m = $('#mnavp'); if (!n) return;
   const p = navParts();
@@ -1688,7 +1692,7 @@ function renderSnav() {
   n.innerHTML = `<button class="sni${p.atHome ? ' on' : ''}" ${p.homeAttr}${p.atHome ? ' aria-current="page"' : ''}>Home</button>` + menu('Logs', p.logs) + menu('Rooms', p.rooms) +
     (p.centre ? `<span class="sdiv" aria-hidden="true"></span>${p.centre}` : '');
   if (r) r.innerHTML = p.view;
-  if (m) m.innerHTML = `<button class="mi${p.atHome ? ' on' : ''}" ${p.homeAttr}>Home</button>
+  if (m) m.innerHTML = `<button class="mi${p.atHome ? ' on' : ''}" ${p.homeAttr}>Home</button><a class="mi" href="index.html">Start page</a>
     <p class="mh">Logs</p>${p.logs.join('').replace(/role="menuitem"/g, 'class="mi"')}
     <p class="mh">Rooms</p>${p.rooms.join('').replace(/role="menuitem"/g, 'class="mi"')}
     <div class="mrow">${p.centre}${p.view}</div>
@@ -1701,10 +1705,11 @@ document.addEventListener('click', e => {
   const cb = e.target.closest('[data-corner]'); if (cb) { document.getElementById(cb.dataset.corner)?.click(); return; }
   const v = e.target.closest('[data-view]'), ml = e.target.closest('[data-wmeals]');
   if (v) {   // set the view directly (toggling could flip the wrong way if the state and the switch ever disagreed)
-    const want = v.dataset.view === 'simple';
+    const want = v.dataset.view === 'simple'; if (v.getAttribute('aria-pressed') === 'true') return;
+    smooth(() => {
     if (WELL()) { if (W.simple !== want) { W.simple = want; TAB.well = 'home'; commit(want ? 'Simple view' : 'Retreat view'); } }
     else if ((S.csimple !== false) !== want) { S.csimple = want; CHOME = want; spot = null; commit(want ? 'Simple view' : 'Full view'); }
-    renderStage(); renderPanel(); renderDock(); return;
+    renderStage(); renderPanel(); renderDock(); }); return;
   }
   if (ml) { e.stopPropagation(); wPush(); WSLIDE = 'fwd'; WSPOT = null; TAB.well = 'nourish'; TAB.nourish = 'meals'; OPEN.meal = null; OPEN.gp = false; renderStage(); renderPanel(); renderDock(); }
 }, true);
@@ -1719,6 +1724,7 @@ function cSimpleHome() {
       <h1 class="h2title">Get started.</h1>
       <p class="h2sub">Choose one thing to do.</p>
       <div class="h2prog"><span class="num">${done} of ${ROOMS.length}</span> rooms handled today<span class="h2bar" role="progressbar" aria-label="Rooms handled today" aria-valuemin="0" aria-valuemax="${ROOMS.length}" aria-valuenow="${done}"><i style="width:${Math.round(done / ROOMS.length * 100)}%"></i></span></div>
+      <a class="newos inapp" href="athlete.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="run" pathLength="1" cx="32" cy="32" r="26"/><path d="M35.500 21a2.200 2.200 0 1 0 0-4.400a2.200 2.200 0 1 0 0 4.400M23.500 29l6-4.500 6 1.500 3 4.500h4.500M32.500 26l-3 9 6 3v8M29 37l-3 4.500h-4.500"/></svg><span class="nt"><small>All-new update</small><b>Command OS is here</b><em>Readiness, training load, runs, lifts and a plan.</em></span><span class="ngo">Switch to the new OS</span></a>
       <h2 class="h2sec"><span>Body</span></h2>
       <div class="h2grid g2">${pick(['island', 'glass', 'bench', 'clock']).map(c => card(c)).join('')}</div>
       <h2 class="h2sec"><span>Mind &amp; money</span></h2>
@@ -1726,15 +1732,15 @@ function cSimpleHome() {
     </div>
     <figure class="h2photo"><img src="images/site/simple-command.webp" alt="A quiet desk by a window with a plant, a mug and a notebook" width="427" height="467"></figure>
     <nav class="h2strip rooms" aria-label="All rooms"><span class="h2sl">All rooms</span>${ROOMS.map(r => `<button data-cgo="${r.id}:"><img src="images/rooms/${r.id}-thumb.webp" width="72" height="56" alt=""><span>${r.name}</span></button>`).join('')}</nav>
-    <p class="h2foot">Saved on this device only · <button class="linkbtn" data-corner="exportBtn">Export</button> · <button class="linkbtn" data-corner="importBtn">Import</button> · <a href="signout.html">Sign out</a></p>
+    <p class="h2foot"><a href="index.html">Start page</a> · Saved on this device only · <button class="linkbtn" data-corner="exportBtn">Export</button> · <button class="linkbtn" data-corner="importBtn">Import</button> · <a href="signout.html">Sign out</a></p>
   </div>`;
 }
 /* Back: every Wellness page and room keeps where you came from. Back closes an open form first, then goes to the last page. */
 const WHIST = []; let WSLIDE = '';
 const wState = () => ({ tab: TAB.well || 'home', spot: WSPOT });
 function wPush() { if (!WELL()) return; const s = wState(), l = WHIST[WHIST.length - 1]; if (!l || l.tab !== s.tab || l.spot !== s.spot) WHIST.push(s); if (WHIST.length > 30) WHIST.shift(); }
-function wBack() {
-  WSLIDE = 'back';
+function wBack() { wsmooth(wBackNow); }
+function wBackNow() {
   if (OPEN.flare || OPEN.energy || OPEN.gp || OPEN.meal || OPEN.note) {
     OPEN.flare = OPEN.energy = OPEN.gp = false; OPEN.meal = null; OPEN.note = null;
     const l = WHIST[WHIST.length - 1];   // opened straight from another page (e.g. Home): go back there, not to the room behind the form
@@ -1831,18 +1837,28 @@ function go(s) {
   spot = s; renderStage(); renderPanel();
   if (window.innerWidth <= 900 && s) $('#panel').scrollIntoView({ behavior: 'smooth' });
 }
+/* One smooth move: everything changes together, the page cross-fades and the switch slides (css/look.css).
+   Falls back to a plain change where the browser can't, or when reduced motion is on. */
+function smooth(change, before) {
+  const back = document.activeElement?.closest?.('.nseg button'), at = back && (back.dataset.mode ? `[data-mode="${back.dataset.mode}"]` : `[data-view="${back.dataset.view}"]`);
+  const all = () => { change(); window.CC_SYNC?.(); if (at) (document.querySelector('#snav ' + at) || document.querySelector('#nright ' + at))?.focus({ preventScroll: true }); };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return all();
+  const run = () => { const t = document.startViewTransition(all); t.ready.catch(() => {}); t.finished.catch(() => {}); };
+  before ? before.then(run, run) : run();
+}
+/* Wellness rooms change with the same soft fade (off in flare mode and with reduce motion) */
+function wsmooth(change) { window.CCLook?.soft() ? smooth(change) : change(); }
+let MODEBUSY = false;
 function setMode(m) {
   if (ACC !== 'combined' && m !== ACC) { toast(`Your plan includes the ${ACC === 'wellness' ? 'Wellness Centre' : 'Command Centre'}. Choose Combined for both.`); return; }
+  if (MODEBUSY || m === (WELL() ? 'wellness' : 'command')) return; MODEBUSY = true;
+  smooth(() => { MODEBUSY = false;
   S.mode = m; save(); spot = null; if (m === 'wellness') TAB.well = W.cust.start || 'home';
   applyTheme();
   document.body.classList.toggle('wellmode', m === 'wellness'); applyLook();
-  const p = $('#plate'); p.classList.add('swap');
-  setTimeout(() => {
-    if (m === 'command') { if (room === 'wellbeing') room = 'gym'; const r = ROOMS.find(x => x.id === room), img = $('#roomImg'); img.onload = () => p.classList.remove('swap'); img.src = `images/rooms/${room}.webp`; img.alt = r.alt; }
-    else setTimeout(() => p.classList.remove('swap'), 40);
-    renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#' + (m === 'wellness' ? 'wellness' : room));
-  }, 240);
-  toast(m === 'wellness' ? 'Wellness Centre' : 'Command Centre');
+  if (m === 'command') { if (room === 'wellbeing') room = 'gym'; const r = ROOMS.find(x => x.id === room), img = $('#roomImg'); img.src = `images/rooms/${room}.webp`; img.alt = r.alt; }
+  renderStage(); renderPanel(); renderDock(); history.replaceState(null, '', '#' + (m === 'wellness' ? 'wellness' : room)); $('#panel').scrollTop = 0; scrollTo(0, 0);
+  }, window.CCLook?.preload(m === 'wellness'));
 }
 function pick(id) {
   if (WELL()) return;

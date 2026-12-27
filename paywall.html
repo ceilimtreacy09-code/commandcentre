@@ -189,13 +189,17 @@ dialog.co[open]{animation:rise .45s var(--ease)}
 .banner .bx{border:0;background:none;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer;opacity:.6}.banner .bx:hover{opacity:1}
 @media(max-width:640px){.banner{left:12px;right:12px;transform:none;top:12px}}
 </style>
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/pages-look.css">
+<script src="js/look.js"></script>
+<script src="js/scene.js" defer></script>
 </head>
 <body>
 
 <div class="backdrop" aria-hidden="true"><img src="images/site/wellbeing-entry.webp" alt=""></div>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="index.html"><img class="ccw" src="images/brand/cc-word.svg" width="196" height="21" alt="Command Centre"></a>
-  <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="index.html#residence">Command Centre</a><a href="wellness.html">Wellness Centre</a><a href="paywall.html" aria-current="page">Membership</a><a href="index.html#about">About</a></nav>
+  <a class="brand" href="home.html"><img class="ccw" src="images/brand/cc-word.svg" width="196" height="21" alt="Command Centre"></a>
+  <nav class="links" aria-label="Main"><a href="home.html">Home</a><a href="home.html#residence">Command Centre</a><a href="wellness.html">Wellness Centre</a><a href="paywall.html" aria-current="page">Membership</a><a href="home.html#about">About</a></nav>
   <div class="acts"><a class="ghostbtn" href="signin.html">Sign In</a><a class="cta" href="#plans">Get Started</a></div>
 </div></header>
 
@@ -281,7 +285,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   </div>
 </div></section>
 
-<footer><div class="wrap"><span>© 2026 Command Centre · Made in Ireland</span><span><a href="index.html">Home</a> · <a href="wellness.html">Wellness Centre</a> · <a href="signin.html">Sign in</a> · <a href="https://whop.com/@me/settings/memberships/" target="_blank" rel="noopener">Manage membership</a> · <a href="legal.html">Terms and privacy</a> · <a href="cookies.html">Cookies</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 Command Centre · Made in Ireland</span><span><a href="home.html">Home</a> · <a href="wellness.html">Wellness Centre</a> · <a href="signin.html">Sign in</a> · <a href="https://whop.com/@me/settings/memberships/" target="_blank" rel="noopener">Manage membership</a> · <a href="legal.html">Terms and privacy</a> · <a href="cookies.html">Cookies</a></span></div></footer>
 
 <dialog class="co" id="co" aria-label="Checkout">
   <button class="x" type="button" id="coX" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
@@ -418,7 +422,7 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   if (!OPEN) $('#qTrialQ').textContent = 'Is there a free trial?';
   $('#qTrial').textContent = !OPEN ? 'Checkout isn’t open yet, so there’s no free trial running and nobody can be charged. Prices on this page are a preview.' : C.trialDays ? `Monthly plans start with ${C.trialDays} days free. Your first payment is taken when the trial ends, unless you cancel before then. Yearly plans are paid up front.` : 'There’s no free trial at the moment.';
   paintPlans();
-  if (!OPEN && !st) banner('<span>Pricing preview. Checkout isn’t open yet, so no one can be charged and no free trial is running.</span><a href="index.html">Back home</a>');
+  if (!OPEN && !st) banner('<span>Pricing preview. Checkout isn’t open yet, so no one can be charged and no free trial is running.</span><a href="home.html">Back home</a>');
   ready.then(() => {
     if (dlg.open) paintCo();
     if (member && !st) banner(`<span>You’re a member: ${NAMES[member.plan]}.</span><a href="app.html">Open the app</a>`);
@@ -427,5 +431,6 @@ dialog.co[open]{animation:rise .45s var(--ease)}
   });
 }
 </script>
+<script src="js/secret.js"></script>
 </body>
 </html>

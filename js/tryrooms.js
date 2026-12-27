@@ -55,7 +55,8 @@
   ];
 
   /* ---------- the scroll row ---------- */
-  const row = document.getElementById('trRow'); if (!row) return;
+  const row = document.getElementById('trRow');
+  if (row) {   // the scroll row is optional: any [data-try] button opens a trial
   row.innerHTML = R.map(r => `<li class="tr-card"><img src="${r.img}" width="320" height="240" loading="lazy" alt="">
     <div class="tr-b"><span class="tr-tag">${r.tag}</span><h3>${r.name}</h3><p>${r.blurb}</p>
     <button type="button" class="tr-go" data-try="${r.id}">Try it free · 2 min<span class="sr"> — ${r.name}</span></button></div></li>`).join('');
@@ -64,6 +65,7 @@
   document.getElementById('trNext').onclick = () => step(1);
   const syncBtns = () => { document.getElementById('trPrev').disabled = row.scrollLeft < 4; document.getElementById('trNext').disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 4; };
   row.addEventListener('scroll', syncBtns, { passive: true }); addEventListener('resize', syncBtns); syncBtns();
+  }
 
   /* ---------- the trial dialog ---------- */
   const dlg = document.getElementById('trDlg'), body = document.getElementById('trBody');

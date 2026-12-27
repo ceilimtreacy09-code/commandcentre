@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <style>
 :root{--ink:#171716;--ivory:#ECE9E2;--fg:var(--ink);--bg:var(--ivory);--muted:color-mix(in srgb,var(--fg) 72%,var(--bg));--faint:color-mix(in srgb,var(--fg) 64%,var(--bg));--line:color-mix(in srgb,var(--fg) 14%,var(--bg));--serif:'Instrument Serif',Georgia,serif;--sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;color-scheme:light}
-:root[data-theme=dark]{--fg:var(--ivory);--bg:var(--ink);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background .3s,color .3s}
@@ -124,12 +123,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:var(--muted);text-decoration:none}
 @media(max-width:860px){.priv .wrap{grid-template-columns:1fr;gap:24px}.priv{padding:80px 0}}
 </style>
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/pages-look.css">
+<script src="js/look.js"></script>
+<script src="js/scene.js" defer></script>
 </head>
 <body>
 
 <header class="nav"><div class="wrap">
-  <a class="mark" href="#top"><img src="images/brand/wc-mark.webp" width="30" height="30" alt="" >The <em>Wellness Centre</em></a>
-  <nav><a href="#spaces">Explore</a><a href="#flare">Harder days</a><a href="index.html#pricing">Pricing</a><a href="signin.html?next=app.html%23wellness">Sign in</a><a href="index.html">Command Centre</a><button class="themesw" id="tg" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="sw-t" aria-hidden="true"><svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg><svg class="moon" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg><i></i></span></button><a class="btn" href="app.html#wellness">Enter</a></nav>
+  <a class="mark" href="home.html"><img src="images/brand/wc-mark.webp" width="30" height="30" alt="" >The <em>Wellness Centre</em></a>
+  <nav class="csw" aria-label="Which centre" data-on="1"><i aria-hidden="true"></i><a href="home.html" data-m="dark" aria-label="Command Centre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 18.500L9 8l3.500 5.500L15 10l6.500 8.500z"/></svg>Command</a><a href="wellness.html" data-m="bright" aria-current="page" aria-label="Wellness Centre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19c-3.500-2.500-4.500-7-0-13c4.500 6 3.500 10.500 0 13zM12 19c-4.500.5-8-2-9-7c2.500 0 4.500.7 6 2.200M12 19c4.500.5 8-2 9-7c-2.500 0-4.500.7-6 2.200"/></svg>Wellness</a></nav><nav><a href="#spaces">Explore</a><a href="#flare">Harder days</a><a href="home.html#pricing">Pricing</a><a href="signin.html?next=app.html%23wellness">Sign in</a><a class="btn" href="app.html#wellness">Enter</a></nav>
 </div></header>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css">
@@ -138,7 +141,7 @@ footer a{color:var(--muted);text-decoration:none}
     <div>
       <h1>A little space for yourself.</h1>
       <p>Record how you’re feeling, at your own pace. Made for everyday life with fibromyalgia, chronic pain and fatigue.</p>
-      <div class="ctas"><a class="btn sage" href="#spaces">Explore Wellness</a><a class="tlink" href="index.html#try">Try the demo</a></div>
+      <div class="ctas"><a class="btn sage" href="#spaces">Explore Wellness</a><a class="tlink" href="home.html#try">Try the demo</a></div>
       <p class="note">A tool for everyday tracking. Not a medical treatment.</p>
     </div>
     <div class="pv" role="img" aria-label="Preview of the Wellness Centre Simple view: spaces on the left, six gentle actions in the middle">
@@ -147,7 +150,6 @@ footer a{color:var(--muted);text-decoration:none}
       <figure><img src="images/site/simple-wellness.webp" alt="" loading="lazy"></figure>
     </div>
   </div>
-  <nav class="hstrip" aria-label="The spaces"><a href="#spaces"><img src="images/site/wellbeing-lounge-900.webp" width="900" height="600" alt="" loading="lazy"><span>Sanctuary</span></a><a href="#spaces"><img src="images/site/wellbeing-suite-900.webp" width="900" height="600" alt="" loading="lazy"><span>Recovery Suite</span></a><a href="#spaces"><img src="images/site/wellbeing-spa-900.webp" width="900" height="600" alt="" loading="lazy"><span>Movement Studio</span></a><a href="#spaces"><img src="images/site/wellbeing-kitchen-900.webp" width="900" height="600" alt="" loading="lazy"><span>Wellness Kitchen</span></a><a href="#spaces"><img src="images/site/wellbeing-entry-900.webp" width="900" height="600" alt="" loading="lazy"><span>Consultation</span></a><a href="#spaces"><img src="images/site/wellbeing-garden-900.webp" width="900" height="600" alt="" loading="lazy"><span>Garden Retreat</span></a></nav>
 </div></section>
 <script>document.getElementById('pvDate').textContent=new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});</script>
 
@@ -196,10 +198,10 @@ footer a{color:var(--muted);text-decoration:none}
   <img src="images/brand/wellness-centre-logo.webp" width="1536" height="1024" loading="lazy" alt="The Wellness Centre logo: a bronze lotus above the words Wellness Centre on warm stone" style="width:100%;height:auto;max-width:560px;margin:0 auto 40px;border-radius:16px">
   <h2>Come in and sit down.</h2>
   <p>It starts empty. Nothing is shared.</p>
-  <div class="ctas" style="justify-content:center"><a class="btn" href="app.html#wellness">Enter the Wellness Centre</a><a class="tlink" href="index.html#try">Try it for two minutes, no account</a></div>
+  <div class="ctas" style="justify-content:center"><a class="btn" href="app.html#wellness">Enter the Wellness Centre</a><a class="tlink" href="home.html#try">Try it for two minutes, no account</a></div>
 </div></section>
 
-<footer><div class="wrap"><span>© 2026 Command Centre. The Wellness Centre is part of Command Centre. Made in Ireland.</span><span><a href="index.html">Command Centre</a> · <a href="index.html#pricing">Membership</a> · <a href="legal.html">Terms and privacy</a> · <a href="cookies.html">Cookies</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 Command Centre. The Wellness Centre is part of Command Centre. Made in Ireland.</span><span><a href="home.html">Command Centre</a> · <a href="home.html#pricing">Membership</a> · <a href="legal.html">Terms and privacy</a> · <a href="cookies.html">Cookies</a></span></div></footer>
 
 <script>
 {
@@ -212,11 +214,9 @@ footer a{color:var(--muted);text-decoration:none}
     ['06', 'Garden Retreat', 'Breathing, a relaxation timer and a quiet minute.']
   ];
   document.getElementById('sp').innerHTML = SP.map(([n, t, d]) => `<a href="app.html#wellness"><span class="n">${n}</span><h3>${t}</h3><p>${d}</p></a>`).join('');
-  const root = document.documentElement, tg = document.getElementById('tg');
-  let th = 'light'; try { th = localStorage.getItem('ccw.theme') || 'light'; } catch {}
-  const set = t => { root.dataset.theme = t; tg.setAttribute('aria-checked', t === 'dark'); try { localStorage.setItem('ccw.theme', t); } catch {} };
-  set(th); tg.addEventListener('click', () => set(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+  
 }
 </script>
+<script src="js/secret.js"></script>
 </body>
 </html>

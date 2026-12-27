@@ -1,0 +1,45 @@
+/* Start page. The switch picks the centre: Command = data-mode dark, Wellness = data-mode bright. To change the two main pictures, change the two file names here (and in css/app-look.css, .chooser). */
+:root{--dark:url(../images/backgrounds/coast-office.webp);--bright:url(../images/backgrounds/tea-and-stillness.webp);--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+@font-face{font-family:"Manrope Variable";src:url(../fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+html{--ink:#fffdf6;--dim:rgba(255,253,246,.84);--gl:rgba(16,18,19,.62);--edge:rgba(255,255,255,.18);--on:#fbf6ea;--onink:#1b1d1c;--acc:#f58250;background:#0d0f10;color-scheme:dark}
+html[data-mode=bright]{--ink:#2a2620;--dim:#4b443a;--gl:rgba(255,251,243,.8);--edge:rgba(255,255,255,.9);--on:#3f4d38;--onink:#fff;--acc:#4a6444;background:#efe2d3;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;padding:clamp(18px,2.6vw,40px) clamp(16px,4.6vw,84px);font:500 16px/1.5 "Manrope Variable",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}img{display:block}:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.onb,html[data-mode=bright] .ond{display:none}html[data-mode=bright] .onb{display:block}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}.bg i{position:absolute;inset:-2%;background:var(--dark) 72% 50%/cover;translate:calc(var(--x,0)*1px) calc(var(--y,0)*1px)}.bg .b{background-image:var(--bright)}html[data-mode=dark] .b,html[data-mode=bright] .bg .d{opacity:0}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,11,.34),transparent 66%)}html[data-mode=bright] .bg::after{background:linear-gradient(90deg,rgba(255,250,244,.5),rgba(255,250,244,.32) 45%,transparent 68%)}
+.bg{animation:in 1.8s cubic-bezier(.16,.8,.2,1) both}@keyframes in{from{opacity:0;scale:1.08}}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}header img{width:186px;height:auto}
+/* the centre switch: one raised pill that slides, and the page fades with it */
+.sw{position:relative;padding:4px!important;border:1px solid var(--edge);border-radius:99px;background:color-mix(in srgb,var(--gl) 88%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.08);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sw button{display:flex!important;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 18px;border:0;border-radius:99px;background:none;font:600 14px/1 var(--ui,"Manrope Variable",system-ui,sans-serif);letter-spacing:-.01em;white-space:nowrap;text-decoration:none;opacity:.74;transition:opacity .25s,color .3s}
+.sw button:hover,.sw [aria-pressed=true]{opacity:1}
+.sw button svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sw i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--on);box-shadow:0 1px 2px rgba(0,0,0,.16),0 5px 14px -4px rgba(0,0,0,.3)}
+.sw{display:grid;grid-template-columns:1fr 1fr;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}.sw button{height:40px;color:var(--ink);cursor:pointer}.sw [aria-pressed=true]{color:var(--onink)}html[data-mode=bright] .sw i{transform:translateX(100%)}
+main{margin:auto 0;padding:28px 0;width:min(720px,100%)}
+h1{margin:0 0 12px;font-weight:500;font-size:clamp(40px,5vw,84px);line-height:1;letter-spacing:-.04em;text-wrap:balance}h1 span{display:inline-block;animation:word .9s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.15s + var(--i)*60ms)}@keyframes word{from{opacity:0;translate:0 .6em;rotate:4deg;filter:blur(9px)}}
+.lead{margin:0 0 30px;font-size:19px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.c{position:relative;display:flex;flex-direction:column;padding:26px;border-radius:24px;background:var(--gl);border:1px solid var(--edge);-webkit-backdrop-filter:blur(20px) saturate(1.1);backdrop-filter:blur(20px) saturate(1.1);text-decoration:none;transition:translate .5s var(--spring),background .3s;animation:rise 1s var(--spring) .45s backwards}.c+.c{animation-delay:.55s}@keyframes rise{from{opacity:0;transform:translateY(48px) scale(.95)}35%{opacity:1}}
+.mk{height:34px;margin-bottom:26px;display:flex;align-items:center}.mk img{height:26px;width:auto}.lotus img{height:62px;margin-left:-10px}
+.c h2{margin:0 0 8px;font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.15}.c p{margin:0 0 24px;color:var(--dim)}
+.go{margin-top:auto;height:50px;display:grid;place-items:center;border-radius:99px;background:var(--on);color:var(--onink);font-weight:600;text-align:center;transition:background .25s,color .25s}
+.foot{margin:22px 0 0;font-size:15.5px}.foot a{font-weight:600;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:5px}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}footer a{text-decoration:none;font-weight:600}footer a:hover{text-decoration:underline;text-underline-offset:4px}
+.ath{grid-column:1/-1;flex-direction:row;align-items:center;gap:18px;padding:16px 18px 16px 24px;border-radius:22px;animation-delay:.65s!important}.ath svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.at{flex:1}.at b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.3}.at small{display:block;font-size:15px;color:var(--dim)}.ath .go{margin:0;height:44px;padding:0 24px}
+/* the picked centre's card stands forward, the other stays readable */
+.c .go{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 38%,transparent)}
+html[data-mode=dark] .cmd .go,html[data-mode=bright] .wel .go{background:var(--on);color:var(--onink);box-shadow:none}
+html[data-mode=dark] .cmd,html[data-mode=bright] .wel{border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+@media(hover:hover){.c:hover{translate:0 -5px}html .c:hover .go{background:var(--acc)!important;color:#fff!important;box-shadow:none}html[data-mode=dark] .c:hover .go{color:#23150d!important}}
+@view-transition{navigation:auto}
+::view-transition{pointer-events:none}::view-transition-old(root),::view-transition-new(root){animation-duration:.5s;animation-timing-function:cubic-bezier(.4,0,.2,1)}::view-transition-group(*){animation-duration:.52s;animation-timing-function:cubic-bezier(.3,.85,.25,1)}.sw{view-transition-name:csw}.sw i{view-transition-name:csw-pill}.sw button:nth-of-type(1){view-transition-name:csw-a}.sw button:nth-of-type(2){view-transition-name:csw-b}
+@media(max-width:700px){.sw button span{display:none}}
+@media(min-width:821px) and (max-height:800px){h1{font-size:clamp(38px,4vw,60px)}.lead{margin-bottom:18px}.c{padding:20px}.mk{margin-bottom:12px}.c p{margin-bottom:16px;font-size:15px}.ath{padding:12px 14px 12px 20px}.foot{margin-top:14px}main{padding:16px 0}}
+@media(max-width:820px){.bg{position:absolute;bottom:auto;height:46svh;min-height:340px;-webkit-mask:linear-gradient(#000 58%,transparent 98%);mask:linear-gradient(#000 58%,transparent 98%)}.bg i{inset:0;background-position:80% 50%}main{margin:0 0 auto;padding:max(29svh,200px) 0 24px}h1{font-size:38px}.lead{margin-bottom:20px;font-size:17px}header img{width:150px}.sw button{padding:0 14px}}
+@media(max-width:560px){.ath{gap:12px;padding:14px}.ath .go{padding:0 18px}.two{grid-template-columns:1fr;gap:12px}.c{padding:20px}.c p{margin-bottom:16px;font-size:15px}.mk{display:none!important}footer{gap:8px 18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-new(root){animation:none!important;transition:none!important}}
+@media(max-width:420px){header img{width:118px}.sw button{padding:0 12px;font-size:14px}}
+@media(max-width:560px){.sw button svg{display:none}.sw button{height:36px;padding:0 14px}}

@@ -13,7 +13,9 @@ Owner: Ceilim (CJ). Call him "Sir". Be direct, keep explanations short, push bac
 ## Files
 
 ```
-index.html          public homepage (hero, residence map, a day in the house, pricing, about)
+index.html          start page "Where would you like to start?" (css/start.css, js/start.js). Its logo and the Command card lead to home.html. index.html#pricing etc. forwards to home.html
+home.html           Command Centre homepage (rooms, a day in the house, pricing, about). Every logo and Home link on the site pages leads here. Inside the app and Command OS, the logo goes back to index.html instead (founder, 27 Dec 2026)
+athlete.html        Command OS, one self-contained page, copied from the repo command-centre-athlete-os (ed6e591) plus photo backgrounds and a link home. Members only (js/members.js: Command or Combined plan). Not on the start page. Records: `command-centre-v2`
 wellness.html       The Wellness Centre landing page (light default, own theme toggle)
 paywall.html        membership / checkout page. Edit `window.CC_CHECKOUT` at the top: plan IDs and checkout links from Whop, prices, trial days
 signout.html        signs the browser out (Supabase local sign-out), says records stay on this device; linked as "Sign out" in the app corner
@@ -60,17 +62,23 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Homepage has a Wellbeing section (images/site/wellbeing-*.webp).
 - A planned **Rest** day counts as handled for the gym. Never design anything that rewards training through pain or skipping recovery.
 
-## Design rules — do not break these
+## Design rules (new look, 27 Dec 2026, asked for by the founder)
 
-- **Two colours only:** near-black `#171716` and warm stone `#ECE9E2`. All greys are one mixed into the other with `color-mix`. The room images bring the only other tones (oak, jute).
-- **No accent colours, no gradients, no glow, no neon, no glassmorphism, no stacked shadows.** If it looks like an AI landing page, it's wrong.
-- Dark mode is the default; light mode swaps the two colours.
-- One typeface: **Geist**. Numbers use **Geist Mono** with tabular figures.
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96 px.
-- Labels are small uppercase, letter-spaced, separated by ` · `.
-- No emoji, no fake names, no sample data. Empty states are short and honest.
-- Motion is calm: fades only. **Nothing moves on hover, nothing loops, no pulsing rings** (the founder found it shaky; it defeats the Wellness Centre). No camera zoom in the Wellness Centre. Always respect `prefers-reduced-motion`.
-- Images are separate files. **Never embed images as base64.**
+The site and app share the look of his Command OS (first built as Command Centre Athlete OS): a painted fjord behind, glass cards on top, a rail with named icons, five looks (Glass, Calm, Editorial, Night, Kinetic) behind one Look button. This replaces the old two-colour, no-glass, fades-only rules.
+
+- `css/look.css` + `js/look.js`: colours, glass, rail, motion, look button. Loaded last on every page. `js/scene.js`: the fjord and the four other backdrops (same code as the Command OS).
+- `css/home.css` + `js/home.js`: homepage. `css/pages-look.css`: membership, Wellness page, sign-in, tutorial, legal. `css/app-look.css` + `js/app-look.js`: the app's rail and Log panel. The rail only presses the app's own buttons; `window.CC_NAV` in app.js gives it the room list.
+- Looks are kept in localStorage `cc.site.look` (Command) and `cc.site.wlook` (Wellness), and stay in step with the app's light/dark setting.
+- **Keep it easy:** one main button per screen, names under icons, rooms shown once to try and once to explore.
+- **Wellness must feel as finished as Command** (founder, 27 Dec 2026: "dont want woman saying why do the men have something nice and we dont"). It has its own soft motion: `html.soft`, end of css/look.css, `soft()` in look.js. Slow fades, rises, drifting light; never tilt, sparks or bounce. All of it is off with reduce motion, in flare mode, and when the device asks.
+- Not wanted by the founder: a glow beam on the rail, floating widgets, flip-number boards.
+- Font: Manrope, in `fonts/`. No emoji, no fake names, no sample data. Images are separate files, never base64. Always respect `prefers-reduced-motion`.
+- **Photo backgrounds** (founder's picks, 27 Dec 2026): 12 dark, 12 bright in `images/backgrounds/` with `-t` thumbs. Look button → Pictures. home.html starts on Coast Office and wellness.html on Tea and Stillness; Command OS keeps the painted fjord unless the person picks a picture (`DEF` in look.js; stored 'none' = the person chose a look instead). Both carry the same Command | Wellness switch (`.csw`). Keys `cc.site.pic`, `cc.site.wpic`. Start page mains: Coast Office (dark), Tea and Stillness (bright), set at the top of css/start.css. Not wanted: the other Porsche pictures, Countach, Moon Mountains.
+- "All-new update" card (`.newos` in look.css) on home.html and the app's Command home leads to athlete.html. Not shown in Wellness.
+- **Name:** the training OS (athlete.html) is called **Command OS** (founder, 27 Dec 2026; was Athlete OS). The file name, saved-record keys and the original repo keep the old name so nothing breaks.
+- Centre switch (`.csw` on site pages, `.nseg` in the app, `.sw` on the start page): one raised pill with an icon per centre. It slides and the page cross-fades using view transitions (end of css/look.css; `smooth()` in js/app.js). Everything must change inside that one step, nothing on timers.
+- Command OS menu has a small arrow beside the initials, no name (founder, 27 Dec 2026: compact, less busy; the name shows on hover). On phones CC, the arrow and + stay fixed and only the view icons (`#nv`) slide: back to app.html if they came from it, otherwise home.html.
+- Wellness opens in Simple view unless the person has chosen Full.
 
 ## Working agreements
 
@@ -115,6 +123,8 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Office demo on index.html uses sessionStorage `cc.demo.office.v1` only. No sign-in, no network.
 - Plan config lives in js/plans.js (shared by index.html and paywall.html). Checkout stays off until a planId or link is filled in; while off, prices show as a preview and no trial is offered.
 - Plan rule in use: Command = rooms only, Wellness = Wellness only, Combined = both. Founder to confirm.
+- Google sign-in is OFF (`google: false` in signin.html). The Google client and Supabase provider exist, but the secret saved in Supabase is wrong. Fix that first, then set it to true.
+- Five taps on the logo of every page outside the app (and the round CC button in Command OS) open signin.html?private=1 (js/secret.js).
 - Private access (signin.html): tap the Command Centre logo (top left) five times quickly; one tap still goes home to open a code popup. Supabase emails a one-time sign-in link each time (signInWithOtp, redirect to app.html). Templates cannot be edited without custom SMTP, so emails carry a link; the code box still works if templates later include {{ .Token }}. Site URL and redirect URLs point at the GitHub Pages site (set Dec 2026). Access still needs an active row in public.memberships.
 - Tables public.secret_access and public.secret_access_attempts were dropped (Dec 2026, migration 20261223153000).
 - legal.html / cookies.html (css/legal.css) added Dec 2026 and linked from every page footer. If anything new is stored in the browser or a new outside service is added, update cookies.html and the privacy section.
@@ -140,3 +150,4 @@ images/rooms/       <room>.webp (1254×1254) and <room>-thumb.webp (240×240)
 - Wellness additions (Dec 2026, branch wellness-more): sidebar regrouped (Rooms · Your records · For you; the description shows only under the room you're in; quiet flare row with a sage dot when on; Simple + Settings side by side). One-tap day check-in (Good day / So-so / Hard day, W.mood) on the Simple home, retreat welcome card and Sanctuary; counted in Insights, unlogged days never counted. Water space (W.water per day, W.waterGoal, undo, no failure wording). Bad day plan space (W.plan: helps, who, meals, kind), autosaves; turning on flare mode opens it if it has content. Flare-up form tags (FTAGS: weather, poor sleep, overdid it, stress) in Insights and the GP summary, always "what tends to come together, not causes". Appointments take an optional time and "Add to calendar" downloads an .ics with reminders (day before, plus 1 h before if timed). Journal voice notes: MediaRecorder, 5-minute cap, blobs in IndexedDB cc.wellness/files key voice.<uid>.<id>, not in Export, two-tap delete. Bigger text (W.big → html.bigtext, zoom 1.15 on #panel/#whome), in Settings and the Simple home footer. wellness.html has a plain FAQ (#faq) and a "Try it for two minutes" link.
 - Command additions (Dec 2026, branch command-more): Cookbook → Meal prep has "Add this week’s ingredients to the shopping list" (sums the same item+unit, skips items already on the open list). Weekly report view `weekly` (Office button, Command Simple home button; last 7 days of training, food, water, sleep, money, journal, habits; only logged days counted; Copy as text). Progress photos on the Gym mat: shrunk to 1920px JPEG, IndexedDB cc.wellness/files key photo.<uid>.<id>, meta S.photos, first-vs-latest compare, two-tap delete, not in Export. Bedroom: bed/wake times (hours worked out), bedtime spread over 7 nights, own wind-down checklist (S.wind, S.windDone). Office: monthly budget (S.budget) with spent/left. Fix: the Wellness bad day plan used data-plan, which the global change handler also wrote into S.plan; now data-bplan.
 - Tidy pass (Dec 2026, branch tidy-all): Wellness full-view home puts Welcome + check-in + shortcuts first and the six room cards after under a "Rooms" label (2 columns on phones; the thumbnail dock is hidden on the phone home since the cards are the menu). Check-in buttons never wrap and are compact in side panels. Command Simple home: "This week" is a card, so Mind & money is a 2×2 grid like Body; room names in the All rooms strip no longer cut off on phones. Homepage tour offer is a small corner card (d.show(), not a modal over the hero). Old name "Command Centre Wellness" removed from the GP note and PDF footer.
+- Went live 27 Dec 2026 (founder's OK) from the test repo commandcentre-test. The old design is kept on the branch `backup-old-design-2026-12-27`. The live site builds from `command-centre-2`.

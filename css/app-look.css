@@ -1,0 +1,116 @@
+/* The app in the shared look: rail, glass panel, entry panel. css/styles.css still holds the layout of every tool. */
+html[data-look] body{--acc-fill:var(--acc);--acc-ink:var(--acc);--nacc:var(--on);--gold:var(--acc)}
+html[data-look=calm]:has(body.wellmode){--acc:#4a6444}
+html[data-look] :is(.lbl,.h2kick,.h2sec,.sgl,.h2sl,.tag,.hs span,.mh){letter-spacing:0!important;text-transform:none!important}
+html[data-look] .num{font-family:var(--nf);letter-spacing:var(--ns)}
+@media(min-width:901px){
+ body:not(.retreat) .app{margin-left:114px}
+ body.retreat .rail{display:none}
+ .app{grid-template-rows:76px minmax(0,1fr);padding-right:0}
+ .dock{display:none!important}
+ .top{border:0;padding:14px 26px 0 26px}
+ .top .brand{font-size:18px;font-weight:600}
+ .main{padding:0 26px 24px;gap:18px}
+ .stage{padding:0;align-items:stretch}
+ .plate{width:100%;height:100%;aspect-ratio:auto;border-radius:var(--r);border:1px solid var(--edge)}
+ .plate:not(.wb) .scene{inset:0;margin:auto;aspect-ratio:1;height:auto;width:auto;max-width:100%;max-height:100%}
+ .panel{border:1px solid var(--edge)!important;border-radius:var(--r);background:var(--gl);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);backdrop-filter:blur(var(--blur)) saturate(1.15);scrollbar-width:thin;scrollbar-color:var(--track) transparent}
+ .snav>.sni,.snav>.sdd,.snav>.sdiv{display:none}
+ .corner{display:none!important}
+}
+.themesw{display:none!important}
+.top{z-index:35}
+/* switches in the top line: one pill each, like the looks */
+.foot{align-items:center;gap:10px}
+.mnavp,.sdm,.wside{background:var(--bg)}.mnavp .mi.on,.snav .sni.on{color:var(--onink)}.mnav summary{background:var(--rail);border:1px solid var(--edge);border-radius:50%}
+/* controls: accent for what matters */
+.btn{border-radius:99px;height:46px;border-color:transparent;background:var(--acc);color:var(--accink)}.btn.line,.btn.ghost{background:var(--gl2);color:var(--fg);border-color:var(--line)}
+.panel .field,.panel input.field,.panel textarea{border-radius:14px;height:44px;background:var(--gl2)}.panel textarea{height:auto}.panel .field:focus{border-color:var(--acc)}
+.tbtn,.wback{border-radius:99px;background:var(--gl2);color:var(--fg);border-color:var(--line);padding:0 16px;height:36px}
+.seg,.tabs{border-radius:99px;background:var(--gl2);padding:4px}.seg button,.tabs button{border-radius:99px;height:36px;font-weight:600}.seg button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--on);color:var(--onink)}
+.stats{border-radius:18px;background:var(--line)}.stats div{background:color-mix(in srgb,var(--bg) 88%,var(--fg))}.stats .v{font-weight:400;font-size:27px}
+.day,.exb,.toggle,.room,.hcard{border-radius:16px;background:var(--gl2)}.day.on{background:var(--on);color:var(--onink);border-color:transparent}
+.bar{height:8px;border-radius:9px}.bar span,.h2bar i{background:var(--acc);border-radius:9px}
+.bars i{border-radius:8px}.bars i.hit{background:var(--acc);border-color:var(--acc)}
+.check.done .box,.cell.on,.toggle[aria-pressed=true] .sw{background:var(--acc);border-color:var(--acc)}.check.done .box svg{color:var(--accink)}
+.box{border-radius:50%;width:22px;height:22px}
+.chart polyline{stroke:var(--acc);stroke-width:2.4}
+/* the slider: a chunky pill that fills as you drag */
+.pill{height:46px;background:var(--track)}.pill .fill{width:calc(46px + (100% - 46px)*var(--f,0));background:var(--on)}.pill .fill::after{right:0;top:0;width:46px;height:46px;margin:0;background:radial-gradient(circle,var(--accink) 0 4.5px,var(--acc) 5px)}.pill .dots{inset:0 23px}.pill .dots i{background:var(--muted)}.pill .dots i.on{background:var(--onink)}.pill input::-webkit-slider-thumb{width:46px;height:46px}
+html[data-look=editorial] .panel :is(.btn,.field,.tbtn,.seg,.seg button,.tabs,.tabs button,.stats,.day,.exb,.toggle,.cell,.bar,.bar span,.h2card,.wback){border-radius:0}
+h1{font-size:40px}
+/* room picture */
+.tag{background:rgba(16,30,28,.82);color:#fffdf6;font-size:13px;padding:5px 5px 5px 14px}.tag .st{border-color:rgba(255,255,255,.25)}.tag .st.on{background:var(--acc);color:var(--accink);border-color:transparent}
+.back{background:rgba(16,30,28,.82);color:#fffdf6;border-color:transparent;font-size:13px;height:34px}
+.hs{width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #fff;background:rgba(16,30,28,.55)}.hs::before{background:#fff}.hs:hover,.hs.active{background:var(--acc);border-color:#fff}.hs span{background:#fbf6ea;color:#1c2a27;font-size:13px;font-weight:600;border-radius:99px;padding:6px 12px}
+html:not(.quiet) .hs{transition:background .2s,opacity .3s,scale .4s var(--spring)}html:not(.quiet) .hs:hover{scale:1.18}
+/* Get started home: the fjord is the picture, the cards sit on it */
+body.shomeon .main{padding-bottom:18px}
+body.shomeon.shomeon .panel{max-width:none;padding:0 0 18px;background:none;border-color:transparent!important;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.home2,.home2.cmd,.home2.wel{display:block;min-height:0}.home2 .h2photo{display:none}
+.home2 .h2main{padding:16px 0 0!important}
+.home2 .h2kick{color:var(--fg);font-size:15px;margin:0}
+body.shomeon .panel .home2 .h2title,body.shomeon .panel .home2.wel .h2title{font-family:var(--hf);font-weight:var(--hw);font-size:clamp(46px,5.4vw,92px);line-height:1;letter-spacing:var(--hs);margin:8px 0 10px -.03em}
+.home2 .h2sub{font-family:var(--ui);font-size:18px;margin:0;color:var(--fg)}
+.home2 .h2prog{font-size:16px;color:var(--fg);margin-top:8px}.home2 .h2bar{width:160px;height:8px;background:var(--track)}
+.home2 .h2sec,.home2.wel .h2sec{font-family:var(--ui);font-size:15px;font-weight:600;margin:26px 0 12px;gap:0}.home2 .h2sec::after{display:none}
+.home2 .h2grid{gap:14px}.home2.cmd .h2grid{grid-template-columns:repeat(4,minmax(0,1fr))}.home2.wel .h2grid{margin-top:12px}
+.home2 .h2card,.home2 .h2card.row,.home2 .h2card.row.sm{position:relative;flex-direction:column;align-items:flex-start;gap:18px;min-height:148px;padding:20px 22px;background:var(--gl);border:1px solid var(--edge);border-radius:var(--r);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);backdrop-filter:blur(var(--blur)) saturate(1.15)}
+.home2 .h2card .h2ic{font-size:24px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0!important;margin:0!important;border:0!important;background:var(--gl2);color:var(--fg);transition:background .25s,color .25s,scale .45s var(--spring)}.home2 .h2card:hover .h2ic{background:var(--acc);color:var(--accink)}html:not(.quiet) .home2 .h2card:hover .h2ic{scale:1.1}
+.home2 .h2tx{margin-top:auto}.home2 .h2tx b,.home2 .h2card.row.sm .h2tx b{font-family:var(--ui);font-weight:600;font-size:19px}.home2 .h2tx small{font-family:var(--ui);font-size:14.5px;color:var(--muted)}
+.home2 .h2strip,.home2 .h2strip.rooms{border:0;padding:26px 0 0;gap:12px}.home2 .h2strip .h2sl{font-family:var(--ui);font-size:15px;font-weight:600;margin-right:4px}.home2 .h2strip button{font-family:var(--ui);font-weight:600;font-size:16px}
+.home2 .h2strip.rooms button{border-radius:16px;background:var(--gl);border-color:var(--edge);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}.home2 .h2strip.rooms button:hover{background:var(--rail)}
+.home2.wel .h2strip button{background:var(--gl);border:1px solid var(--edge);border-radius:16px;padding:10px 16px;gap:10px}.home2.wel .h2strip button i{font-size:24px}.home2 .h2flare,.home2.wel .mood{font-family:var(--ui);font-size:16px}.home2.wel .mood{background:var(--gl);border-color:var(--edge);border-radius:var(--r)}
+.home2 .h2foot{padding:18px 0 0;color:var(--fg);text-align:left}.home2 .h2foot :is(a,button){color:var(--fg)}
+/* arrivals */
+.view.arrive{animation:none}html:not(.quiet) .arrive :is(.h2card,.h2strip.rooms button,.block){animation:rise .85s var(--spring) backwards;animation-delay:calc(60ms + var(--n,0)*45ms)}.quiet .view.arrive{animation:fadein .4s ease-out}
+/* entry panel, from the + on the rail */
+.lveil{position:fixed;inset:0;z-index:70;background:rgba(4,12,11,.4);opacity:0;pointer-events:none;transition:opacity .3s}.lopen .lveil{opacity:1;pointer-events:auto}
+.lsheet{position:fixed;z-index:71;right:0;top:0;bottom:0;width:min(440px,100vw);display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 93%,transparent);border-left:1px solid var(--edge);border-radius:var(--r) 0 0 var(--r);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);translate:110% 0;visibility:hidden;transition:translate .32s cubic-bezier(.6,0,.9,.4),visibility .32s}.lopen .lsheet{translate:0;visibility:visible;transition:translate .5s cubic-bezier(.16,1,.3,1)}
+.lst{display:flex;justify-content:space-between;align-items:center;padding:26px 24px 12px}.lst h2{font-size:30px;margin:0}.lx{width:44px;height:44px;border-radius:50%;border:0;background:var(--gl2);display:grid;place-items:center;transition:rotate .5s var(--spring)}html:not(.quiet) .lx:hover{rotate:90deg}.lx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.lsb{flex:1;overflow:auto;padding:8px 24px 28px;display:flex;flex-direction:column;gap:10px}.lsb hr{width:100%;border:0;border-top:1px solid var(--line);margin:6px 0}
+.lsb button{display:flex;align-items:center;gap:16px;min-height:60px;padding:12px 18px;border:1px solid var(--line);border-radius:18px;background:var(--gl2);color:var(--fg);text-align:left;font-size:16px;font-weight:600;transition:background .2s}.lsb button:hover{background:var(--track)}.lsb button i{font-size:26px}.lsb b{display:block;font-weight:600;font-size:17px}.lsb small{font-weight:500;font-size:14px;color:var(--muted)}html[data-look=editorial] .lsb button{border-radius:0}
+html.lopen:not(.quiet) .lsb button{animation:field .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(80ms + var(--n,0)*38ms)}@keyframes field{from{opacity:0;translate:44px 0}}
+.toast{bottom:36px;background:var(--on);color:var(--onink);font-weight:600;font-size:14.5px;padding:13px 22px;z-index:95}html:not(.quiet) .toast{transition:transform .6s var(--spring),opacity .25s}
+/* start screen */
+.chooser{background:rgba(6,16,15,.35);z-index:80}.ch-in{background:color-mix(in srgb,var(--bg) 88%,transparent)!important;border:1px solid var(--edge)!important;border-radius:var(--r)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}.ch-in button{border-radius:18px;background:var(--gl2)}
+/* Wellness keeps its sidebar, in glass */
+@media(min-width:901px){body.retreat .wside{background:var(--rail);border:1px solid var(--edge)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}}
+@media(max-width:1240px) and (min-width:901px){.top .brand #bName{display:none}}
+@media(max-width:1180px){.home2.cmd .h2grid{grid-template-columns:repeat(2,minmax(0,1fr))}#nright{display:none}}
+@media(max-width:900px){
+ .app{grid-template-rows:64px auto;padding-bottom:88px}.dock{display:none!important}.top{border:0;padding:10px 14px 0}.top .foot{margin-left:auto}
+ .main{padding:0 14px}.stage{padding:8px 0 14px}.plate{border-radius:var(--r)}
+ .panel{padding:22px 18px 32px;border:1px solid var(--edge);border-radius:var(--r);background:var(--gl);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+ body.shomeon.shomeon .panel{padding:0 0 24px}.home2 .h2main{padding-top:8px!important}
+ .home2.cmd .h2grid,.home2.wel .h2grid{grid-template-columns:1fr 1fr;gap:10px}.home2 .h2card,.home2 .h2card.row,.home2 .h2card.row.sm{min-height:132px;padding:16px;gap:12px}.home2 .h2tx b,.home2 .h2card.row.sm .h2tx b{font-size:16.5px}.home2 .h2tx small{font-size:13.5px}
+ .toast{bottom:92px}.lsheet{top:auto;left:0;width:100%;max-height:86dvh;border-radius:var(--r) var(--r) 0 0;translate:0 110%}
+}
+@media(prefers-reduced-motion:reduce){.lsheet,.lveil,.toast{transition:none!important}.lsb button,.arrive *{animation:none!important}}
+
+/* kept easy: the rail already lists every room, so the home shows only what you can log */
+.home2.cmd .h2strip,.home2.cmd .h2kick,.home2.wel .h2kick{display:none}
+.home2 .h2card,.home2 .h2card.row,.home2 .h2card.row.sm{min-height:clamp(140px,19vh,200px)}
+.top .foot .lookw{order:9}
+html[data-look] body.shomeon .panel .home2.wel .h2title{font-size:clamp(32px,3.3vw,56px);line-height:1.08}
+.home2.wel .h2card,.home2.wel .h2card.row{min-height:128px;padding:16px 20px;gap:12px}.home2.wel .h2sec{margin:18px 0 10px}.home2.wel .mood{margin:14px 0 0;padding:12px 18px}
+/* Wellness, Full view */
+body.retreat .welcome,body.retreat .qt button,body.retreat .wrooms button{background:var(--gl);border-color:var(--edge);border-radius:22px;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+.wside .sg{letter-spacing:0!important;text-transform:none!important}
+.home2 .h2prog .num{white-space:nowrap}
+@media(max-width:900px){.home2 .h2prog{flex-wrap:wrap}.home2 .h2bar{margin:0;flex-basis:100%}.home2 .h2grid>:last-child:nth-child(odd){grid-column:1/-1;min-height:104px}body.wellmode .rail>:is(a,button){font-size:9px}}
+
+/* first visit: the same start screen as index.html, on the main dark or bright picture */
+.chooser{place-items:center start;padding:clamp(20px,5vw,84px);background:linear-gradient(90deg,rgba(8,10,11,.3),transparent 70%),url(../images/backgrounds/coast-office.webp) 72% 50%/cover #0d0f10;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fffdf6}
+html[data-theme=light] .chooser{background:linear-gradient(90deg,rgba(255,250,244,.5),rgba(255,250,244,.3) 45%,transparent 68%),url(../images/backgrounds/tea-and-stillness.webp) 72% 50%/cover #efe2d3;color:#2a2620}
+.ch-in{max-width:660px;background:none!important;border:0!important;padding:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.ch-in h2{font-size:clamp(36px,4.6vw,68px)!important;line-height:1.02;letter-spacing:-.035em}.ch-in .sub{font-size:17px;color:inherit}
+.ch-grid button{padding:22px;border-radius:22px!important;background:rgba(16,18,19,.62)!important;border-color:rgba(255,255,255,.18);color:inherit;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}html[data-theme=light] .ch-grid button{background:rgba(255,251,243,.8)!important;border-color:rgba(255,255,255,.85)}.ch-grid b{font-size:20px}.ch-grid span{font-size:15px;color:inherit;opacity:.86}.ch-grid button:hover{border-color:currentColor}
+@media(max-width:640px){.chooser{align-content:end}}
+
+/* tidier top bar and check-in row */
+#nright{border:0!important;padding:0!important}
+@media(min-width:641px){.home2.wel .mood{display:flex;align-items:center;gap:10px;margin:20px 0 0!important;padding:10px 12px 10px 22px!important;width:fit-content;max-width:100%;border-radius:99px!important}.home2.wel .mood .mq{width:auto!important;margin:0 8px 0 0;color:var(--fg);font-size:15px;font-weight:600}}
+.panel{scrollbar-width:thin;scrollbar-color:var(--track) transparent}
+
+/* phones: the menu stops above the bottom bar, so its last links can always be reached */
+@media(max-width:900px){.mnavp{max-height:calc(100dvh - 62px - 96px - env(safe-area-inset-bottom,0px))!important;overscroll-behavior:contain}}

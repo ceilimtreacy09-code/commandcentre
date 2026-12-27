@@ -2,6 +2,7 @@
 <html lang="en-IE">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signed out — Command Centre</title>
 <meta name="robots" content="noindex">
@@ -17,18 +18,22 @@
 .acts a{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;border:1px solid var(--fg);text-decoration:none;font-size:15px}
 .acts a.primary{background:var(--fg);color:var(--bg)}
 </style>
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/pages-look.css">
+<script src="js/look.js"></script>
+<script src="js/scene.js" defer></script>
 </head>
 <body>
 <header class="top">
-  <a class="mark" href="index.html"><img style="width:168px;height:18px;border-radius:0" class="ccw" src="images/brand/cc-word.svg" width="168" height="18" alt="Command Centre"></a>
-  <nav aria-label="Site"><a href="index.html">Home</a><a href="legal.html">Legal</a></nav>
+  <a class="mark" href="home.html"><img style="width:168px;height:18px;border-radius:0" class="ccw" src="images/brand/cc-word.svg" width="168" height="18" alt="Command Centre"></a>
+  <nav aria-label="Site"><a href="home.html">Home</a><a href="legal.html">Legal</a></nav>
 </header>
 <main class="out">
   <p class="label">Members · Sign out</p>
   <h1 id="ttl">Signing you out…</h1>
   <p class="lead" id="lead" role="status" aria-live="polite">One moment.</p>
   <p id="note" hidden>Your records are still saved in this browser for your account. They’ll be there when you sign back in on this device. To keep a copy, use Export in the app before you clear your browser.</p>
-  <div class="acts"><a class="primary" href="signin.html">Sign in again</a><a href="index.html">Home</a></div>
+  <div class="acts"><a class="primary" href="signin.html">Sign in again</a><a href="home.html">Home</a></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -50,5 +55,6 @@
   }
 })();
 </script>
+<script src="js/secret.js"></script>
 </body>
 </html>

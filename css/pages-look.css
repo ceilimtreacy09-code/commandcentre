@@ -1,0 +1,61 @@
+/* Membership, Wellness, sign-in, tutorial and legal pages in the shared look. Words, prices and forms are unchanged. */
+html[data-look] :is(.label,.t,.tag,.pb,.toc p){letter-spacing:0;text-transform:none}
+html[data-look] :is(h1,h2,h3,h4){text-wrap:balance}
+.btn{border-radius:99px}.btn.sage,.btn.primary,.btn.brass{background:var(--acc)!important;color:var(--accink)!important;border-color:transparent!important}
+html[data-page=wellness][data-look=calm]{--acc:#4a6444;--on:#4a6444}
+.nav,.nav.solid{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Wellness Centre page */
+html[data-page=wellness] .themesw{display:none}
+html[data-page=wellness] .nav .wrap{height:auto;margin-top:14px;max-width:1240px;padding:8px 10px 8px 22px;width:calc(100% - 32px);border-radius:99px;background:var(--rail);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html[data-page=wellness] .nav{top:12px}html[data-page=wellness] .nav nav a{color:var(--fg)}html[data-page=wellness] .nav a.btn{color:var(--onink);background:var(--on)}
+html[data-page=wellness] :is(.hero,.split,.priv,.cta,footer){border:0}html[data-page=wellness] .hero{padding:72px 0 40px}
+html[data-page=wellness] .pv,html[data-page=wellness] .sp a,html[data-page=wellness] :is(.split,.priv,.cta) .wrap{background:var(--gl);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+html[data-page=wellness] .pv aside{background:var(--gl2)}
+html[data-page=wellness] .hstrip a{border-radius:18px;border-color:var(--edge)}html[data-page=wellness] .hstrip span{font-size:17px;font-weight:600}
+html[data-page=wellness] :is(.spaces,.split,.priv,.cta){padding:36px 0}html[data-page=wellness] .sp{background:none;border:0;gap:16px;overflow:visible;border-radius:0}html[data-page=wellness] .sp a:hover{background:var(--rail)}html[data-page=wellness] .sp h3{font-size:24px}
+html[data-page=wellness] :is(.split,.priv,.cta) .wrap{width:calc(100% - 64px);padding:40px;max-width:1176px}html[data-page=wellness] .split .wrap{padding:14px 40px 14px 14px}html[data-page=wellness] .split.rev .wrap{padding:14px 14px 14px 40px}html[data-page=wellness] .split figure{border-radius:calc(var(--r) - 12px)}
+html[data-page=wellness] :is(.spaces,.split,.priv,.cta) h2{font-size:clamp(32px,3.6vw,52px)}
+@media(max-width:860px){html[data-page=wellness] :is(.split,.priv,.cta) .wrap,html[data-page=wellness] .split.rev .wrap{width:calc(100% - 28px);padding:16px 16px 24px}}
+/* Membership */
+html[data-page=paywall]{--gold:var(--acc);--goldline:var(--edge);--cream:var(--on);--green:var(--acc);--card:transparent}
+html[data-page=paywall] .backdrop{display:none}
+html[data-page=paywall] .nav{padding-top:12px}html[data-page=paywall] .acts{gap:10px;align-items:center}
+html[data-page=paywall] :is(.ghostbtn,.cta){border-radius:99px;font-weight:600;font-size:14.5px;height:42px;padding:0 20px}html[data-page=paywall] .ghostbtn{background:var(--rail);border-color:var(--edge)}html[data-page=paywall] .nav .cta{color:var(--onink)}
+html[data-page=paywall] .plan{background:var(--gl);--card:transparent;border-radius:var(--r);border:1px solid var(--edge);padding:8px;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));box-shadow:var(--shade)}
+html[data-page=paywall] .plan figure{border-radius:calc(var(--r) - 8px)}html[data-page=paywall] .plan figure::after{display:none}
+html[data-page=paywall] .plan .body{margin-top:0;padding:22px 20px 14px}html[data-page=paywall] .plan h2{text-align:left;font-size:30px;font-weight:600;letter-spacing:-.03em}html[data-page=paywall] .plan .tag{text-align:left}
+html[data-page=paywall] :is(.pr b){font-family:var(--nf);font-weight:var(--nw);letter-spacing:var(--ns);font-size:54px}html[data-page=paywall] .pr s{font-family:var(--nf);color:var(--muted)}
+html[data-page=paywall] .plan.feature{--fg:#1c2a27;--bg:#fbf6ea;--muted:#4b544f;--faint:#5c655f;--line:rgba(28,42,39,.16);--gold:#a4552f;color:#1c2a27;background:#fbf6ea;border:1px solid #fbf6ea}
+html[data-page=paywall] .plan.feature .choose{background:#f58250;color:#23150d;border-color:transparent}html[data-look=night][data-page=paywall] .plan.feature .choose{background:#3b7bff;color:#fff}html[data-look=kinetic][data-page=paywall] .plan.feature .choose{background:#1a1b1d;color:#d9ff1f}
+html[data-page=paywall] .plan .chip{background:#1c2a27;color:#fffdf6}
+html[data-page=paywall] .choose{border-color:var(--line);background:var(--gl2);font-size:16px;height:52px}
+html[data-page=paywall] .bill{background:var(--rail);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}html[data-page=paywall] .bill button[aria-pressed=true]{background:var(--on);color:var(--onink)}html[data-page=paywall] .save{background:var(--acc);color:var(--accink)}html[data-page=paywall] .assure{background:var(--gl);color:var(--fg);border:1px solid var(--edge);border-radius:var(--r);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+html[data-page=paywall] .assure div{border-color:var(--line)}html[data-page=paywall] .assure svg{stroke:var(--acc)}html[data-page=paywall] .assure b{font-family:var(--ui);font-weight:600;font-size:17px}html[data-page=paywall] .assure span{color:var(--muted)}
+html[data-page=paywall] .faq{padding:56px 0}html[data-page=paywall] .faq .wrap{background:var(--gl);border:1px solid var(--edge);border-radius:var(--r);padding:36px 40px;width:calc(100% - 64px);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+html[data-page=paywall] footer{border:0;color:var(--fg)}html[data-page=paywall] footer a{color:var(--fg)}
+dialog.co{border-radius:var(--r);border-color:var(--edge)}dialog.co .co-sum{background:var(--gl2)}dialog.co .go{border-radius:99px;background:var(--acc);color:var(--accink)}
+.banner{top:auto;bottom:20px;background:var(--on);color:var(--onink)}
+@media(max-width:860px){html[data-page=paywall] .faq .wrap{padding:24px 20px;width:calc(100% - 32px)}html[data-page=paywall] .nav .wrap{gap:10px;padding:0 16px}}
+/* Sign in: the form is a glass card over the fjord */
+html[data-page=signin] body{height:auto;min-height:100%}html[data-page=signin] .page{grid-template-columns:1fr;min-height:100vh}html[data-page=signin] .art{display:none}
+html[data-page=signin] .side{position:relative;align-items:center;padding:26px}html[data-page=signin] .side>.mark{align-self:flex-start}
+html[data-page=signin] .side>.lookw{position:absolute;right:26px;top:20px}
+html[data-page=signin] .form{max-width:460px;padding:36px 34px 30px;margin:44px 0;background:var(--gl);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);backdrop-filter:blur(var(--blur)) saturate(1.15)}
+html[data-page=signin] h1{font-size:clamp(40px,4vw,54px);margin-bottom:10px}html[data-page=signin] .lead{margin-bottom:24px}html[data-page=signin] .fld input{background:var(--gl2);border-radius:16px}html[data-page=signin] .fld input:focus{border-color:var(--acc)}html[data-page=signin] .seg button[aria-selected=true]{background:var(--on);color:var(--onink)}html[data-page=signin] .foot{color:var(--fg);align-self:stretch}html[data-page=signin] .foot a{color:var(--fg)}
+html:not(.quiet)[data-page=signin] .form{animation:rise .95s var(--spring) .1s backwards}
+@media(max-width:560px){html[data-page=signin] .side{padding:18px 14px}html[data-page=signin] .form{padding:28px 20px 24px}html[data-page=signin] .side>.lookw{right:14px;top:12px}}
+/* tutorial, terms, cookies, sign out: words on one glass sheet so long reading stays easy */
+html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top{border:0;padding:20px 32px;flex-wrap:wrap}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top nav{margin-left:auto}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top nav a{color:var(--fg);font-weight:600}
+html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .page{gap:20px;max-width:1120px;padding:28px 32px 48px;grid-template-columns:240px minmax(0,1fr)}
+html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) :is(.toc,.page>main),html[data-page=signout] main.out{background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .toc{padding:22px;top:24px}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .page>main{padding:44px clamp(20px,5vw,64px)}
+html[data-page=tutorial] main img{border-radius:18px}
+html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) footer{border:0;color:var(--fg)}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) footer a{color:var(--fg)}
+@media(max-width:860px){html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .page{grid-template-columns:minmax(0,1fr);padding:14px}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .toc{position:static}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top{padding:14px 16px;gap:10px 14px}}
+html[data-page=wellness] .pv .ph{flex-direction:column;gap:2px}html[data-page=wellness] .hero{padding-bottom:16px}
+@media(max-width:560px){html[data-page=paywall] .bill{display:grid;grid-template-columns:1fr 1fr;border-radius:26px;gap:4px}html[data-page=paywall] .bill button{white-space:nowrap;padding:0 8px;gap:8px;font-size:15px}html[data-page=paywall] .save{font-size:11.5px;padding:3px 8px}
+.banner{left:12px;right:12px;bottom:12px;gap:12px;font-size:14px;padding:14px 16px;max-width:none}.banner .bx{flex:none}}
+.banner a{flex:none}
+html[data-page=wellness] .csw{background:var(--gl2);margin-left:auto!important}html[data-page=wellness] .nav nav:not(.csw){margin-left:14px}
+@media(max-width:760px){html[data-page=wellness] .nav .wrap{padding:7px 8px 7px 14px;gap:8px}html[data-page=wellness] .mark{font-size:0}html[data-page=wellness] .nav nav:not(.csw){margin-left:0;gap:8px}}
+@media(max-width:420px){html[data-page=wellness] .nav .lookw{display:none}}

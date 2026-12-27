@@ -11,11 +11,15 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.1/index.css">
 <link rel="stylesheet" href="css/legal.css">
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/pages-look.css">
+<script src="js/look.js"></script>
+<script src="js/scene.js" defer></script>
 </head>
 <body>
 <header class="top">
-  <a class="mark" href="index.html"><img style="width:168px;height:18px;border-radius:0" class="ccw" src="images/brand/cc-word.svg" width="168" height="18" alt="Command Centre"></a>
-  <nav aria-label="Legal"><a href="legal.html">Legal</a><a href="cookies.html" aria-current="page">Cookies</a><a href="index.html">Home</a></nav>
+  <a class="mark" href="home.html"><img style="width:168px;height:18px;border-radius:0" class="ccw" src="images/brand/cc-word.svg" width="168" height="18" alt="Command Centre"></a>
+  <nav aria-label="Legal"><a href="legal.html">Legal</a><a href="cookies.html" aria-current="page">Cookies</a><a href="home.html">Home</a></nav>
 </header>
 
 <div class="page">
@@ -46,11 +50,13 @@
           <tr><td><code>cc.rooms.v1.user.…</code></td><td>Your records for your account on this device: meals, workouts, money, journal and Wellness entries.</td><td>Until you delete it</td></tr>
           <tr><td><code>cc.rooms.v1.user.….legacySeen</code></td><td>Remembers that you've already answered the question about older records on this device.</td><td>Until you delete it</td></tr>
           <tr><td><code>cc.rooms.v1</code></td><td>Records saved on this device before accounts existed. Only there if you used the app back then; you can move or download them.</td><td>Until you move or delete them</td></tr>
-          <tr><td><code>ccw.theme</code></td><td>Remembers light or dark mode on the Wellness Centre page.</td><td>Until you clear it</td></tr>
           <tr><td><code>cc.demo.office.v1</code></td><td>The made-up numbers in the Office demo on the homepage.</td><td>Until you close the tab</td></tr>
           <tr><td><code>cc.demo.rooms.v1</code></td><td>Made-up entries from the 2-minute room trials on the homepage.</td><td>Until you close the tab</td></tr>
           <tr><td><code>cc.wellness</code> (IndexedDB)</td><td>Your own Wellness Centre background picture any voice notes you record in the Journal, and Command Centre progress photos, if you choose to. They stay on this device, are never uploaded and are not in Export.</td><td>Until you delete them</td></tr>
           <tr><td><code>cc.site.tourOffered</code></td><td>Remembers that you’ve already been offered the tutorial, so it doesn’t pop up again.</td><td>Until you clear it</td></tr>
+          <tr><td><code>command-centre-v2</code>, <code>cc-look</code>, <code>cc-pic</code>, <code>cc-timer</code></td><td>Your Command OS training records, its look, its background picture and a running timer.</td><td>Until you clear it</td></tr>
+          <tr><td><code>cc.site.pic</code>, <code>cc.site.wpic</code>, <code>cc.site.mode</code></td><td>The background picture you picked for each centre, and which centre you last picked on the start page.</td><td>Until you clear it</td></tr>
+          <tr><td><code>cc.site.look</code>, <code>cc.site.wlook</code></td><td>The look you picked (Glass, Calm, Editorial, Night or Kinetic), one for the Command Centre and one for the Wellness Centre.</td><td>Until you clear it</td></tr>
         </tbody>
       </table>
     </div>
@@ -69,6 +75,7 @@
   </main>
 </div>
 
-<footer><span>© 2026 Command Centre. Made in Ireland.</span><span><a href="legal.html">Terms and privacy</a> · <a href="cookies.html">Cookies</a> · <a href="index.html">Home</a></span></footer>
+<footer><span>© 2026 Command Centre. Made in Ireland.</span><span><a href="legal.html">Terms and privacy</a> · <a href="cookies.html">Cookies</a> · <a href="home.html">Home</a></span></footer>
+<script src="js/secret.js"></script>
 </body>
 </html>

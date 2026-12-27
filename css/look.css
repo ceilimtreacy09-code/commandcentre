@@ -1,0 +1,167 @@
+/* The look, shared by every page (Dec 2026): the Command Centre Athlete OS style.
+   Painted fjord behind, glass cards on top, five looks. Loaded last, so it wins over each page's own styles.
+   The pages' own tokens (--fg, --bg, --line…) are re-pointed here; everything built from them follows. */
+@font-face{font-family:"Manrope Variable";src:url(../fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope Variable";src:url(../fonts/manrope-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+:root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+html[data-look]{--ui:"Manrope Variable",Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--hf:var(--ui);--hw:500;--hs:-.035em;--nf:var(--ui);--nw:400;--ns:-.035em;
+ --sans:var(--ui);--font:var(--ui);--serif:var(--hf);--mono:var(--nf);
+ --fg:#fffdf6;--bg:#17302c;--muted:rgba(255,253,246,.84);--faint:rgba(250,248,238,.74);--soft:rgba(240,238,225,.72);--line:rgba(255,255,255,.17);--surface:rgba(255,255,255,.09);--track:rgba(255,255,255,.2);
+ --gl:rgba(20,40,36,.62);--gl2:rgba(255,255,255,.09);--edge:rgba(255,255,255,.16);--blur:20px;--r:22px;--rail:rgba(18,36,32,.76);--on:#fbf6ea;--onink:#1c2a27;--acc:#f58250;--accink:#23150d;--c2:#84ead2;--c3:#ff5277;--glow:rgba(255,236,205,.2);--base:#14312e;--shade:0 18px 44px rgba(3,18,16,.2);color-scheme:dark}
+html[data-look=calm]{--fg:#2b3127;--bg:#f6efe1;--muted:#4b5244;--faint:#59614f;--soft:#5f6852;--line:rgba(70,82,58,.2);--surface:rgba(110,124,92,.12);--track:rgba(94,107,80,.2);--gl:rgba(252,248,239,.8);--gl2:rgba(110,124,92,.12);--edge:rgba(255,255,255,.8);--r:28px;--rail:rgba(250,245,234,.86);--on:#54654a;--onink:#fff;--acc:#a4552f;--accink:#fff;--c2:#4f8a86;--c3:#b3566a;--glow:rgba(255,255,255,.5);--base:#e9dfcd;--shade:0 14px 36px rgba(105,96,66,.13);color-scheme:light}
+html[data-look=editorial]{--fg:#14110d;--bg:#faf7f0;--muted:#4b463d;--faint:#5e574c;--soft:#6d665b;--line:rgba(20,17,13,.22);--surface:rgba(20,17,13,.04);--track:rgba(20,17,13,.14);--gl:rgba(250,247,240,.93);--gl2:transparent;--edge:#14110d;--blur:4px;--r:0px;--rail:rgba(250,247,240,.96);--on:#14110d;--onink:#f7f3ea;--acc:#c0261a;--accink:#fff;--c2:#7d766a;--c3:#cf2a1b;--glow:rgba(20,17,13,.03);--base:#f5f1e8;--shade:none;--hf:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--hw:400;--hs:-.025em;--nf:var(--hf);color-scheme:light}
+html[data-look=night]{--fg:#fff;--bg:#0c0d11;--muted:#b9bdc7;--faint:#9da2ae;--soft:#8d93a0;--line:rgba(255,255,255,.14);--surface:rgba(255,255,255,.05);--track:rgba(255,255,255,.16);--gl:rgba(11,12,16,.78);--gl2:rgba(255,255,255,.05);--edge:rgba(255,255,255,.13);--r:15px;--rail:rgba(11,12,16,.88);--on:#fff;--onink:#000;--acc:#3b7bff;--accink:#fff;--c2:#9dbdff;--c3:#5d6b8c;--glow:rgba(59,123,255,.17);--base:#000;--shade:none;--nf:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;--ns:-.06em}
+html[data-look=kinetic]{--fg:#f6f7f2;--bg:#222426;--muted:#c3c7bf;--faint:#a9aea6;--soft:#979c94;--line:rgba(255,255,255,.13);--surface:rgba(255,255,255,.06);--track:rgba(255,255,255,.15);--gl:rgba(35,37,40,.88);--gl2:rgba(255,255,255,.06);--edge:rgba(255,255,255,.1);--r:9px;--rail:rgba(30,32,34,.95);--on:#d9ff1f;--onink:#15170a;--acc:#d9ff1f;--accink:#15170a;--c2:#8fd6c4;--c3:#ff7a5c;--glow:rgba(217,255,31,.1);--base:#1a1b1d;--shade:none;--hf:"Arial Narrow","Avenir Next Condensed","Roboto Condensed",Impact,sans-serif;--hw:800;--hs:-.01em}
+html[data-look]{background:var(--base)}
+html[data-look] body{font-family:var(--ui);color:var(--fg)}
+html[data-look]:not([data-wbg]) body,html[data-look][data-wbg=""] body{background:none}
+html[data-look] :is(h1,h2,h3){font-family:var(--hf);font-weight:var(--hw);letter-spacing:var(--hs)}
+html[data-look=kinetic] :is(h1,h2){text-transform:uppercase}
+html[data-look] ::selection{background:var(--acc);color:var(--accink)}
+html[data-look] :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* ---------- the backdrop ---------- */
+#fj{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:var(--base)}
+#fj svg{width:100%;height:100%;display:block}#fj .defs{position:absolute;width:0;height:0}
+#fj .ly{position:absolute;inset:-3%;transform:translate3d(calc(var(--px,0)*var(--k)*1px),calc(var(--py,0)*var(--k)*1px),0);will-change:transform}@media(max-width:900px){#fj .ly{left:-16%;right:-16%}}#fj .ly>svg{position:absolute;inset:0}#fj canvas{position:absolute;inset:0;width:100%;height:100%}
+#fj .sc{display:none}html[data-look=glass] #fj .glass,html[data-look=calm] #fj .calm,html[data-look=editorial] #fj .editorial,html[data-look=night] #fj .night,html[data-look=kinetic] #fj .kinetic{display:inline}
+html:not([data-look=glass]) #fj .g{display:none}
+html[data-wbg]:not([data-wbg=""]) #fj{display:none}
+.drift{transform:translate3d(calc(var(--dr,0)*4%),0,0) scale(1.12)}.drift.b{transform:translate3d(calc(var(--dr2,0)*-4%),0,0) scale(1.12)}.breathe{opacity:var(--br,.85)}
+.rn .leg{animation:stride .56s ease-in-out infinite alternate;transform-origin:0 22px}.rn .leg.b{animation-direction:alternate-reverse}.rn .arm{animation:stride .56s ease-in-out infinite alternate-reverse;transform-origin:0 6px}.rn .arm.b{animation-direction:alternate}.rn .bob{animation:bob .28s ease-in-out infinite alternate}
+@keyframes stride{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}@keyframes bob{to{transform:translateY(-2.4px)}}
+.boot:not(.quiet) #fj{animation:fjin 2.4s cubic-bezier(.16,.8,.2,1) both}@keyframes fjin{from{scale:1.14;opacity:0}}
+
+/* ---------- glass ---------- */
+.gl{position:relative;background:var(--gl);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);backdrop-filter:blur(var(--blur)) saturate(1.15)}
+html:not(.quiet) :is(.gl,.plan-c,.tr-card,.h2card,.plan){transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+:is(.gl,.plan-c,.tr-card,.h2card)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),var(--acc),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .35s;pointer-events:none;z-index:2}
+.hov::before{opacity:1!important}
+
+/* ---------- controls ---------- */
+.disc{position:absolute;left:0;top:0;z-index:0;border-radius:99px;background:var(--on);pointer-events:none}html[data-look=editorial] .disc{border-radius:0}
+.looks{position:relative;display:inline-flex;padding:4px;border-radius:99px;background:var(--rail);border:1px solid var(--edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);flex:none}
+.looks button{position:relative;z-index:1;display:grid;place-items:center;height:32px;padding:0 14px;border:0;border-radius:99px;background:none;color:var(--fg);font:600 13px/1 var(--ui);cursor:pointer;transition:color .25s}
+.looks button.on{color:var(--onink)}.looks .dotl{display:none;width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
+.looks [data-look=glass] .dotl{background:#2f6d62}.looks [data-look=calm] .dotl{background:#d9c7a3}.looks [data-look=editorial] .dotl{background:#f5f1e8;border-color:#c0261a}.looks [data-look=night] .dotl{background:#060812;border-color:#3b7bff}.looks [data-look=kinetic] .dotl{background:#d9ff1f}
+html[data-look=editorial] .looks,html[data-look=editorial] .looks button{border-radius:0}
+.lookw{position:relative;flex:none;display:inline-block}.lookb{display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--edge);background:var(--rail);color:var(--fg);cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.lookb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;transition:rotate .6s var(--spring)}.lookb path{fill:currentColor;stroke:none}.lookw.open .lookb svg{rotate:180deg}
+.lookw .looks{position:absolute;right:0;top:50px;z-index:60;flex-direction:column;border-radius:18px;padding:6px;width:176px;background:color-mix(in srgb,var(--bg) 94%,transparent);opacity:0;visibility:hidden;translate:0 -8px;scale:.96;transform-origin:100% 0;transition:opacity .2s,translate .35s var(--spring),scale .35s var(--spring),visibility .2s}
+.lookw.open .looks{opacity:1;visibility:visible;translate:0;scale:1}.lookw .looks button{display:flex;align-items:center;gap:12px;justify-content:flex-start;height:44px;padding:0 14px;border-radius:13px;font-size:15px}.lookw .disc{border-radius:13px}.lookw .dotl{display:block}
+html[data-look] :is(.btn,.choose,.go,.tr-go,.add){position:relative;overflow:hidden;font-weight:600}
+html:not(.quiet) :is(.btn,.choose,.go,.tr-go){transition:translate .35s var(--spring),scale .35s var(--spring),background .2s,opacity .2s}
+html:not(.quiet) :is(.btn,.choose,.go,.tr-go):not(:disabled):hover{scale:1.03}html:not(.quiet) :is(.btn,.choose,.go,.tr-go):not(:disabled):active{scale:.95}
+html[data-look=editorial] :is(.btn,.choose,.go,.tr-go,.add,.seg,.seg button,.bill,.bill button,.try){border-radius:0}
+.rip{position:absolute!important;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;translate:-50% -50%;animation:rip .7s ease-out forwards}@keyframes rip{from{width:0;height:0}to{width:260px;height:260px;opacity:0}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+
+/* the icon rail: a bar on the left, along the bottom on phones */
+.rail{position:fixed;left:26px;top:24px;bottom:24px;width:88px;z-index:40;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;border-radius:min(30px,calc(var(--r)*1.4));background:var(--rail);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.rail>:is(a,button){position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;width:72px;height:58px;padding:0;border:0;border-radius:18px;background:none;color:var(--fg);font:600 11.5px/1.1 var(--ui);text-decoration:none;cursor:pointer;transition:color .25s,background .25s}
+.rail>:is(a,button):not(.on,.me,.plus):hover{background:var(--gl2)}.rail>.on{color:var(--onink)}
+.rail svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:scale .45s var(--spring),rotate .6s var(--spring)}
+.rail>:is(a,button):hover svg{scale:1.18}.rail>:is(a,button):active svg{scale:.84}
+html:not(.quiet) .rail>:is(a,button):hover svg path,html:not(.quiet) .rail>.on svg path{animation:ink .75s cubic-bezier(.5,0,.2,1)}@keyframes ink{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}
+.rail .disc{border-radius:18px}
+.rail .me{width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--accink);margin-bottom:8px}.rail .me img{width:26px;height:auto}
+.rail .plus{margin-top:auto;background:var(--acc);color:var(--accink)}.rail .plus:hover svg{rotate:180deg}html[data-look=editorial] .rail :is(a,button){border-radius:0}
+.boot:not(.quiet) .rail{animation:railin 1s var(--spring) both}@keyframes railin{from{translate:-140px 0}}.boot:not(.quiet) .rail>:is(a,button){animation:pop .8s var(--spring) both;animation-delay:calc(.25s + var(--i,0)*45ms)}@keyframes pop{from{scale:0;opacity:0}}
+@media(max-height:660px) and (min-width:901px){.rail{gap:0;padding:8px 0}.rail>:is(a,button){height:50px}.rail .me{height:42px;margin-bottom:2px}}
+@media(max-width:900px){.rail{left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;height:64px;flex-direction:row;justify-content:space-around;gap:0;padding:0 5px;border-radius:22px}.rail .me{display:none}.rail .plus{margin:0}.rail>:is(a,button){flex:1;width:auto;max-width:64px;height:52px;font-size:10px;gap:3px;letter-spacing:-.01em}.rail svg{width:19px;height:19px}.boot:not(.quiet) .rail{animation-name:railup}@keyframes railup{from{translate:0 120px}}}
+
+/* ---------- arrivals ---------- */
+.wait{opacity:0}.in{animation:rise .95s var(--spring) backwards;animation-delay:calc(var(--n,0)*70ms)}@keyframes rise{from{opacity:0;translate:0 56px;scale:.94}35%{opacity:1}}
+.quiet .in{animation:fadein .5s ease-out backwards}@keyframes fadein{from{opacity:0}}
+.w{display:inline-block}.in .w,.w.go1{animation:word .8s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(60ms + var(--i)*55ms)}@keyframes word{from{opacity:0;translate:0 .6em;rotate:4deg;filter:blur(9px)}}.quiet .w{animation:none!important}
+[data-vt=open]::view-transition-old(root){animation:none}[data-vt=open]::view-transition-new(root){animation:open .9s cubic-bezier(.6,0,.2,1)}@keyframes open{from{clip-path:circle(0 at var(--vx,80%) var(--vy,3%))}to{clip-path:circle(150% at var(--vx,80%) var(--vy,3%))}}
+.lite .rn *,.quiet .rn *{animation:none!important}
+@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none!important}.rn *,#fj,.rail,.rail *,.in,.w{animation:none!important}}
+
+/* ---------- photo backgrounds (images/backgrounds/) ---------- */
+#pic{display:none}html[data-pic] #fj,html[data-pic] #tod{display:none}
+html[data-pic] #pic{display:block;position:fixed;inset:-14px;z-index:-2;pointer-events:none;background:var(--pic) 70% 50%/cover}
+html[data-pic] #pic::after{content:"";position:absolute;inset:0;background:rgba(8,10,11,.24)}html[data-pic=bright] #pic::after{background:rgba(255,250,244,.3)}
+html[data-pic] body,html[data-pic] body.wellmode{background:none!important}
+html[data-pic=dark]{--bg:#171a1b;--base:#0d0f10;--gl:rgba(17,20,21,.68);--rail:rgba(15,18,19,.8);--glow:transparent;--shade:0 18px 44px rgba(0,0,0,.28)}
+html[data-pic=bright]{--fg:#2a2620;--bg:#fbf4ea;--base:#efe2d3;--muted:#50483d;--faint:#5e5548;--soft:#645a4b;--gl:rgba(255,251,244,.82);--rail:rgba(255,250,242,.88);--on:#3f4d38;--acc:#4a6444;--accink:#fff;--surface:rgba(90,76,56,.08);--gl2:rgba(90,76,56,.08);--line:rgba(80,66,48,.2)}
+html[data-page=wellness][data-pic=bright]{--on:#3f4d38}
+html:not(.quiet)[data-pic] #pic{animation:picin 1.6s cubic-bezier(.16,.8,.2,1) both,picdrift 46s ease-in-out 1.6s infinite alternate}@keyframes picin{from{opacity:0;scale:1.08}}@keyframes picdrift{to{transform:scale(1.05) translateX(-1%)}}
+.quiet[data-pic] #pic{animation:fadein .6s ease-out}
+.lookw .morep{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 13px 13px!important}.looks .morep .dotl{border-radius:4px;background:url(../images/backgrounds/coast-office-t.webp) 80% 50%/cover}
+#picd{width:min(980px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:28px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg);color:var(--fg);overflow:auto}#picd::backdrop{background:rgba(6,10,10,.45)}
+#picd .ph{display:flex;justify-content:space-between;gap:16px}#picd h2{margin:0;font-size:30px;line-height:1.1}#picd .ph p{margin:6px 0 0;font-size:15px;color:var(--muted)}#picd h3{margin:22px 0 10px;font-size:16px;font-weight:600;letter-spacing:0}
+.px{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--gl2);color:var(--fg);font-size:24px;cursor:pointer}
+.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pg button{padding:0;border:0;background:none;color:var(--fg);font:600 14px/1.3 var(--ui);text-align:left;cursor:pointer}.pg img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:3px solid transparent;transition:scale .4s var(--spring)}.pg span{display:block;padding:6px 3px 0}.pg [aria-pressed=true] img{border-color:var(--acc)}html:not(.quiet) .pg button:hover img{scale:1.03}
+.pn{width:auto!important;margin-top:22px;padding:0 22px!important}
+@media(max-width:700px){#picd{padding:20px 16px}.pg{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){#pic{animation:none!important}}
+
+/* ---------- Command Centre | Wellness Centre switch (homepage and Wellness page) ---------- */
+@view-transition{navigation:auto}
+.csw{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;margin:0!important;flex:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}.csw a{color:var(--fg)!important}.csw [aria-current]{color:var(--onink)!important}.csw[data-on="1"] i{transform:translateX(100%)}html[data-look=editorial] :is(.csw,.csw i,.csw a){border-radius:0}
+@media(max-width:1100px){.csw a{padding:0 13px!important}}
+html[data-pic=dark] #tod{display:block;opacity:.45}
+
+/* ---------- "All-new update" card, leads to athlete.html ---------- */
+.newos{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 18px;align-items:center;width:min(440px,100%);padding:20px 22px;border-radius:var(--r);background:var(--gl);border:1px solid var(--edge);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));color:var(--fg);text-decoration:none;text-shadow:none;overflow:hidden}
+.newos svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.newos circle{stroke:var(--track);stroke-width:4}.newos .run{stroke:var(--acc);stroke-dasharray:1 1;stroke-dashoffset:.28;transform:rotate(-90deg);transform-origin:50% 50%}
+html:not(.quiet) .newos .run{animation:ring 1.8s cubic-bezier(.3,.8,.2,1) .5s backwards}@keyframes ring{from{stroke-dashoffset:1}}html:not(.quiet) .newos:hover .run{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.3,.8,.2,1)}
+.nt small,.nt b,.nt em{display:block}.nt small{font-size:13.5px;font-weight:600;color:var(--acc)}.nt b{font-size:21px;font-weight:600;letter-spacing:-.025em;line-height:1.25}.nt em{font-style:normal;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.ngo{grid-column:1/-1;display:grid;place-items:center;height:46px;margin-top:10px;border-radius:99px;background:var(--on);color:var(--onink);font-size:15px;font-weight:600;transition:background .25s,color .25s}.newos:hover .ngo{background:var(--acc);color:var(--accink)}html[data-look=editorial] .ngo{border-radius:0}
+.newos.inapp{width:100%;grid-template-columns:52px minmax(0,1fr) auto;padding:14px 16px 14px 20px;margin-top:20px}.newos.inapp svg{width:52px;height:52px}.newos.inapp .ngo{grid-column:auto;margin:0;padding:0 22px}
+@media(max-width:700px){.newos.inapp{grid-template-columns:52px minmax(0,1fr)}.newos.inapp .ngo{grid-column:1/-1;margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.newos .run{animation:none!important;transition:none!important}}
+
+/* the centre switch: one raised pill that slides, and the page fades with it */
+:is(.csw,.nseg){position:relative;padding:4px!important;border:1px solid var(--edge);border-radius:99px;background:color-mix(in srgb,var(--rail) 88%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.08);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:is(.csw a,.nseg button){display:flex!important;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 18px;border:0;border-radius:99px;background:none;font:600 14px/1 var(--ui,"Manrope Variable",system-ui,sans-serif);letter-spacing:-.01em;white-space:nowrap;text-decoration:none;opacity:.74;transition:opacity .25s,color .3s}
+:is(.csw a,.nseg button):hover,:is(.csw [aria-current],.nseg [aria-pressed=true]){opacity:1}
+:is(.csw a,.nseg button) svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:is(.csw>i,.nseg .knob){position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--on);box-shadow:0 1px 2px rgba(0,0,0,.16),0 5px 14px -4px rgba(0,0,0,.3)}
+.nseg button{color:var(--fg)!important}.nseg button[aria-pressed=true]{color:var(--onink)!important}html[data-look=editorial] :is(.nseg,.nseg button,.nseg .knob){border-radius:0}
+@media(max-width:560px){.csw a svg{display:none!important}.csw a{height:34px!important}}
+/* clean page changes: the page cross-fades, the menu stays put, the pill slides to its new place */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.48s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+::view-transition-group(*){animation-duration:.52s;animation-timing-function:cubic-bezier(.3,.85,.25,1)}
+.rail{view-transition-name:rail}.csw{view-transition-name:csw}.csw>i{view-transition-name:csw-pill}.csw a:nth-of-type(1){view-transition-name:csw-a}.csw a:nth-of-type(2){view-transition-name:csw-b}
+@media(min-width:1181px){#snav .cseg{view-transition-name:csw}#snav .cseg .knob{view-transition-name:csw-pill}#snav .cseg button:nth-of-type(1){view-transition-name:csw-a}#snav .cseg button:nth-of-type(2){view-transition-name:csw-b}#nright .vseg{view-transition-name:vsw}#nright .vseg .knob{view-transition-name:vsw-pill}#nright .vseg button:nth-of-type(1){view-transition-name:vsw-a}#nright .vseg button:nth-of-type(2){view-transition-name:vsw-b}}
+/* the picture only fades in on a first visit; after that the page change does it */
+.via #pic,html:not(.boot) #pic{animation-name:none,picdrift!important}.quiet.via #pic,.quiet:not(.boot) #pic{animation:none!important}.via #fj{animation:none!important}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* ---------- Wellness motion: as finished as Command, but slow and soft ----------
+   html.soft is set by js/look.js; never on with reduce motion, flare mode or a device that asks for less motion. */
+.soft{--ease:cubic-bezier(.22,.8,.25,1)}
+@keyframes srise{from{opacity:0;translate:0 26px}}
+@keyframes sword{from{opacity:0;translate:0 .35em;filter:blur(6px)}}
+.soft .in{animation:srise 1.1s var(--ease) backwards;animation-delay:calc(var(--n,0)*90ms)}
+.soft .in .w,.soft .w.go1{animation:sword 1s var(--ease) backwards!important;animation-delay:calc(80ms + var(--i)*70ms)!important}
+.soft .view.arrive,.soft .arrive{animation:none}
+.soft .arrive :is(.h2sub,.h2card,.h2sec,.mood,.h2flare,.h2strip,.welcome,.qt button,.wrooms li,.block){animation:srise .95s var(--ease) backwards;animation-delay:calc(90ms + var(--n,0)*55ms)}
+/* the picture breathes, and light moves slowly across it */
+.soft[data-pic] #pic{animation:sdrift 38s ease-in-out infinite alternate!important}@keyframes sdrift{from{transform:scale(1.01)}to{transform:scale(1.075) translate(-1.2%,-.8%)}}
+.soft[data-pic] #pic::before{content:"";position:absolute;inset:-20%;z-index:1;background:radial-gradient(38% 46% at 30% 34%,rgba(255,244,222,.55),transparent 70%),radial-gradient(30% 40% at 72% 66%,rgba(255,226,220,.42),transparent 70%);animation:slight 22s ease-in-out infinite alternate}@keyframes slight{from{transform:translate(-9%,-5%);opacity:.55}to{transform:translate(12%,7%);opacity:1}}
+.soft[data-pic=dark] #pic::before{opacity:.3;animation:none}
+/* cards lift and warm up under the pointer */
+.soft :is(.h2card,.sp a,.pt,.wrooms button,.qt button,.mood button,.h2strip button){transition:translate .6s var(--ease),scale .6s var(--ease),box-shadow .6s,background .4s}
+.soft :is(.sp a,.wrooms button,.qt button){position:relative}
+.soft :is(.h2card,.sp a,.wrooms button,.qt button,.welcome)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%);opacity:0;transition:opacity .5s;pointer-events:none}
+.soft .welcome{position:relative}.soft .hov::after{opacity:1}
+@media(hover:hover){.soft :is(.h2card,.sp a,.wrooms button,.qt button):hover{translate:0 -6px;box-shadow:0 22px 44px -22px rgba(60,48,36,.45)}.soft :is(.mood button,.h2strip button,.pt):hover{translate:0 -3px}.soft .wrooms button:hover img,.soft .split:hover figure img{scale:1.045}}
+.soft :is(.h2card,.sp a,.mood button,.qt button):active{scale:.985}
+.soft :is(.wrooms img,.split figure img){transition:scale 1.4s var(--ease)}.soft .split figure{overflow:hidden;border-radius:calc(var(--r) - 8px)}
+.soft .h2card .h2ic{transition:background .5s,color .5s,scale .6s var(--ease),rotate .8s var(--ease)}.soft .h2card:hover .h2ic{scale:1.12;rotate:-6deg}
+.soft .mood [aria-pressed=true] i{animation:settle 1s var(--ease)}@keyframes settle{0%{scale:.7}45%{scale:1.25}100%{scale:1}}
+.soft :is(.btn,.choose,.go){transition:translate .5s var(--ease),scale .5s var(--ease),background .4s,box-shadow .5s}.soft :is(.btn,.choose,.go):not(:disabled):hover{scale:1.02;box-shadow:0 12px 28px -14px rgba(50,64,44,.6)}.soft :is(.btn,.choose,.go):not(:disabled):active{scale:.975}
+/* the menu draws its icons, and slides in on the first visit */
+.soft .rail>:is(a,button):hover svg path,.soft .rail>.on svg path{animation:ink 1.1s cubic-bezier(.4,0,.2,1)}
+.soft.boot .rail{animation:srail 1.2s var(--ease) both}@keyframes srail{from{opacity:0;translate:-40px 0}}.soft.boot .rail>:is(a,button){animation:srise .9s var(--ease) both;animation-delay:calc(.2s + var(--i,0)*60ms)}
+@media(max-width:900px){.soft.boot .rail{animation-name:srailup}@keyframes srailup{from{opacity:0;translate:0 50px}}}
+.soft .toast{transition:transform .7s var(--ease),opacity .4s}
+.soft.lopen .lsb button{animation:srise .7s var(--ease) backwards;animation-delay:calc(90ms + var(--n,0)*45ms)}
+/* a soft ripple where you saved something */
+.bloom{position:fixed;z-index:96;pointer-events:none}.bloom b{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:bloom 1.4s var(--ease,ease-out)}.bloom b:nth-child(2){animation-delay:.14s}.bloom b:nth-child(3){animation-delay:.28s;background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:transparent}@keyframes bloom{0%{opacity:.75;scale:.1}100%{opacity:0;scale:1.25}}
+/* page changes are a touch slower here */
+.soft::view-transition-old(root),.soft::view-transition-new(root){animation-duration:.62s}
