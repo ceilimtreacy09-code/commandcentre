@@ -232,7 +232,7 @@ body[data-look][data-pic=bright]{background:#efe2d3;--ink:#2a2620;--dim:#50483d;
 @media(max-width:900px){.pg{grid-template-columns:1fr 1fr}#picd{padding:1.8rem}#looks button{padding:.95rem .35rem!important;font-size:1.2rem}#looks :is(#home,#pics){padding:.7rem .8rem!important}}
 @media(prefers-reduced-motion:reduce){#photo{animation:none!important}}
 #oldd{width:min(46rem,calc(100% - 3.2rem));padding:2.8rem;border:1px solid var(--edge);border-radius:var(--r);background:var(--sheet);color:var(--ink)}#oldd::backdrop{background:rgba(6,10,10,.55)}#oldd h2{margin:0;font:var(--hw) 2.6rem/1.15 var(--hf)}#oldd p{margin:1rem 0 2rem;font-size:1.45rem;line-height:1.5;color:var(--dim)}#oldd .ob{display:flex;flex-wrap:wrap;gap:1rem}
-.nr{font-size:max(1.3rem,.42em);font-weight:500;letter-spacing:0;line-height:1.3;opacity:.8;white-space:nowrap}.three .nr{font-size:1.15rem;white-space:normal}
+#g.hg>.card:nth-child(-n+4){grid-column:span 5}#g.hg>.card:nth-child(n+5){grid-column:span 4}#g.hg .ch-t>span:first-child{white-space:nowrap}.nr{font-size:max(1.3rem,.42em);font-weight:500;letter-spacing:0;line-height:1.3;opacity:.8;white-space:nowrap}.three .nr{font-size:1.15rem;white-space:normal}
 </style>
 </head>
 <body data-look="glass" class="boot">
@@ -448,6 +448,7 @@ function calc(){
  l28.forEach(s=>(s.lifts||[]).forEach(l=>{const m=MUS.find(q=>q[0].test(l.n.toLowerCase()));m&&m[1].forEach(x=>sets[x]=(sets[x]||0)+(l.sets||0))}));
  const eat=i=>{const a=meals.filter(m=>m.date==i);return{a,p:sum(a.map(m=>m.p)),c:sum(a.map(m=>m.c)),f:sum(a.map(m=>m.f)),k:sum(a.map(kc))}};
  Q={today,TD,c,ses,by,days,meals,plans,planOn,dayInfo,week,wDone,wPlan,w0,load,L,fit,fat,form,col,base,T,hrvB,rhrB,slT,ready,runs,can,top,best,pred,vo2,thr,g,lifts:Object.values(lifts).sort((a,b)=>b.h.length-a.h.length||last(b.h).e-last(a.h).e),sets,l28,vol,eat,benches:all('bench').sort((a,b)=>a.u0-b.u0),habits:all('habit').sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1),notes:all('note').sort((a,b)=>b.u0-a.u0)};
+ Q.checks=days.filter(d=>['sleep','deep','rem','hrv','rhr','stress','water','ticks'].some(k=>d[k]));
  Q.count=ses.length+days.length+meals.length+Q.notes.length+plans.length;
 }
 const kc=m=>Math.round(m.p*4+m.c*4+m.f*9);
@@ -564,14 +565,15 @@ health(){
  const T=Q.T,h=col28('hrv'),rr=col28('rhr'),st=col28('stress'),N=Array.from({length:7},(_,i)=>{const d=add(Q.today,i-6),v=dayOf(iso(d)).sleep||0;return{v,l:WD[d.getDay()],t:'Night into '+dd(d),s:v?hm(v)+' asleep':'Not logged',a:i==6&&v>0}}),nn=N.filter(x=>x.v),g=Q.g,cl=v=>v<4?'var(--c2)':v<7?'var(--acc)':'var(--c3)',ds=Q.col('sleep').length||h.length||rr.length;
  const vh=Q.can.filter(s=>gap(s.d,Q.today)<120).map(s=>({d:s.d,v:vo2At(s.km,s.sec)}));
  return{ctx:'Health · last 28 days',h:!ds?'Nothing to read. <i>Check in first.</i>':Q.hrvB&&T.hrv?T.hrv>=Q.hrvB*.97?'Your body is <i>keeping up.</i>':'Your body is <i>asking for easy.</i>':`${n(Q.days.filter(d=>d.sleep||d.hrv||d.rhr).length)} check-ins. <i>Building your baseline.</i>`,facts:[appleVO2?`Apple Health VO2 estimate ${num(appleVO2.appleVO2,1)}`:`Run-based VO2 estimate ${Q.vo2?num(Q.vo2):'Not recorded'}`,`HRV ${T.hrv?T.hrv+' ms':'Not recorded'}`,`Resting HR ${T.rhr?T.rhr+' bpm':'Not recorded'}`],act:`<button class="btn" data-open="day" data-v="${esc(JSON.stringify({date:Q.TD}))}">${T.sleep?'Edit check-in':'Check in'} →</button>`,
- grid:'1fr 1fr 1fr .92fr / 1.14fr 1fr',cards:[
+ grid:'repeat(20,1fr) / 1.14fr 1fr',c:'hg',cards:[
  card('Last night',T.sleep?Math.round(T.sleep/Q.slT*100)+' % of target':'Not logged',stack(ring([{v:(T.sleep||0)/Q.slT,t:hm(T.sleep||0)+' asleep',s:'Target '+hm(Q.slT)}],{t:.085}))+`<div class="cen"><div class="big" style="font-size:3.6rem">${nr(T.sleep,n(T.sleep||0,0,'h'))}</div>${T.sleep?'<div class="d">asleep</div>':''}</div></div><div class="three">${[['Deep',T.deep||0],['REM',T.rem||0],['Light',T.deep||T.rem?Math.max(0,(T.sleep||0)-(T.deep||0)-(T.rem||0)):0]].map(s=>`<span>${s[0]}<b>${nr(T.deep||T.rem,n(s[1],0,'h'))}</b></span>`).join('')}</div>`),
  card('HRV',Q.hrvB?'average '+Math.round(Q.hrvB):'no average yet',`<div class="big" style="margin-top:1rem">${nr(T.hrv,n(T.hrv||0)+'<small>ms</small>')}</div>`+chart(trend(h,'hrv',{ref:Q.hrvB,f:v=>v+' ms'}))),
  card('Daily stress',st.length?num(avg(st.map(d=>d.stress)),1)+' avg':'0 days',chart(st.length?(w,hh)=>{const H=hh-26;return st.map((d,i)=>`<circle class="hot in" style="animation-delay:calc(var(--w) + ${i*22}ms)" ${tip(dd(d.d),`${d.stress} out of 10`)} cx="${9+(w-18)*(27-gap(d.d,Q.today))/27}" cy="${H-8-d.stress/10*(H-18)}" r="${Math.min(8,w/34)}" fill="${cl(d.stress)}"/>`).join('')+`<text y="${hh-2}">${sh(add(Q.today,-27))}</text><text x="${w}" y="${hh-2}" text-anchor="end">${sh(Q.today)}</text>`}:flat([sh(add(Q.today,-27)),sh(Q.today)]))+`<div class="foot" style="gap:1.4rem;justify-content:center">${[['c2','calm'],['acc','busy'],['c3','high']].map(q=>`<span><span class="dot" style="background:var(--${q[0]})"></span>${q[1]}</span>`).join('')}</div>`),
  appleVO2?card('VO2 max','Apple Health estimate',`<div class="big xl" style="margin-top:1.4rem">${n(appleVO2.appleVO2,1)}</div><div class="d" style="margin-top:.8rem">mL/kg/min · Recorded ${esc(appleVO2.date)}</div>`):card('VO2 max','From your runs',`<div class="big xl" style="margin-top:1.4rem">${n(Q.vo2)}</div>`+(Q.best?`<div class="d" style="margin-top:.8rem">Best effort: ${kmt(Q.best.s.km)} km in ${ms(Q.best.s.sec)}, ${sh(Q.best.s.d)}</div>`+chart(line([{v:vh.map(x=>x.v),c:'var(--bar)',dots:1}],{l:5,r:6,b:4,tip:i=>[dd(vh[i].d),'Worth '+num(vh[i].v,1)]})):`<div class="sp">${zero('Worked out from any run over 1.5 km. Run one hard for a true number.','Add a run','session',{k:'t'})}</div>`)),
  card('Sleep, 7 nights','avg '+hm(avg(nn.map(x=>x.v))),chart(bars(N,{max:Math.max(Q.slT,...N.map(x=>x.v))*1.04,goal:Q.slT}))),
  card('Resting HR',Q.rhrB?'average '+Math.round(Q.rhrB):'no average yet',`<div class="big" style="margin-top:.8rem">${nr(T.rhr,n(T.rhr||0)+'<small>bpm</small>')}</div>`+chart(trend(rr,'rhr',{c:'var(--hr)',area:.3,f:v=>v+' bpm'}))),
- card('Race predictor',Q.best?'From '+sh(Q.best.s.d):'Needs one run',rows([3.2,5,10].map(k=>`<div class="row" ${tip(k+' km',Q.best?ms(secsOf(k)/k)+' per km':'Log a run to predict this')}><span>${k} km</span><span class="mid">${n(secsOf(k),0,'c')}</span></div>`))),
+ moveCard(),
+ card('Race predictor',Q.best?'From '+sh(Q.best.s.d):'No run yet',rows([3.2,5,10].map(k=>`<div class="row" ${tip(k+' km',Q.best?ms(secsOf(k)/k)+' per km':'Log a run to predict this')}><span>${k} km</span><span class="mid">${n(secsOf(k),0,'c')}</span></div>`))),
  card('To the goal',g?esc(g.name):'Not set',`<div class="big xl sp">${n(g&&g.pred?Math.max(0,Math.round(g.pred-g.sec)):0)}<small>sec</small></div><div style="margin-top:.8rem">${g?g.pred?`<div class="d">${g.pred>g.sec?`Between today's ${ms(g.pred)} prediction and your ${ms(g.sec)}.`:`You are predicted at ${ms(g.pred)}. Inside your ${ms(g.sec)}.`}</div>`:zero('Log a run to see the gap.','Add a run','session',{k:'t'}):zero('Set a goal to see the gap.','Set your goal','setup')}</div>`)]}},
 workouts(){
  const L=[...Q.ses].reverse(),t10=L.slice(0,10),r=last(Q.runs),A=study(r),mix=Object.keys(KIND).map(k=>[k,sum(Q.l28.filter(s=>s.k==k).map(s=>s.min))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),tot=sum(mix.map(m=>m[1])),lf=Q.lifts.slice(0,4);
@@ -647,7 +649,7 @@ year(){
  card('Highlights',Y,`<div class="hi">${[['Longest streak',n(bs)+(bs==1?' day':' days'),bs?'Ended '+sh(be):'Train two days running'],['Biggest week',n(bw?bw[1]:0,0,'h'),bw?'Week of '+sh(un(bw[0])):'Not yet'],['Longest run',n(lr?lr.km:0,1)+' km',lr?sh(lr.d):'Not yet'],['Heaviest set',n(hv?hv.kg:0,hv?.kg%1?1:0)+' kg',hv?esc(hv.n):'Not yet']].map(q=>`<div><div class="d">${q[0]}</div><div class="mid" style="margin:.3rem 0">${q[1]}</div><div class="d">${q[2]}</div></div>`).join('')}</div>`,{s:'grid-column:span 3'})]}},
 brain(){
  graph();const g=Q.g,B=G,N=Q.notes.slice(0,12);
- return{ctx:'Brain · everything you have logged',h:`${n(B.lit)} note${B.lit==1?'':'s'}. <i>${B.lit?'One athlete.':'A blank mind.'}</i>`,facts:[many(Q.ses.length,'session'),many(Q.meals.length,'meal'),many(Q.days.length,'check-in')],act:'',
+ return{ctx:'Brain · everything you have logged',h:`${n(B.lit)} note${B.lit==1?'':'s'}. <i>${B.lit?'One athlete.':'A blank mind.'}</i>`,facts:[many(Q.ses.length,'session'),many(Q.meals.length,'meal'),many(Q.checks.length,'check-in')],act:'',
  grid:'6.9fr 4.3fr / 1fr auto',cards:[
  card('Knowledge graph',many(B.L.length,'link'),`<div class="ch tall" id="kg"></div><div class="foot" style="gap:1.8rem;flex-wrap:wrap">${B.K.map(k=>`<span><span class="dot" style="background:${k[1]}"></span>${k[0]} · ${k[2]}</span>`).join('')}<span class="d">Each entry lights a dot</span></div>`,{s:'grid-row:span 2'}),
  card('Remembers',many(N.length+(g?1:0),'fact'),`<div class="scr">${[...(g?[{n:'Goal',x:`${g.name} in ${ms(g.sec)} by ${sh(g.d)} ${g.d.getFullYear()}`,o:1}]:[]),...N].map(r=>`<div class="box"><button style="flex:1;text-align:left" data-open="${r.o?'setup':'note'}" ${r.o?'':`data-v="${esc(JSON.stringify({id:r.id}))}"`}><div class="d">${esc(r.n)}</div><div style="font-size:1.35rem;margin-top:.2rem">${esc(r.x)}</div></button>${r.o?'':`<button data-del="${r.id}" aria-label="Forget this" style="opacity:.6;padding:1rem">×</button>`}</div>`).join('')||`<div class="d" style="margin-top:1rem;font-size:1.3rem">Nothing yet. Write a rule, a niggle or a lesson below and it stays here.</div>`}<div class="ans hint"><span class="d">End with a question mark to ask about your sleep, pace, food, goal or lifting. Answers come from your own entries.</span>${chips()}</div></div>${S.a?chatCard():''}`,{c:'mem'}),
@@ -658,16 +660,18 @@ sources(){
  return{ctx:`Sources · last 90 days to ${sh(Q.today)}`,h:`${n(tot)} of 90 days. <i>${tot?'Keep the chain going.':'Start the chain.'}</i>`,facts:['Days with at least one entry',saved=='account'?'Saved privately to your Claude account':'Saved in this browser',many(Q.count,'entry').replace('entrys','entries')+' in total'],act:'<button class="btn" id="import-apple-health">Import Apple Health →</button>',
  grid:'repeat(4,1fr) / 1fr 1fr',cards:[...C.map(c=>card('','',`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ib">${ico(c[1])}</div><span class="chip">${c[3][0][1]?'Active':'Empty'}</span></div><h3>${c[0]}</h3><div style="margin:.6rem 0 auto;font-size:1.28rem" class="d">Feeds ${c[2][0].toLowerCase()+c[2].slice(1)}</div><div style="--l:7.6rem;margin:.8rem 0">${c[3].map(b=>bar(b[0],b[1]/(b[2]||90)*100,n(b[1])+(b[2]?'':' d'),'',[c[0],b[2]?`${b[1]} of 7 days planned`:`${b[1]} of the last 90 days`])).join('')}</div>${lnk(c[4],c[5],c[6])}`,{c:'src'})),
  card('Your data',saved=='account'?'Synced':'This browser',`<div class="d" style="font-size:1.3rem;margin-top:.8rem">${saved=='account'?'Only you can see it. It follows you to any device where you open this page in Claude.':'It stays on this device. Make a backup before you clear your browser or change laptop.'}</div><div style="display:grid;gap:.9rem;margin-top:auto"><button class="btn" id="bk">Back up everything</button><button class="btn" data-open="restore">Restore a backup</button><button class="btn" id="rs">Reset to zero</button></div>`),
- card('Coverage','90 days',`<div style="--l:7.6rem;--v:4.6rem;flex:1;display:flex;flex-direction:column;justify-content:space-evenly">${[['Any entry',tot],['Sleep',dk('sleep')],['Resting HR',dk('rhr')],['HRV',dk('hrv')],['Food',md],['Training',sd(()=>1)]].map((b,i)=>bar(b[0],b[1]/90*100,n(b[1]/90*100)+' %',i?'':'a',[b[0],`${b[1]} of the last 90 days`])).join('')}</div>`)]}}
+ card('Coverage','90 days',`<div style="--l:7.6rem;--v:4.6rem;flex:1;display:flex;flex-direction:column;justify-content:space-evenly">${[['Any entry',tot],['Sleep',dk('sleep')],['Resting HR',dk('rhr')],['HRV',dk('hrv')],['Steps',dk('steps')],['Food',md],['Training',sd(()=>1)]].map((b,i)=>bar(b[0],b[1]/90*100,n(b[1]/90*100)+' %',i?'':'a',[b[0],`${b[1]} of the last 90 days`])).join('')}</div>`)]}}
 };
 const nr=(v,h)=>v?h:'<span class="nr">Not recorded</span>';
+const moveCard=()=>{const V=Q.days.filter(d=>d.steps>0),l=last(V),av=V.filter(d=>d.date!=Q.TD&&gap(d.d,Q.today)<=28),N=Array.from({length:7},(_,i)=>{const d=add(Q.today,i-6),x=dayOf(iso(d)),v=x.steps||0;return{v,l:WD[d.getDay()],t:dd(d),s:v?`${num(v)} steps${x.moveKm?` · ${num(x.moveKm,1)} km`:''}`:'Not recorded',a:i==6&&v>0}});
+ return card('Daily movement',av.length?'avg '+num(Math.round(avg(av.map(d=>d.steps)))):'no average yet',`<div class="big" style="margin-top:.8rem">${nr(l,n(l?.steps||0)+'<small>steps</small>')}</div>`+(l?`<div class="d" style="margin-top:.4rem">${[l.date==Q.TD?'So far today':dd(l.d),l.moveKm&&num(l.moveKm,1)+' km',l.flights&&many(l.flights,'floor')].filter(Boolean).join(' · ')}</div>`+chart(bars(N)):`<div class="sp"><div class="zero"><span>Your iPhone counts steps by itself.</span><button class="lnk" data-go="sources">Import Apple Health</button></div></div>`))};
 const ed=()=>look=='editorial';
 function benchCard(){const B=Q.benches.slice(0,4),c=B.filter(b=>b.need&&b.best>=b.need).length,g=Q.g;return card('Benchmarks',B.length?`${c} of ${B.length} hit`:'0 set',B.length?`<div class="big" style="margin-top:1rem">${n(B[0].best)}<small>${esc(B[0].n.toLowerCase())}</small></div><div class="d" style="margin:.5rem 0 auto">${B[0].need?B[0].best>=B[0].need?`Standard is ${B[0].need}. Cleared by ${B[0].best-B[0].need}.`:`${B[0].need-B[0].best} short of ${B[0].need}.`:'Best so far'}</div>`+B.map(b=>`<button class="hb" style="width:100%;text-align:left" data-open="bench" data-v="${esc(JSON.stringify({id:b.id}))}" ${tip(b.n,`${b.best} best, ${b.need||0} needed`)}><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.n)}</span><span class="tr"><i class="${b.need&&b.best<b.need?'a':''}" style="width:${b.need?clamp(b.best/b.need*100,0,100):b.best?100:0}%"></i></span><span>${b.best} / ${b.need||0}</span></button>`).join('')+(Q.benches.length<4?`<div style="padding-top:.8rem">${lnk('Add another','bench')}</div>`:''):`<div class="big xl sp">${n(0)}</div><div style="margin-top:1rem">${zero('Push-ups, pull-ups, a plank. Your best against the number you need.','Add a benchmark','bench')}</div>`,{s:'--l:8rem;--v:6rem'})}
 const NAMES={today:'Today',health:'Health',workouts:'Workouts',analysis:'Analysis',strength:'Strength',nutrition:'Nutrition',plan:'Plan',race:'Race',year:'Year',brain:'Brain',sources:'Sources'};
 /* ---------- knowledge graph: 300 unlit dots, one lights up per entry ---------- */
 let G=null;
 function graph(){
- const K=[['Training','var(--acc)',Q.ses.length],['Check-ins','var(--c2)',Q.days.length],['Meals','var(--bar)',Q.meals.length],['Notes and plans','var(--c3)',Q.notes.length+Q.plans.length]], E=[...Q.ses.map(s=>({c:0,t:kname(s)+' · '+dd(s.d),u:+s.d})),...Q.days.map(d=>({c:1,t:'Check-in · '+dd(d.d),u:+d.d})),...Q.meals.map(m=>({c:2,t:m.n+' · '+dd(un(m.date)),u:+un(m.date)})),...Q.notes.map(x=>({c:3,t:x.x.slice(0,48),u:x.u0||0})),...Q.plans.map(p=>({c:3,t:'Plan: '+(p.name||KIND[p.k]?.[0]||'Rest')+' · '+dd(un(p.date)),u:+un(p.date)}))].sort((a,b)=>b.u-a.u).slice(0,300);
+ const K=[['Training','var(--acc)',Q.ses.length],['Check-ins','var(--c2)',Q.checks.length],['Meals','var(--bar)',Q.meals.length],['Notes and plans','var(--c3)',Q.notes.length+Q.plans.length]], E=[...Q.ses.map(s=>({c:0,t:kname(s)+' · '+dd(s.d),u:+s.d})),...Q.checks.map(d=>({c:1,t:'Check-in · '+dd(d.d),u:+d.d})),...Q.meals.map(m=>({c:2,t:m.n+' · '+dd(un(m.date)),u:+un(m.date)})),...Q.notes.map(x=>({c:3,t:x.x.slice(0,48),u:x.u0||0})),...Q.plans.map(p=>({c:3,t:'Plan: '+(p.name||KIND[p.k]?.[0]||'Rest')+' · '+dd(un(p.date)),u:+un(p.date)}))].sort((a,b)=>b.u-a.u).slice(0,300);
  const r=rng(99),N=[];for(let i=0;i<300;i++){const a=r()*6.283,q=Math.pow(r(),.55);N.push({x:Math.cos(a)*q*.86,y:Math.sin(a)*q*.86,p:r()*6.28,s:.3+r()*.5,q,r:1.5+r()*1.6,c:-1,t:'Empty. Log something to light it.'})}
  N.sort((a,b)=>a.q-b.q);E.forEach((e,i)=>Object.assign(N[i],e,{r:N[i].r+1.1}));
  const L=[],seen=new Set();N.forEach((a,i)=>{const o=N.map((b,j)=>[j,(a.x-b.x)**2+(a.y-b.y)**2]).filter(q=>q[0]!=i).sort((p,q)=>p[1]-q[1]);a.nb=o.slice(0,3).map(q=>q[0]);if(a.c<0)return;const lit=o.filter(q=>N[q[0]].c>=0);[lit[0],lit[1+(r()*3|0)],r()<.2?lit[r()*lit.length|0]:0].forEach(q=>{if(!q)return;const j=q[0],k=Math.min(i,j)+'-'+Math.max(i,j);if(!seen.has(k)){seen.add(k);L.push([i,j])}})});
@@ -794,7 +798,7 @@ function render(anim=true){
  const build=()=>{
   const was=anim?0:[...document.querySelectorAll('main .n')].map(e=>e.dataset.n),keep=anim?0:[...document.querySelectorAll('.scr')].map(e=>e.scrollTop),fo=anim?null:document.activeElement?.id;
   charts=[];const t=TABS[S.tab]();stag=look=='kinetic'?35:60;M.className=anim?'':'still';
-  M.innerHTML=`<header><div class="ctx in" style="--w:0ms">${t.ctx}</div><h1 class="in" style="--w:0ms">${t.h}</h1><div class="facts in" style="--w:${stag}ms">${t.facts.join('<u>/</u>')}</div><div class="act in" style="--w:${stag}ms">${t.act}</div></header><div id="g" style="grid-template:${t.grid.split(' / ')[1]} / ${t.grid.split(' / ')[0].replace(/([\d.]+fr)/g,'minmax(0,$1)')}">${t.cards.join('')}</div>`;
+  M.innerHTML=`<header><div class="ctx in" style="--w:0ms">${t.ctx}</div><h1 class="in" style="--w:0ms">${t.h}</h1><div class="facts in" style="--w:${stag}ms">${t.facts.join('<u>/</u>')}</div><div class="act in" style="--w:${stag}ms">${t.act}</div></header><div id="g" class="${t.c||''}" style="grid-template:${t.grid.split(' / ')[1]} / ${t.grid.split(' / ')[0].replace(/([\d.]+fr)/g,'minmax(0,$1)')}">${t.cards.join('')}</div>`;
   M.querySelectorAll('.card').forEach((c,i)=>c.style.setProperty('--w',(anim?(i+1)*stag:0)+'ms'));
   dress(M,anim);if(S.tab=='today')tickTimer();fit();draw();holUp();anim?countUp():roll(was);if(S.tab=='brain')runGraph(!anim);chatUp();
   if(keep)document.querySelectorAll('.scr').forEach((e,i)=>e.scrollTop=keep[i]||0);if(fo&&$('#'+CSS.escape(fo)))$('#'+CSS.escape(fo)).focus({preventScroll:true})};
@@ -868,6 +872,7 @@ const bodyMap=(SETS,SMAX)=>{const o=m=>.16+.84*(SETS[m]||0)/(SMAX||1), sh2=(m,d)
 /* ---------- answers from your own entries ---------- */
 const QA=[[/pain|hurt|injur|sore|sick|ill\b|dizzy|chest/,()=>'Stop if it is sharp, one-sided or changes how you move. Rest, and see a physio or GP if it lasts more than a few days. Chest pain or fainting: get medical help now.'],
  [/sleep|tired|bed/,()=>Q.T.sleep?`You slept ${hm(Q.T.sleep)} last night against a ${hm(Q.slT)} target. ${Q.T.sleep<360?'Keep today easy.':'Enough to train on.'}`:'No sleep logged today. Check in and ask again.'],
+ [/\bsteps?\b|walk|floors|stairs/,()=>{const V=Q.days.filter(d=>d.steps>0),l=last(V);return l?`${num(l.steps)} steps ${l.date==Q.TD?'so far today':'on '+dd(l.d)}${l.moveKm?`, ${num(l.moveKm,1)} km`:''}. Your last ${many(Math.min(7,V.length),'day')} average ${num(Math.round(avg(V.slice(-7).map(d=>d.steps))))}.`:'No steps yet. Import Apple Health on the Sources tab.'}],
  [/protein|eat|food|fuel|meal|carb/,()=>{const e=Q.eat(Q.TD);return`${Math.round(e.p)} g protein and ${num(e.k)} kcal so far today${Q.c.p?`, against a ${Q.c.p} g protein target`:''}.`}],
  [/pace|fast|goal|race|predict|time/,()=>Q.g?Q.g.pred?`Goal pace is ${ms(Q.g.pace)} per km. You are predicted at ${ms(Q.g.pred)} for ${Q.g.name}, ${Q.g.pred>Q.g.sec?Math.round(Q.g.pred-Q.g.sec)+' seconds away with '+many(Q.g.left,'day')+' left':'inside your target'}.`:`Goal pace is ${ms(Q.g.pace)} per km. Log a hard run and I can predict where you are.`:'No goal set yet. Add one on the Race tab.'],
  [/lift|strength|deadlift|bench|squat|gym|heavy/,()=>Q.lifts.length?`Best estimated maxes: ${Q.lifts.slice(0,3).map(l=>`${esc(l.n)} ${Math.round(Math.max(...l.h.map(h=>h.e)))} kg`).join(', ')}.`:'No lifts logged yet.'],
@@ -890,7 +895,7 @@ document.addEventListener('click',e=>{
  if(b=q('[data-run]')){S.run=b.dataset.run;return render()}
  if(b=q('[data-yr]')){S.yr=+b.dataset.yr;return render()}
  if(b=q('[data-mon]')){S.mon=+b.dataset.mon?S.mon+ +b.dataset.mon:0;return render()}
- if(b=q('[data-water]')){if(+b.dataset.water>0)burst(b,22,5);patchDay(Q.TD,{water:Math.max(0,(Q.T.water||0)+ +b.dataset.water)});return render(false)}
+ if(b=q('[data-water]')){if(+b.dataset.water>0)burst(b,22,5);patchDay(Q.TD,{water:Math.max(0,(Q.T.water||0)+ +b.dataset.water),...(Q.T.appleHealth?{appleHealth:{...Q.T.appleHealth,water:'Manual'}}:{})});return render(false)}
  if(b=q('[data-ck]')){const t={...Q.T.ticks};t[b.dataset.ck]=!t[b.dataset.ck];if(t[b.dataset.ck])burst(b.querySelector('.tk'),26,5);patchDay(Q.TD,{ticks:t});return render(false)}
  if(q('#go')){if(timer){const t=timer;return openSheet('session',{k:t.k,name:t.name=='session'?'':t.name,sec:Math.max(60,Math.round((Date.now()-t.at)/1000))})}const p=Q.dayInfo(Q.today).left[0];timer={at:Date.now(),k:p?.k||'r',name:p?.name||'session'};pref.set('timer',timer);render(false);return toast('Timer running. It keeps going if you close the page.')}
  if(q('#lm'))return $('#mi').focus();
@@ -937,7 +942,7 @@ const boot=d=>{if(d&&d.tab)S={...S,...d};go(location.hash.slice(1)||S.tab);cloud
 hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 /* Apple Health import: reads export.xml on this device only, nothing is sent anywhere */
 function appleHealthSummarise(records, first, today) {
-  const result = {}, metrics = new Map(), sleeps = new Map();
+  const result = {}, metrics = new Map(), sleeps = new Map(), sums = new Map();
   const day = r => r.endDate.slice(0, 10);
   const ts = s => Date.parse(s.replace(/^(\d{4}-\d\d-\d\d) /, "$1T").replace(/ ([+-]\d{2})(\d{2})$/, "$1:$2"));
   const span = arr => {
@@ -960,6 +965,28 @@ function appleHealthSummarise(records, first, today) {
       sleeps.get(src).push({a,b,d,stage:match[1]});
       continue;
     }
+    // things that add up over a day: steps, distance, floors, food, water. Apps overlap, so each day uses one source, never the sum of several
+    const add={
+      HKQuantityTypeIdentifierStepCount:["steps",{count:1}],
+      HKQuantityTypeIdentifierDistanceWalkingRunning:["moveKm",{km:1,mi:1.609344,m:.001}],
+      HKQuantityTypeIdentifierFlightsClimbed:["flights",{count:1}],
+      HKQuantityTypeIdentifierDietaryWater:["water",{mL:1,L:1000,fl_oz_us:29.5735}],
+      HKQuantityTypeIdentifierDietaryProtein:["p",{g:1}],
+      HKQuantityTypeIdentifierDietaryCarbohydrates:["c",{g:1}],
+      HKQuantityTypeIdentifierDietaryFatTotal:["f",{g:1}]
+    }[r.type];
+    if (add) {
+      const dd=r.startDate.slice(0,10), [k,units]=add, v=Number(r.value)*units[r.unit], eaten="pcf".includes(k);
+      if (!Number.isFinite(v)||v<=0||dd<first||(eaten||k==="water")&&dd>=today) continue;   // food and water wait until the day is over
+      const mk=dd+"|"+(eaten?"food":k);
+      if (!sums.has(mk)) sums.set(mk,new Map());
+      const by=sums.get(mk);
+      if (!by.has(src)) by.set(src,{t:{},seen:new Set()});
+      const o=by.get(src), sig=`${a}|${b}|${v}`;
+      if (!eaten&&k!=="water") { if (o.seen.has(sig)) continue; o.seen.add(sig); }
+      o.t[k]=(o.t[k]||0)+v;
+      continue;
+    }
     if (d<first) continue;
     const key={
       HKQuantityTypeIdentifierRestingHeartRate:"rhr",
@@ -980,6 +1007,16 @@ function appleHealthSummarise(records, first, today) {
     options.sort((a,b)=>b.at(-1).b-a.at(-1).b);
     const v=options[0];
     cell(d)[key]=key==="hrv"?Math.round(v.reduce((s,x)=>s+x.v,0)/v.length):Math.round(v.at(-1).v*10)/10;
+  }
+  for (const [mk,by] of sums) {
+    const [d,k]=mk.split("|"), all=[...by.values()].map(o=>o.t);
+    if (k==="food") {
+      const kcal=t=>(t.p||0)*4+(t.c||0)*4+(t.f||0)*9, t=all.sort((x,y)=>kcal(y)-kcal(x))[0];
+      cell(d).food={p:Math.round(t.p||0),c:Math.round(t.c||0),f:Math.round(t.f||0)};
+    } else {
+      const v=Math.max(...all.map(t=>t[k])), x=k==="moveKm"?Math.round(v*100)/100:Math.round(v);
+      if (x>0) cell(d)[k]=x;
+    }
   }
   const nights=new Map();
   for(const list of sleeps.values()) {
@@ -1012,21 +1049,29 @@ function appleHealthSummarise(records, first, today) {
 }
 
 function appleHealthMerge(current, summary, now) {
-  const next={...current}; let days=0, readings=0;
-  for(const [date,values] of Object.entries(summary)) {
+  const next={...current}; let days=0, readings=0, meals=0;
+  const ownFood=new Set(Object.values(current).filter(r=>r.t==="meal"&&!r.ah).map(r=>r.date));
+  for(const [date,{food,...values}] of Object.entries(summary)) {
+    // food comes in as one line for the day, and only on days with nothing logged by hand
+    const mid="ah-food-"+date, m=current[mid];
+    if (food&&food.p+food.c+food.f>0&&!ownFood.has(date)&&(!m||m.ah&&["p","c","f"].some(k=>m[k]!==food[k]))) {
+      next[mid]={id:mid,t:"meal",date,n:"Whole day",x:"From Apple Health",...food,ah:1,u:now}; meals++;
+    }
     const id="d"+date, old=current[id]||{id,t:"day",date};
     if(old.t==="gone") continue;
     const o={...old}, fields={...(old.appleHealth||{})};
     let added=0;
     for(const [key,value] of Object.entries(values)) {
       if((key==="deep"||key==="rem")&&old.sleep>0) continue;
+      // a day imported half way through gets its full steps next time
+      if(["steps","moveKm","flights"].includes(key)&&fields[key]==="Apple Health"&&value>old[key]) { o[key]=value; added++; continue; }
       if(old[key]!==undefined&&old[key]!==null&&old[key]!==0) continue;
       if(old[key]===0&&fields[key]) continue;
       o[key]=value; fields[key]="Apple Health"; added++;
     }
     if(added){next[id]={...o,appleHealth:fields,u:now};days++;readings+=added;}
   }
-  return {next,days,readings};
+  return {next,days,readings,meals};
 }
 
 
@@ -1034,8 +1079,16 @@ const AH_TYPES = new Set([
   "HKCategoryTypeIdentifierSleepAnalysis",
   "HKQuantityTypeIdentifierRestingHeartRate",
   "HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
-  "HKQuantityTypeIdentifierVO2Max"
+  "HKQuantityTypeIdentifierVO2Max",
+  "HKQuantityTypeIdentifierStepCount",
+  "HKQuantityTypeIdentifierDistanceWalkingRunning",
+  "HKQuantityTypeIdentifierFlightsClimbed",
+  "HKQuantityTypeIdentifierDietaryWater",
+  "HKQuantityTypeIdentifierDietaryProtein",
+  "HKQuantityTypeIdentifierDietaryCarbohydrates",
+  "HKQuantityTypeIdentifierDietaryFatTotal"
 ]);
+const ahSay = m => [m.readings && many(m.readings, "reading") + " across " + many(m.days, "day"), m.meals && "food for " + many(m.meals, "day")].filter(Boolean).join(", plus ");
 const ahText = s => s.replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos));/gi, (m, d, h, n) =>
   n ? { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[n.toLowerCase()] : String.fromCodePoint(Math.min(0x10ffff, d ? +d : parseInt(h, 16))));
 
@@ -1101,10 +1154,9 @@ async function importAppleHealth(file) {
     });
     const summary = appleHealthSummarise(records, first, today);
     const preview = appleHealthMerge(R, summary, Date.now());
-    if (!preview.readings) return toast("No new supported readings in the last 90 days.");
+    if (!preview.readings && !preview.meals) return toast("No new supported readings in the last 90 days.");
 
-    if (!confirm("Import " + many(preview.readings,"reading") + " across " +
-      many(preview.days,"day") + "? Existing check-ins will be preserved. " +
+    if (!confirm("Import " + ahSay(preview) + "? Anything you logged yourself is kept. " +
       "These readings stay in this browser; export a backup if you want to keep them."))
       return;
     if (window.claude?.use || cloudWrite) throw new Error("Import only works in browser-only mode.");
@@ -1114,7 +1166,7 @@ async function importAppleHealth(file) {
     localStorage.setItem(LS, JSON.stringify(merged.next));
     R = merged.next;
     render(false);
-    toast("Imported " + many(merged.readings,"reading") + " across " + many(merged.days,"day") + ".");
+    toast("Imported " + ahSay(merged) + ".");
   } catch (e) {
     toast(e instanceof DOMException ? "This browser could not read or save that. Nothing was changed." : e.message);
   } finally { ahBusy = false; }
