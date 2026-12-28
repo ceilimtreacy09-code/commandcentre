@@ -231,6 +231,8 @@ body[data-look][data-pic=bright]{background:#efe2d3;--ink:#2a2620;--dim:#50483d;
 .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}.pg button{text-align:left;font-weight:600}.pg img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:1.4rem;border:3px solid transparent;transition:scale .4s var(--spring)}.pg button:hover img{scale:1.03}.pg [aria-pressed=true] img{border-color:var(--acc)}.pg span{display:block;padding:.5rem .3rem 0}#picd>.btn{margin-top:2.2rem}
 @media(max-width:900px){.pg{grid-template-columns:1fr 1fr}#picd{padding:1.8rem}#looks button{padding:.95rem .35rem!important;font-size:1.2rem}#looks :is(#home,#pics){padding:.7rem .8rem!important}}
 @media(prefers-reduced-motion:reduce){#photo{animation:none!important}}
+#oldd{width:min(46rem,calc(100% - 3.2rem));padding:2.8rem;border:1px solid var(--edge);border-radius:var(--r);background:var(--sheet);color:var(--ink)}#oldd::backdrop{background:rgba(6,10,10,.55)}#oldd h2{margin:0;font:var(--hw) 2.6rem/1.15 var(--hf)}#oldd p{margin:1rem 0 2rem;font-size:1.45rem;line-height:1.5;color:var(--dim)}#oldd .ob{display:flex;flex-wrap:wrap;gap:1rem}
+.nr{font-size:max(1.3rem,.42em);font-weight:500;letter-spacing:0;line-height:1.3;opacity:.8;white-space:nowrap}.three .nr{font-size:1.15rem;white-space:normal}
 </style>
 </head>
 <body data-look="glass" class="boot">
@@ -389,11 +391,21 @@ const mins=t=>{t=String(t||'').trim().toLowerCase();if(!t)return 0;const p=t.mat
 const KIND={r:['Run','RUN','var(--bar)'],t:['Test','TEST','var(--hr)'],s:['Strength','LIFT','var(--acc)'],m:['Mobility','MOB','var(--c2)'],b:['Boxing','BOX','var(--c3)'],c:['Ride','RIDE','var(--dim)'],u:['Swim','SWIM','var(--soft)'],w:['Walk','WALK','var(--track)']}, foot2=k=>k=='r'||k=='t';
 /* ---------- the store: a flat list of entries, newest edit wins ---------- */
 let R={}, saved='browser', cloudWrite=null;
-const LS='command-centre-v2';
+const LS0='command-centre-v2';
+// one set of records per signed-in account. js/members.js checks this id against the real sign-in before the page shows
+const UIDOK=v=>typeof v=='string'&&/^[0-9a-f-]{16,64}$/i.test(v)?v:null, WHO=(()=>{let v=null;try{v=UIDOK(JSON.parse(localStorage.getItem('sb-zbkzdaiemtmusvbqzckd-auth-token')||'null')?.user?.id)||UIDOK(sessionStorage.getItem('cc.os.uid'))}catch(e){}return v})();
+window.CC_OS_UID=WHO;
+const LS=LS0+(WHO?'.user.'+WHO:'.signed-out');
 try{R=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
 const all=t=>Object.values(R).filter(r=>r.t==t), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7), conf=()=>R.settings||{};
 function persist(){try{localStorage.setItem(LS,JSON.stringify(R))}catch(e){if(!cloudWrite)toast('This browser is blocking saves. Make a backup on the Sources tab.')}}
 function put(r){r={...r,id:r.id||uid(),u:Date.now()};R[r.id]=r;persist();cloudWrite?.(r);return r}
+// records saved in this browser before accounts were separate: offered once, never attached by themselves
+window.CC_OS_READY=()=>{let old={};try{if(!WHO||localStorage.getItem(LS0+'.owner')||localStorage.getItem(LS0+'.skip.'+WHO))return;old=JSON.parse(localStorage.getItem(LS0))||{}}catch(e){return}
+ const A=Object.values(old).filter(r=>r&&typeof r.id=='string'&&typeof r.t=='string'&&typeof r.u=='number');if(!A.some(r=>r.t!='gone'))return;
+ const d=document.createElement('dialog');d.id='oldd';d.setAttribute('aria-labelledby','oldT');d.innerHTML=`<h2 id="oldT">Are these your records?</h2><p>This browser has ${many(A.filter(r=>r.t!='gone').length,'saved record')} from before each account had its own. Add them only if they are yours.</p><div class="ob"><button type="button" class="btn p" data-o="y">Yes, add them</button><button type="button" class="btn" data-o="n">Not mine</button></div>`;
+ d.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;try{if(b.dataset.o=='y'){const N={...R};A.forEach(r=>{if(!N[r.id]||r.u>N[r.id].u)N[r.id]=r});localStorage.setItem(LS,JSON.stringify(N));R=N;localStorage.setItem(LS0+'.owner',WHO);render(false);toast('Your records are in your account')}else localStorage.setItem(LS0+'.skip.'+WHO,'1')}catch(x){toast('This browser is blocking saves. Nothing was changed.')}d.close();d.remove()};
+ document.body.append(d);d.showModal()};
 const drop=id=>put({id,t:'gone'}), dayOf=i=>R['d'+i]||{id:'d'+i,t:'day',date:i}, patchDay=(i,o)=>put({...dayOf(i),...o});
 // private copy in the owner's Claude account, when the page runs inside Claude
 async function cloud(){
@@ -540,7 +552,7 @@ today(){
  act:timer?`<button class="btn p" id="go"></button>`:`<button class="btn" data-open="day" data-v="${esc(JSON.stringify({date:Q.TD}))}">${T.sleep?'Edit check-in':'Check in'}</button><button class="btn p" id="go">Start ${next?esc(next.name):'a session'} →</button>`,
  grid:'3.35fr 2.9fr 2.95fr 3.1fr / 1fr 1.02fr',cards:[
  card('Readiness',Q.ready?Q.ready>=60?'Good':'Low':'0 of 100',stack(ring([{v:Q.ready/100,t:'Readiness '+Q.ready,s:Q.ready?'Sleep, HRV, resting heart rate and load':'Check in to get a score'}],{t:.075}))+`<div class="cen"><div class="big xl" style="margin:0">${n(Q.ready)}</div><div class="d">of 100</div></div></div>`+
-  `<div class="d" style="text-align:center;margin:1.2rem 0 .3rem">${T.sleep||T.hrv||T.rhr?Q.hrvB||Q.rhrB?'Measured against your own averages.':'HRV and heart rate count after 3 check-ins.':'Check in each morning to get a score.'}</div>`+[['HRV',(T.hrv||0)+' ms',Q.hrvB&&T.hrv&&Math.round(T.hrv-Q.hrvB)?(T.hrv>=Q.hrvB?'↑ ':'↓ ')+Math.abs(Math.round(T.hrv-Q.hrvB)):''],['Resting HR',(T.rhr||0)+' bpm',Q.rhrB&&T.rhr&&Math.round(T.rhr-Q.rhrB)?(T.rhr>Q.rhrB?'↑ ':'↓ ')+Math.abs(Math.round(T.rhr-Q.rhrB)):''],['Sleep',hm(T.sleep||0),b&&T.sleep?(T.sleep>=b?'↑ ':'↓ ')+Math.abs(Math.round(T.sleep-b))+'m':''],['Load (form)',(Q.form>0?'+':'')+num(Q.form,1),Q.ses.length?Q.form<-10?'tired':'fresh':'']].map(q=>`<button class="box" data-open="day" data-v="${esc(JSON.stringify({date:Q.TD}))}"><span>${q[0]}</span><span><b style="font-weight:600">${q[1]}</b> <span class="d">${q[2]}</span></span></button>`).join(''),{s:'grid-row:span 2'}),
+  `<div class="d" style="text-align:center;margin:1.2rem 0 .3rem">${T.sleep||T.hrv||T.rhr?Q.hrvB||Q.rhrB?'Measured against your own averages.':'HRV and heart rate count after 3 check-ins.':'Check in each morning to get a score.'}</div>`+[['HRV',nr(T.hrv,T.hrv+' ms'),Q.hrvB&&T.hrv&&Math.round(T.hrv-Q.hrvB)?(T.hrv>=Q.hrvB?'↑ ':'↓ ')+Math.abs(Math.round(T.hrv-Q.hrvB)):''],['Resting HR',nr(T.rhr,T.rhr+' bpm'),Q.rhrB&&T.rhr&&Math.round(T.rhr-Q.rhrB)?(T.rhr>Q.rhrB?'↑ ':'↓ ')+Math.abs(Math.round(T.rhr-Q.rhrB)):''],['Sleep',nr(T.sleep,hm(T.sleep||0)),b&&T.sleep?(T.sleep>=b?'↑ ':'↓ ')+Math.abs(Math.round(T.sleep-b))+'m':''],['Load (form)',(Q.form>0?'+':'')+num(Q.form,1),Q.ses.length?Q.form<-10?'tired':'fresh':'']].map(q=>`<button class="box" data-open="day" data-v="${esc(JSON.stringify({date:Q.TD}))}"><span>${q[0]}</span><span><b style="font-weight:600">${q[1]}</b> <span class="d">${q[2]}</span></span></button>`).join(''),{s:'grid-row:span 2'}),
  card('This week',Q.wPlan>Q.wDone?Math.round(Q.wDone/Q.wPlan*100)+' %':many(sum(Q.week.map(x=>x.done.length)),'session'),`<div class="big" style="margin-top:1rem">${n(Q.wDone,0,'h')}</div><div class="d" style="margin-top:.5rem">${Q.wPlan>Q.wDone?`of ${hm(Q.wPlan)} planned`:'trained'} · ${num(sum(Q.week.flatMap(x=>x.done.map(s=>s.km))),1)} km</div>`+chart(bars(wk))),
  card('Latest run',r?dd(r.d):'0 runs',chart(r?.tr?.la?route(r.tr):r?.splits?.length>1?bars(r.splits.map((v,i)=>({v:1e3/v,l:i+1,t:'Kilometre '+(i+1),s:ms(v)}))):oval)+(r?`<div class="row" style="border:0;padding:1rem 0 0"><b style="font-size:1.45rem">${n(r.km,1)} km · ${pace(r)}</b><span class="d">${r.hr?r.hr+' bpm':''}</span></div>`+foot(r.tr?'From your watch file':esc(kname(r))):`<div style="margin-top:1rem">${zero('A watch file draws your route here.','Add a run','session',{k:'r'})}</div>`)),
  card('Goal day',g?sh(g.d)+' '+g.d.getFullYear():'Not set',`<div class="big xl sp">${n(g?Math.max(0,g.left):0)}<small>days</small></div>`+(g?`<div style="font-size:1.6rem;font-weight:600;margin-top:1.4rem">${esc(g.name)} in ${ms(g.sec)}</div><div class="d">${dd(g.d)} · ${ms(g.pace)} /km</div>`:`<div style="margin-top:1.4rem">${zero('Pick a distance, a time and a date.','Set your goal','setup')}</div>`)),
@@ -548,16 +560,17 @@ today(){
  benchCard(),
  card("Today's rhythm",`<span id="tc">${items.filter(i=>i.on).length} of ${items.length}</span>`,`<div class="scr" role="group" style="margin:.8rem -1rem 0">${items.map((s,i)=>`<div class="hr"><button class="ck ${i==nx?'nx':''}" ${s.h?`role="checkbox" aria-checked="${s.on}" data-ck="${s.h.id}"`:`aria-label="${esc(s.n)}" aria-checked="${s.on}" role="checkbox" ${s.p?`data-open="session" data-v="${esc(JSON.stringify({k:s.p.k,name:s.p.name}))}"`:'aria-disabled="true"'}`}><time>${esc(s.t||(s.h?'':'Plan'))}</time><span class="tk"><svg viewBox="0 0 16 16"><path d="M3 8.500l3.500 3.500L13 5"/></svg></span><em>${esc(s.n)}</em></button>${s.h?`<button class="rm" data-del="${s.h.id}" aria-label="Remove ${esc(s.n)}">×</button>`:''}</div>`).join('')||'<div class="d" style="padding:.4rem 1rem">Add the things you do every day. They come back each morning, unticked.</div>'}</div><form class="addh" id="hf"><input class="in1" id="hi" aria-label="New daily habit" placeholder="05:30 Drink water" autocomplete="off" maxlength="60"><button aria-label="Add habit">+</button></form>`)]}},
 health(){
+ const appleVO2=Q.days.filter(d=>d.appleVO2>0).at(-1);
  const T=Q.T,h=col28('hrv'),rr=col28('rhr'),st=col28('stress'),N=Array.from({length:7},(_,i)=>{const d=add(Q.today,i-6),v=dayOf(iso(d)).sleep||0;return{v,l:WD[d.getDay()],t:'Night into '+dd(d),s:v?hm(v)+' asleep':'Not logged',a:i==6&&v>0}}),nn=N.filter(x=>x.v),g=Q.g,cl=v=>v<4?'var(--c2)':v<7?'var(--acc)':'var(--c3)',ds=Q.col('sleep').length||h.length||rr.length;
  const vh=Q.can.filter(s=>gap(s.d,Q.today)<120).map(s=>({d:s.d,v:vo2At(s.km,s.sec)}));
- return{ctx:'Health · last 28 days',h:!ds?'Nothing to read. <i>Check in first.</i>':Q.hrvB&&T.hrv?T.hrv>=Q.hrvB*.97?'Your body is <i>keeping up.</i>':'Your body is <i>asking for easy.</i>':`${n(Q.days.filter(d=>d.sleep||d.hrv||d.rhr).length)} check-ins. <i>Building your baseline.</i>`,facts:[`VO2 max ${num(Q.vo2)}`,`HRV ${T.hrv||0} ms`,`Resting HR ${T.rhr||0} bpm`],act:`<button class="btn" data-open="day" data-v="${esc(JSON.stringify({date:Q.TD}))}">${T.sleep?'Edit check-in':'Check in'} →</button>`,
+ return{ctx:'Health · last 28 days',h:!ds?'Nothing to read. <i>Check in first.</i>':Q.hrvB&&T.hrv?T.hrv>=Q.hrvB*.97?'Your body is <i>keeping up.</i>':'Your body is <i>asking for easy.</i>':`${n(Q.days.filter(d=>d.sleep||d.hrv||d.rhr).length)} check-ins. <i>Building your baseline.</i>`,facts:[appleVO2?`Apple Health VO2 estimate ${num(appleVO2.appleVO2,1)}`:`Run-based VO2 estimate ${Q.vo2?num(Q.vo2):'Not recorded'}`,`HRV ${T.hrv?T.hrv+' ms':'Not recorded'}`,`Resting HR ${T.rhr?T.rhr+' bpm':'Not recorded'}`],act:`<button class="btn" data-open="day" data-v="${esc(JSON.stringify({date:Q.TD}))}">${T.sleep?'Edit check-in':'Check in'} →</button>`,
  grid:'1fr 1fr 1fr .92fr / 1.14fr 1fr',cards:[
- card('Last night',T.sleep?Math.round(T.sleep/Q.slT*100)+' % of target':'Not logged',stack(ring([{v:(T.sleep||0)/Q.slT,t:hm(T.sleep||0)+' asleep',s:'Target '+hm(Q.slT)}],{t:.085}))+`<div class="cen"><div class="big" style="font-size:3.6rem">${n(T.sleep||0,0,'h')}</div><div class="d">asleep</div></div></div><div class="three">${[['Deep',T.deep||0],['REM',T.rem||0],['Light',T.deep||T.rem?Math.max(0,(T.sleep||0)-(T.deep||0)-(T.rem||0)):0]].map(s=>`<span>${s[0]}<b>${n(s[1],0,'h')}</b></span>`).join('')}</div>`),
- card('HRV',Q.hrvB?'average '+Math.round(Q.hrvB):'no average yet',`<div class="big" style="margin-top:1rem">${n(T.hrv||0)}<small>ms</small></div>`+chart(trend(h,'hrv',{ref:Q.hrvB,f:v=>v+' ms'}))),
+ card('Last night',T.sleep?Math.round(T.sleep/Q.slT*100)+' % of target':'Not logged',stack(ring([{v:(T.sleep||0)/Q.slT,t:hm(T.sleep||0)+' asleep',s:'Target '+hm(Q.slT)}],{t:.085}))+`<div class="cen"><div class="big" style="font-size:3.6rem">${nr(T.sleep,n(T.sleep||0,0,'h'))}</div>${T.sleep?'<div class="d">asleep</div>':''}</div></div><div class="three">${[['Deep',T.deep||0],['REM',T.rem||0],['Light',T.deep||T.rem?Math.max(0,(T.sleep||0)-(T.deep||0)-(T.rem||0)):0]].map(s=>`<span>${s[0]}<b>${nr(T.deep||T.rem,n(s[1],0,'h'))}</b></span>`).join('')}</div>`),
+ card('HRV',Q.hrvB?'average '+Math.round(Q.hrvB):'no average yet',`<div class="big" style="margin-top:1rem">${nr(T.hrv,n(T.hrv||0)+'<small>ms</small>')}</div>`+chart(trend(h,'hrv',{ref:Q.hrvB,f:v=>v+' ms'}))),
  card('Daily stress',st.length?num(avg(st.map(d=>d.stress)),1)+' avg':'0 days',chart(st.length?(w,hh)=>{const H=hh-26;return st.map((d,i)=>`<circle class="hot in" style="animation-delay:calc(var(--w) + ${i*22}ms)" ${tip(dd(d.d),`${d.stress} out of 10`)} cx="${9+(w-18)*(27-gap(d.d,Q.today))/27}" cy="${H-8-d.stress/10*(H-18)}" r="${Math.min(8,w/34)}" fill="${cl(d.stress)}"/>`).join('')+`<text y="${hh-2}">${sh(add(Q.today,-27))}</text><text x="${w}" y="${hh-2}" text-anchor="end">${sh(Q.today)}</text>`}:flat([sh(add(Q.today,-27)),sh(Q.today)]))+`<div class="foot" style="gap:1.4rem;justify-content:center">${[['c2','calm'],['acc','busy'],['c3','high']].map(q=>`<span><span class="dot" style="background:var(--${q[0]})"></span>${q[1]}</span>`).join('')}</div>`),
- card('VO2 max','From your runs',`<div class="big xl" style="margin-top:1.4rem">${n(Q.vo2)}</div>`+(Q.best?`<div class="d" style="margin-top:.8rem">Best effort: ${kmt(Q.best.s.km)} km in ${ms(Q.best.s.sec)}, ${sh(Q.best.s.d)}</div>`+chart(line([{v:vh.map(x=>x.v),c:'var(--bar)',dots:1}],{l:5,r:6,b:4,tip:i=>[dd(vh[i].d),'Worth '+num(vh[i].v,1)]})):`<div class="sp">${zero('Worked out from any run over 1.5 km. Run one hard for a true number.','Add a run','session',{k:'t'})}</div>`)),
+ appleVO2?card('VO2 max','Apple Health estimate',`<div class="big xl" style="margin-top:1.4rem">${n(appleVO2.appleVO2,1)}</div><div class="d" style="margin-top:.8rem">mL/kg/min · Recorded ${esc(appleVO2.date)}</div>`):card('VO2 max','From your runs',`<div class="big xl" style="margin-top:1.4rem">${n(Q.vo2)}</div>`+(Q.best?`<div class="d" style="margin-top:.8rem">Best effort: ${kmt(Q.best.s.km)} km in ${ms(Q.best.s.sec)}, ${sh(Q.best.s.d)}</div>`+chart(line([{v:vh.map(x=>x.v),c:'var(--bar)',dots:1}],{l:5,r:6,b:4,tip:i=>[dd(vh[i].d),'Worth '+num(vh[i].v,1)]})):`<div class="sp">${zero('Worked out from any run over 1.5 km. Run one hard for a true number.','Add a run','session',{k:'t'})}</div>`)),
  card('Sleep, 7 nights','avg '+hm(avg(nn.map(x=>x.v))),chart(bars(N,{max:Math.max(Q.slT,...N.map(x=>x.v))*1.04,goal:Q.slT}))),
- card('Resting HR',Q.rhrB?'average '+Math.round(Q.rhrB):'no average yet',`<div class="big" style="margin-top:.8rem">${n(T.rhr||0)}<small>bpm</small></div>`+chart(trend(rr,'rhr',{c:'var(--hr)',area:.3,f:v=>v+' bpm'}))),
+ card('Resting HR',Q.rhrB?'average '+Math.round(Q.rhrB):'no average yet',`<div class="big" style="margin-top:.8rem">${nr(T.rhr,n(T.rhr||0)+'<small>bpm</small>')}</div>`+chart(trend(rr,'rhr',{c:'var(--hr)',area:.3,f:v=>v+' bpm'}))),
  card('Race predictor',Q.best?'From '+sh(Q.best.s.d):'Needs one run',rows([3.2,5,10].map(k=>`<div class="row" ${tip(k+' km',Q.best?ms(secsOf(k)/k)+' per km':'Log a run to predict this')}><span>${k} km</span><span class="mid">${n(secsOf(k),0,'c')}</span></div>`))),
  card('To the goal',g?esc(g.name):'Not set',`<div class="big xl sp">${n(g&&g.pred?Math.max(0,Math.round(g.pred-g.sec)):0)}<small>sec</small></div><div style="margin-top:.8rem">${g?g.pred?`<div class="d">${g.pred>g.sec?`Between today's ${ms(g.pred)} prediction and your ${ms(g.sec)}.`:`You are predicted at ${ms(g.pred)}. Inside your ${ms(g.sec)}.`}</div>`:zero('Log a run to see the gap.','Add a run','session',{k:'t'}):zero('Set a goal to see the gap.','Set your goal','setup')}</div>`)]}},
 workouts(){
@@ -642,11 +655,12 @@ brain(){
 sources(){
  const cut=add(Q.today,-89),nd=a=>new Set(a.filter(x=>x>=iso(cut)&&x<=Q.TD)).size,sd=f=>nd(Q.ses.filter(f).map(s=>s.date)),dk=k=>nd(Q.days.filter(d=>d[k]).map(d=>d.date)),md=nd(Q.meals.map(m=>m.date)),tot=nd([...Q.ses.map(s=>s.date),...Q.days.filter(d=>d.sleep||d.hrv||d.rhr).map(d=>d.date),...Q.meals.map(m=>m.date)]);
  const C=[['Morning check-in',I.health,'Readiness, sleep, HRV and heart rate',[['Sleep',dk('sleep')],['HRV',dk('hrv')],['Resting HR',dk('rhr')]],'Check in','day',{date:Q.TD}],['Runs and tests',I.workouts,'Predictions, VO2 max, load and the year',[['Run days',sd(s=>foot2(s.k))]],'Add a run','session',{k:'r'}],['Watch files',X.file,'Routes, heart rate lines, splits and zones. GPX or TCX',[['Files',sd(s=>s.tr)]],'Import a file','session',{k:'r'}],['Lifting',I.strength,'Body map, estimated max and volume',[['Lift days',sd(s=>s.k=='s')]],'Log a lift','session',{k:'s'}],['Food and water',X.bowl,'Protein, carbs, fat and litres',[['Meals',md],['Water',dk('water')]],'Log a meal','meal',null],['Weekly routine',I.plan,'The calendar, what is next and what was missed',[['Days a week',Object.values(Q.c.routine||{}).filter(r=>r&&r.k).length,7]],'Set it','week',null]];
- return{ctx:`Sources · last 90 days to ${sh(Q.today)}`,h:`${n(tot)} of 90 days. <i>${tot?'Keep the chain going.':'Start the chain.'}</i>`,facts:['Days with at least one entry',saved=='account'?'Saved privately to your Claude account':'Saved in this browser',many(Q.count,'entry').replace('entrys','entries')+' in total'],act:'',
+ return{ctx:`Sources · last 90 days to ${sh(Q.today)}`,h:`${n(tot)} of 90 days. <i>${tot?'Keep the chain going.':'Start the chain.'}</i>`,facts:['Days with at least one entry',saved=='account'?'Saved privately to your Claude account':'Saved in this browser',many(Q.count,'entry').replace('entrys','entries')+' in total'],act:'<button class="btn" id="import-apple-health">Import Apple Health →</button>',
  grid:'repeat(4,1fr) / 1fr 1fr',cards:[...C.map(c=>card('','',`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ib">${ico(c[1])}</div><span class="chip">${c[3][0][1]?'Active':'Empty'}</span></div><h3>${c[0]}</h3><div style="margin:.6rem 0 auto;font-size:1.28rem" class="d">Feeds ${c[2][0].toLowerCase()+c[2].slice(1)}</div><div style="--l:7.6rem;margin:.8rem 0">${c[3].map(b=>bar(b[0],b[1]/(b[2]||90)*100,n(b[1])+(b[2]?'':' d'),'',[c[0],b[2]?`${b[1]} of 7 days planned`:`${b[1]} of the last 90 days`])).join('')}</div>${lnk(c[4],c[5],c[6])}`,{c:'src'})),
  card('Your data',saved=='account'?'Synced':'This browser',`<div class="d" style="font-size:1.3rem;margin-top:.8rem">${saved=='account'?'Only you can see it. It follows you to any device where you open this page in Claude.':'It stays on this device. Make a backup before you clear your browser or change laptop.'}</div><div style="display:grid;gap:.9rem;margin-top:auto"><button class="btn" id="bk">Back up everything</button><button class="btn" data-open="restore">Restore a backup</button><button class="btn" id="rs">Reset to zero</button></div>`),
  card('Coverage','90 days',`<div style="--l:7.6rem;--v:4.6rem;flex:1;display:flex;flex-direction:column;justify-content:space-evenly">${[['Any entry',tot],['Sleep',dk('sleep')],['Resting HR',dk('rhr')],['HRV',dk('hrv')],['Food',md],['Training',sd(()=>1)]].map((b,i)=>bar(b[0],b[1]/90*100,n(b[1]/90*100)+' %',i?'':'a',[b[0],`${b[1]} of the last 90 days`])).join('')}</div>`)]}}
 };
+const nr=(v,h)=>v?h:'<span class="nr">Not recorded</span>';
 const ed=()=>look=='editorial';
 function benchCard(){const B=Q.benches.slice(0,4),c=B.filter(b=>b.need&&b.best>=b.need).length,g=Q.g;return card('Benchmarks',B.length?`${c} of ${B.length} hit`:'0 set',B.length?`<div class="big" style="margin-top:1rem">${n(B[0].best)}<small>${esc(B[0].n.toLowerCase())}</small></div><div class="d" style="margin:.5rem 0 auto">${B[0].need?B[0].best>=B[0].need?`Standard is ${B[0].need}. Cleared by ${B[0].best-B[0].need}.`:`${B[0].need-B[0].best} short of ${B[0].need}.`:'Best so far'}</div>`+B.map(b=>`<button class="hb" style="width:100%;text-align:left" data-open="bench" data-v="${esc(JSON.stringify({id:b.id}))}" ${tip(b.n,`${b.best} best, ${b.need||0} needed`)}><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.n)}</span><span class="tr"><i class="${b.need&&b.best<b.need?'a':''}" style="width:${b.need?clamp(b.best/b.need*100,0,100):b.best?100:0}%"></i></span><span>${b.best} / ${b.need||0}</span></button>`).join('')+(Q.benches.length<4?`<div style="padding-top:.8rem">${lnk('Add another','bench')}</div>`:''):`<div class="big xl sp">${n(0)}</div><div style="margin-top:1rem">${zero('Push-ups, pull-ups, a plank. Your best against the number you need.','Add a benchmark','bench')}</div>`,{s:'--l:8rem;--v:6rem'})}
 const NAMES={today:'Today',health:'Health',workouts:'Workouts',analysis:'Analysis',strength:'Strength',nutrition:'Nutrition',plan:'Plan',race:'Race',year:'Year',brain:'Brain',sources:'Sources'};
@@ -798,12 +812,14 @@ function tickTimer(){const b=$('#go');if(!b||!timer)return;b.textContent=`${ms((
 const fld=(id,l,v='',o={})=>`<label class="fl ${o.w?'w':''}"><span>${l}${o.u?`<i>${o.u}</i>`:''}</span>${o.area?`<textarea class="in1" id="${id}" maxlength="400" placeholder="${o.ph||''}">${esc(v)}</textarea>`:`<input class="in1" id="${id}" type="${o.type||'text'}" ${o.im?`inputmode="${o.im}"`:''} ${o.max?`maxlength="${o.max}"`:''} autocomplete="off" placeholder="${o.ph||''}" value="${esc(v||'')}">`}${o.h?`<small>${o.h}</small>`:''}</label>`;
 const slide=(id,l,v,a,b)=>`<label class="fl w"><span>${l}<i id="${id}o">${v?v+' of 10':'Not set'}</i></span><input class="sl" type="range" id="${id}" min="0" max="10" step="1" value="${v||0}" style="--p:${sp(v||0)}"><small style="display:flex;justify-content:space-between"><span>${a}</span><span>${b}</span></small></label>`, sp=v=>`calc(4.6rem + (100% - 4.6rem) * ${v/10} - ${v?2.3:4.6}rem)`;
 const pick=(id,v,A)=>`<div class="kinds w" data-pick="${id}">${A.map(a=>`<button type="button" data-val="${a[0]}" aria-pressed="${a[0]==v}">${a[1]}</button>`).join('')}</div>`, val=id=>($('#sheet #'+id)||$('#'+id))?.value?.trim()||'', nn=id=>{const v=parseFloat(val(id).replace(',','.'));return isNaN(v)?0:Math.max(0,v)}, chosen=id=>$(`[data-pick=${id}] [aria-pressed=true]`)?.dataset.val;
+const AHN={sleep:'sleep',deep:'deep sleep',rem:'REM sleep',hrv:'HRV',rhr:'resting heart rate'}, fromApple=d=>{const a=dayOf(d).appleHealth||{},L=Object.keys(AHN).filter(k=>a[k]=='Apple Health').map(k=>AHN[k]);return L.length?`<p class="w">From Apple Health: ${L.join(', ')}. Change one and it counts as your own.</p>`:''};
+const ownEdits=(old,o)=>{const a=old.appleHealth;if(!a)return o;const f={...a};for(const k in AHN){if(o[k]==Math.round(old[k]||0)){if(old[k])o[k]=old[k];continue}f[k]='Manual'}return{...o,appleHealth:f}};
 const h2=m=>m?`${m/60|0}:${String(Math.round(m%60)).padStart(2,'0')}`:'', KP=ks=>ks.map(k=>[k,KIND[k][0]]);
 const liftRow=(l={})=>`<div class="lf"><input class="in1" data-l="n" aria-label="Exercise" placeholder="Bench press" value="${esc(l.n||'')}" maxlength="40"><input class="in1" data-l="kg" aria-label="Weight in kg" inputmode="decimal" placeholder="0" value="${l.kg||''}"><input class="in1" data-l="reps" aria-label="Reps" inputmode="numeric" placeholder="0" value="${l.reps||''}"><input class="in1" data-l="sets" aria-label="Sets" inputmode="numeric" placeholder="0" value="${l.sets||''}"><button type="button" data-rl aria-label="Remove exercise">×</button></div>`;
 let sh0=null,back=null;
 const SHEETS={
- day:{h:'Check-in',f:v=>fld('fd','Date',v.date||Q.TD,{type:'date',w:1})+fld('fs','Sleep',h2(v.sleep),{u:'h:mm',ph:'7:30'})+fld('fh','HRV',v.hrv,{u:'ms',im:'numeric',ph:'0'})+fld('fr','Resting heart rate',v.rhr,{u:'bpm',im:'numeric',ph:'0'})+fld('fe','Deep sleep',h2(v.deep),{u:'optional',ph:'1:20'})+fld('fm','REM sleep',h2(v.rem),{u:'optional',ph:'1:40'})+slide('ft','Stress',v.stress,'Calm','Flat out')+'<p class="w">Leave anything blank that you do not measure. Sleep on its own is enough for a score.</p>',
-  s(){const d=val('fd'),o={sleep:mins(val('fs')),deep:mins(val('fe')),rem:mins(val('fm')),hrv:Math.round(nn('fh')),rhr:Math.round(nn('fr')),stress:+$('#ft').value};if(!d||d>Q.TD)return'Pick today or an earlier date.';if([o.sleep,o.deep,o.rem].some(isNaN))return'Type sleep like 7:30.';if(o.sleep>960)return'That is over 16 hours of sleep. Check the time.';if(o.deep+o.rem>o.sleep&&o.sleep)return'Deep and REM add up to more than your sleep.';if(o.hrv>300||o.rhr>200)return'Check the HRV and heart rate numbers.';patchDay(d,o)}},
+ day:{h:'Check-in',f:v=>fld('fd','Date',v.date||Q.TD,{type:'date',w:1})+fld('fs','Sleep',h2(v.sleep),{u:'h:mm',ph:'7:30'})+fld('fh','HRV',v.hrv,{u:'ms',im:'numeric',ph:'0'})+fld('fr','Resting heart rate',v.rhr,{u:'bpm',im:'numeric',ph:'0'})+fld('fe','Deep sleep',h2(v.deep),{u:'optional',ph:'1:20'})+fld('fm','REM sleep',h2(v.rem),{u:'optional',ph:'1:40'})+slide('ft','Stress',v.stress,'Calm','Flat out')+fromApple(v.date||Q.TD)+'<p class="w">Leave anything blank that you do not measure. Sleep on its own is enough for a score.</p>',
+  s(){const d=val('fd'),o={sleep:mins(val('fs')),deep:mins(val('fe')),rem:mins(val('fm')),hrv:Math.round(nn('fh')),rhr:Math.round(nn('fr')),stress:+$('#ft').value};if(!d||d>Q.TD)return'Pick today or an earlier date.';if([o.sleep,o.deep,o.rem].some(isNaN))return'Type sleep like 7:30.';if(o.sleep>960)return'That is over 16 hours of sleep. Check the time.';if(o.deep+o.rem>o.sleep&&o.sleep)return'Deep and REM add up to more than your sleep.';if(o.hrv>300||o.rhr>200)return'Check the HRV and heart rate numbers.';patchDay(d,ownEdits(dayOf(d),o))}},
  session:{h:v=>v.id?'Edit session':'Add a session',f:v=>{const k=v.k||'r',ft=foot2(k),dist=ft||'cuw'.includes(k);return pick('k',k,KP(Object.keys(KIND)))+(ft?`<div class="w"><label class="btn" style="display:block;text-align:center;cursor:pointer" for="ffile">Import a watch file (GPX or TCX)</label><input type="file" id="ffile" accept=".gpx,.tcx,application/gpx+xml,application/xml,text/xml" style="position:absolute;opacity:0;width:1px;height:1px"><p id="fin" style="margin-top:.7rem">${v.tr?`File attached: ${v.tr.t.length} points${v.tr.h?', with heart rate':''}.`:'Fills in the date, time, distance, heart rate and route.'}</p></div>`:'')+fld('fn','Name',v.name,{ph:({r:'Easy run',t:'3.2 km test',s:'Upper body',m:'Hips and ankles',b:'Bag work',c:'Easy spin',u:'Technique',w:'Walk'})[k],max:40})+fld('fd','Date',v.date||Q.TD,{type:'date'})+fld('ft','Time',v.sec?ms(v.sec):'',{u:'m:ss or minutes',ph:ft?'31:20':'45'})+(dist?fld('fk','Distance',v.km||'',{u:'km',im:'decimal',ph:'0'}):'')+fld('fr','Average heart rate',v.hr,{u:'bpm',im:'numeric',ph:'0'})+slide('fe','Effort',v.effort,'Very easy','All out')+(k=='s'?`<div class="w"><div class="fl"><span>Exercises</span></div><div class="lf hd"><span>Name</span><span>kg</span><span>Reps</span><span>Sets</span><span></span></div><div id="lfs">${(v.lifts?.length?v.lifts:[{},{},{}]).map(liftRow).join('')}</div><button type="button" class="lnk" id="al">Add exercise</button></div>`:'')+(ft?fld('fp','Kilometre splits',(v.splits||[]).map(s=>ms(s)).join(' '),{w:1,u:'optional',ph:'5:10 5:04 4:58',h:'One time per kilometre, with spaces between.'}):'')},
   s(v){const k=chosen('k'),d=val('fd'),sec=secs(val('ft')),km=nn('fk'),sp2=val('fp').split(/[\s,]+/).filter(Boolean).map(secs);if(!d||d>Q.TD)return'Pick today or an earlier date. Use Plan for the future.';if(isNaN(sec)||!sec)return'Add a time, like 31:20 or 45.';if(sec>86400)return'That is over 24 hours. Check the time.';if(foot2(k)&&!km)return'Add the distance in km.';if(foot2(k)&&sec/km<120)return'That pace is faster than a world record. Check the time and distance.';if(sp2.some(x=>isNaN(x)||x<60))return'Type splits like 5:10 5:04 4:58.';
    const L=[...document.querySelectorAll('#lfs .lf')].map(r=>{const g=q=>r.querySelector(`[data-l=${q}]`).value.trim().replace(',','.');return{n:g('n'),kg:Math.max(0,+g('kg')||0),reps:Math.max(0,Math.round(+g('reps')||0)),sets:Math.max(0,Math.round(+g('sets')||0))||(g('n')?1:0)}}).filter(l=>l.n);
@@ -919,6 +935,203 @@ $('#looks').innerHTML=`<a id="home" href="index.html" aria-label="Start page" ti
 document.querySelectorAll('#rail button').forEach((b,i)=>b.style.setProperty('--i',i));paintScene();layers();setPic(pic);setLook(look);air.start();setTimeout(()=>document.body.classList.remove('boot'),2600);calc();
 const boot=d=>{if(d&&d.tab)S={...S,...d};go(location.hash.slice(1)||S.tab);cloud()}, hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+/* Apple Health import: reads export.xml on this device only, nothing is sent anywhere */
+function appleHealthSummarise(records, first, today) {
+  const result = {}, metrics = new Map(), sleeps = new Map();
+  const day = r => r.endDate.slice(0, 10);
+  const ts = s => Date.parse(s.replace(/^(\d{4}-\d\d-\d\d) /, "$1T").replace(/ ([+-]\d{2})(\d{2})$/, "$1:$2"));
+  const span = arr => {
+    let n=0, end=-Infinity;
+    for (const [a,b] of arr.slice().sort((x,y)=>x[0]-y[0])) {
+      n+=Math.max(0,b-Math.max(a,end)); end=Math.max(end,b);
+    }
+    return n/60000;
+  };
+  const cell = d => result[d] ??= {};
+  for (const r of records) {
+    if (!r.endDate || !r.startDate) continue;
+    const d=day(r), a=ts(r.startDate), b=ts(r.endDate);
+    if (!Number.isFinite(a)||!Number.isFinite(b)||b<a||d>today) continue;
+    const src=r.sourceName||"Unknown";
+    if (r.type==="HKCategoryTypeIdentifierSleepAnalysis") {
+      const match = /^(?:HKCategoryValueSleepAnalysis)?(Asleep(?:Unspecified|Core|Deep|REM)?)$/.exec(r.value);
+      if (!match||b<=a||b-a>86400000||d<first) continue;
+      if (!sleeps.has(src)) sleeps.set(src,[]);
+      sleeps.get(src).push({a,b,d,stage:match[1]});
+      continue;
+    }
+    if (d<first) continue;
+    const key={
+      HKQuantityTypeIdentifierRestingHeartRate:"rhr",
+      HKQuantityTypeIdentifierHeartRateVariabilitySDNN:"hrv",
+      HKQuantityTypeIdentifierVO2Max:"appleVO2"
+    }[r.type];
+    const units={rhr:["count/min"],hrv:["ms"],appleVO2:["mL/min·kg","ml/kg*min","mL/kg/min","mL/(kg·min)"]}[key];
+    const v=Number(r.value);
+    if (!key||!units.includes(r.unit)||!Number.isFinite(v)||v<=0) continue;
+    const mk=d+"|"+key;
+    if (!metrics.has(mk)) metrics.set(mk,{d,key,sources:new Map()});
+    const group=metrics.get(mk).sources;
+    if (!group.has(src)) group.set(src,new Map());
+    group.get(src).set(`${a}|${b}|${v}`,{b,v});
+  }
+  for(const {d,key,sources} of metrics.values()) {
+    const options=[...sources.values()].map(m=>[...m.values()].sort((a,b)=>a.b-b.b));
+    options.sort((a,b)=>b.at(-1).b-a.at(-1).b);
+    const v=options[0];
+    cell(d)[key]=key==="hrv"?Math.round(v.reduce((s,x)=>s+x.v,0)/v.length):Math.round(v.at(-1).v*10)/10;
+  }
+  const nights=new Map();
+  for(const list of sleeps.values()) {
+    const groups=[];
+    for(const s of list.sort((a,b)=>a.a-b.a)) {
+      let g=groups.at(-1);
+      if(!g||s.a-g.end>120*60000){g={rows:[],end:s.b,d:s.d};groups.push(g);}
+      g.rows.push(s);
+      if(s.b>=g.end){g.end=s.b;g.d=s.d;}
+    }
+    for(const g of groups) {
+      if(g.d<first||g.d>today) continue;
+      const total=span(g.rows.map(x=>[x.a,x.b]));
+      if(total<=0||total>960) continue;
+      const deep=span(g.rows.filter(x=>x.stage==="AsleepDeep").map(x=>[x.a,x.b]));
+      const rem=span(g.rows.filter(x=>x.stage==="AsleepREM").map(x=>[x.a,x.b]));
+      const hasStages=g.rows.some(x=>/Asleep(?:Core|Deep|REM)/.test(x.stage));
+      const prev=nights.get(g.d);
+      if(prev&&(prev.total>total||prev.total===total&&(!hasStages||prev.hasStages))) continue;
+      nights.set(g.d,{total,deep,rem,hasStages});
+    }
+  }
+  for(const [d,n] of nights) {
+    const o=cell(d); o.sleep=Math.round(n.total);
+    if(n.hasStages&&n.deep+n.rem<=n.total) {
+      o.deep=Math.round(n.deep); o.rem=Math.min(Math.round(n.rem),o.sleep-o.deep);
+    }
+  }
+  return result;
+}
+
+function appleHealthMerge(current, summary, now) {
+  const next={...current}; let days=0, readings=0;
+  for(const [date,values] of Object.entries(summary)) {
+    const id="d"+date, old=current[id]||{id,t:"day",date};
+    if(old.t==="gone") continue;
+    const o={...old}, fields={...(old.appleHealth||{})};
+    let added=0;
+    for(const [key,value] of Object.entries(values)) {
+      if((key==="deep"||key==="rem")&&old.sleep>0) continue;
+      if(old[key]!==undefined&&old[key]!==null&&old[key]!==0) continue;
+      if(old[key]===0&&fields[key]) continue;
+      o[key]=value; fields[key]="Apple Health"; added++;
+    }
+    if(added){next[id]={...o,appleHealth:fields,u:now};days++;readings+=added;}
+  }
+  return {next,days,readings};
+}
+
+
+const AH_TYPES = new Set([
+  "HKCategoryTypeIdentifierSleepAnalysis",
+  "HKQuantityTypeIdentifierRestingHeartRate",
+  "HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
+  "HKQuantityTypeIdentifierVO2Max"
+]);
+const ahText = s => s.replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos));/gi, (m, d, h, n) =>
+  n ? { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[n.toLowerCase()] : String.fromCodePoint(Math.min(0x10ffff, d ? +d : parseInt(h, 16))));
+
+// Reads export.xml a piece at a time and keeps only the few readings it needs, so a file of several GB never sits in memory.
+async function appleHealthRead(file, first, progress) {
+  const reader = file.stream().getReader(), dec = new TextDecoder(), records = [];
+  const TAG = /<Record\s((?:[^"'<>]|"[^"]*"|'[^']*')*)>/y;   // a ">" inside quotes does not end the tag
+  let buf = "", started = false, tail = "", read = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) { read += value.length; progress(read / file.size); }
+    buf += done ? dec.decode() : dec.decode(value, { stream: true });
+    if (!started) {
+      const at = buf.search(/<HealthData[\s>]/), head = at < 0 ? buf : buf.slice(0, at);
+      if (/<!ENTITY\s/i.test(head)) { reader.cancel(); throw new Error("Unexpected XML entity declaration."); }
+      if (at < 0) {
+        if (!done && buf.length < 1e6) continue;
+        reader.cancel(); throw new Error("This is not an Apple Health export.xml.");
+      }
+      started = true; buf = buf.slice(at);
+    }
+    let pos = 0, keep = -1;
+    for (;;) {
+      const i = buf.indexOf("<Record", pos);
+      if (i < 0) break;
+      if (buf.length - i < 9) { keep = i; break; }
+      TAG.lastIndex = i;
+      const m = TAG.exec(buf);
+      if (!m) {                                   // cut off at the end of this piece, or damaged
+        if (!done && buf.length - i < 65536) { keep = i; break; }
+        pos = i + 7; continue;
+      }
+      pos = TAG.lastIndex;
+      const type = /(?:^|\s)type\s*=\s*["']([^"']*)/.exec(m[1])?.[1];
+      if (!AH_TYPES.has(type)) continue;
+      const o = { type: "", value: "", unit: "", startDate: "", endDate: "", sourceName: "" };
+      for (const a of m[1].matchAll(/([\w:]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (a[1] in o) o[a[1]] = ahText(a[2] ?? a[3]);
+      if (o.endDate.slice(0, 10) >= first) records.push(o);
+    }
+    tail = (tail + buf).slice(-200);
+    buf = keep >= 0 ? buf.slice(keep) : buf.slice(Math.max(pos, buf.length - 64));
+    if (done) break;
+  }
+  if (!/<\/HealthData>\s*$/.test(tail)) throw new Error("That file looks cut off. Export it again and retry.");
+  return records;
+}
+
+let ahBusy = false;
+async function importAppleHealth(file) {
+  if (window.claude?.use || cloudWrite) {
+    toast("Use the browser-only version for this private import.");
+    return;
+  }
+  if (ahBusy) return toast("Still reading the last file.");
+  ahBusy = true;
+  try {
+    if (!file || !/\.xml$/i.test(file.name)) throw new Error("Unzip the export first, then choose export.xml.");
+    const today = iso(new Date()), first = iso(add(new Date(), -89));
+    let said = 0;
+    toast("Reading your export…");
+    const records = await appleHealthRead(file, first, p => {
+      if (Date.now() - said > 700) { said = Date.now(); toast("Reading your export… " + Math.min(99, Math.floor(p * 100)) + "%"); }
+    });
+    const summary = appleHealthSummarise(records, first, today);
+    const preview = appleHealthMerge(R, summary, Date.now());
+    if (!preview.readings) return toast("No new supported readings in the last 90 days.");
+
+    if (!confirm("Import " + many(preview.readings,"reading") + " across " +
+      many(preview.days,"day") + "? Existing check-ins will be preserved. " +
+      "These readings stay in this browser; export a backup if you want to keep them."))
+      return;
+    if (window.claude?.use || cloudWrite) throw new Error("Import only works in browser-only mode.");
+    const merged = appleHealthMerge(R, summary, Date.now());
+    // Write only after successful validation and confirmation.
+    // If browser storage is full, R is left unchanged.
+    localStorage.setItem(LS, JSON.stringify(merged.next));
+    R = merged.next;
+    render(false);
+    toast("Imported " + many(merged.readings,"reading") + " across " + many(merged.days,"day") + ".");
+  } catch (e) {
+    toast(e instanceof DOMException ? "This browser could not read or save that. Nothing was changed." : e.message);
+  } finally { ahBusy = false; }
+}
+
+document.addEventListener("click", e => {
+  if (!(e.target instanceof Element) || !e.target.closest("#import-apple-health")) return;
+  if (window.claude?.use || cloudWrite) return toast("Open the browser-only version first.");
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".xml,application/xml,text/xml";
+  input.addEventListener("change", () => {
+    if (input.files?.[0]) importAppleHealth(input.files[0]);
+  }, { once: true });
+  input.click();
+});
+
 // a new day starts on its own
 setInterval(()=>{if(iso(new Date())!=Q.TD&&!sh0)render()},6e4);
 }

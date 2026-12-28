@@ -10,6 +10,12 @@
     const { data: m, error } = await sb.from('memberships').select('plan,status').maybeSingle();
     if (error) return fail();
     if (!m || m.status !== 'active' || !['command', 'combined'].includes(m.plan)) return location.replace('paywall.html?locked=1');
-    show();
+    /* the page picked whose records to open before this check ran: if it is not this person, open it again as them */
+    const id = data.session.user.id;
+    if (window.CC_OS_UID !== id) {
+      if (sessionStorage.getItem('cc.os.uid') === id) return fail();
+      sessionStorage.setItem('cc.os.uid', id); return location.reload();
+    }
+    show(); window.CC_OS_READY?.();
   }).catch(fail);
 })();
