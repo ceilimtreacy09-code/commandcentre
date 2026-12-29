@@ -37,13 +37,16 @@ dialog.co{border-radius:var(--r);border-color:var(--edge)}dialog.co .co-sum{back
 .banner{top:auto;bottom:20px;background:var(--on);color:var(--onink)}
 @media(max-width:860px){html[data-page=paywall] .faq .wrap{padding:24px 20px;width:calc(100% - 32px)}html[data-page=paywall] .nav .wrap{gap:10px;padding:0 16px}}
 /* Sign in: the form is a glass card over the fjord */
-html[data-page=signin] body{height:auto;min-height:100%}html[data-page=signin] .page{grid-template-columns:1fr;min-height:100vh}html[data-page=signin] .art{display:none}
-html[data-page=signin] .side{position:relative;align-items:center;padding:26px}html[data-page=signin] .side>.mark{align-self:flex-start}
+/* Full-height column: logo row at the top, card centred in the space left, footer at the bottom. Grows and scrolls on short screens. */
+html[data-page=signin],html[data-page=signin] body{height:auto;min-height:100vh;min-height:100dvh}
+html[data-page=signin][data-pic]{background:var(--base) var(--pic) 70% 50%/cover no-repeat}
+html[data-page=signin] .page{grid-template-columns:1fr;min-height:100vh;min-height:100dvh}html[data-page=signin] .art{display:none}
+html[data-page=signin] .side{position:relative;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;row-gap:32px;min-height:100vh;min-height:100dvh;padding:26px}html[data-page=signin] .side>.mark{justify-self:start}
 html[data-page=signin] .side>.lookw{position:absolute;right:26px;top:20px}
-html[data-page=signin] .form{max-width:460px;padding:36px 34px 30px;margin:44px 0;background:var(--gl);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);backdrop-filter:blur(var(--blur)) saturate(1.15)}
-html[data-page=signin] h1{font-size:clamp(40px,4vw,54px);margin-bottom:10px}html[data-page=signin] .lead{margin-bottom:24px}html[data-page=signin] .fld input{background:var(--gl2);border-radius:16px}html[data-page=signin] .fld input:focus{border-color:var(--acc)}html[data-page=signin] .seg button[aria-selected=true]{background:var(--on);color:var(--onink)}html[data-page=signin] .foot{color:var(--fg);align-self:stretch}html[data-page=signin] .foot a{color:var(--fg)}
+html[data-page=signin] .form{max-width:460px;padding:36px 34px 30px;margin:0;background:var(--gl);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shade);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);backdrop-filter:blur(var(--blur)) saturate(1.15)}
+html[data-page=signin] h1{font-size:clamp(40px,4vw,54px);margin-bottom:10px}html[data-page=signin] .lead{margin-bottom:24px}html[data-page=signin] .fld input{background:var(--gl2);border-radius:16px}html[data-page=signin] .fld input:focus{border-color:var(--acc)}html[data-page=signin] .seg button[aria-selected=true]{background:var(--on);color:var(--onink)}html[data-page=signin] .foot{color:var(--fg);justify-self:stretch}html[data-page=signin] .foot a{color:var(--fg)}
 html:not(.quiet)[data-page=signin] .form{animation:rise .95s var(--spring) .1s backwards}
-@media(max-width:560px){html[data-page=signin] .side{padding:18px 14px}html[data-page=signin] .form{padding:28px 20px 24px}html[data-page=signin] .side>.lookw{right:14px;top:12px}}
+@media(max-width:560px){html[data-page=signin] .side{padding:18px 14px;row-gap:24px}html[data-page=signin] .form{padding:28px 20px 24px}html[data-page=signin] .side>.lookw{right:14px;top:12px}}
 /* tutorial, terms, cookies, sign out: words on one glass sheet so long reading stays easy */
 html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top{border:0;padding:20px 32px;flex-wrap:wrap}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top nav{margin-left:auto}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top nav a{color:var(--fg);font-weight:600}
 html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .page{gap:20px;max-width:1120px;padding:28px 32px 48px;grid-template-columns:240px minmax(0,1fr)}
