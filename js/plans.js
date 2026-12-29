@@ -9,7 +9,7 @@
 window.CC_CHECKOUT = {
   currency: '€',
   trialDays: 7,                       // free trial shown on monthly plans; set 0 for none
-  returnUrl: 'https://ceilimtreacy09-code.github.io/commandcentre/paywall.html',
+  returnUrl: new URL('paywall.html', location.href).href,   // works at whatever address the site is on
   plans: {
     command:  { name: 'Command Centre',      weekly: { price: 1.49, planId: '', link: '' }, monthly: { price: 5.99,  planId: '', link: '' }, yearly: { price: 57.50,  planId: '', link: '' }, twoyear: { price: 99.90,  planId: '', link: '' } },
     combined: { name: 'Combined membership', weekly: { price: 2.29, planId: '', link: '' }, monthly: { price: 8.99,  planId: '', link: '' }, yearly: { price: 86.30,  planId: '', link: '' }, twoyear: { price: 149.90, planId: '', link: '' } },

@@ -53,6 +53,7 @@ html[data-page=tutorial] main img{border-radius:18px}
 html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) footer{border:0;color:var(--fg)}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) footer a{color:var(--fg)}
 @media(max-width:860px){html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .page{grid-template-columns:minmax(0,1fr);padding:14px}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies]) .toc{position:static}html:is([data-page=tutorial],[data-page=legal],[data-page=cookies],[data-page=signout]) .top{padding:14px 16px;gap:10px 14px}}
 html[data-page=wellness] .pv .ph{flex-direction:column;gap:2px}html[data-page=wellness] .hero{padding-bottom:16px}
+@media(max-width:780px){html[data-page=paywall] .bill{display:grid;grid-template-columns:1fr 1fr;border-radius:26px;gap:4px}html[data-page=paywall] .bill button{min-width:0}}
 @media(max-width:560px){html[data-page=paywall] .bill{display:grid;grid-template-columns:1fr 1fr;border-radius:26px;gap:4px}html[data-page=paywall] .bill button{white-space:nowrap;padding:0 8px;gap:8px;font-size:15px}html[data-page=paywall] .save{font-size:11.5px;padding:3px 8px}
 .banner{left:12px;right:12px;bottom:12px;gap:12px;font-size:14px;padding:14px 16px;max-width:none}.banner .bx{flex:none}}
 .banner a{flex:none}
