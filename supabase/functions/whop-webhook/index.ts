@@ -1,6 +1,12 @@
 // Whop → Supabase: keeps public.memberships in sync with Whop payments.
 // Point a Whop webhook at this function's URL. Auth: Whop's signed headers
 // (Standard Webhooks) checked with the WHOP_WEBHOOK_SECRET secret, or ?token=<same secret>.
+//
+// Safety rules (29 Dec 2026, after a security review):
+//  - A manually-granted row (founder, co-founder, free guest) is never touched by Whop.
+//  - A plan id that is present but not in whop_plans is a DIFFERENT product: it never grants access.
+//  - A cancellation only lowers access if it is the membership that currently grants it, so cancelling
+//    an old membership can't switch off a newer active one (e.g. after an upgrade).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SECRET = Deno.env.get('WHOP_WEBHOOK_SECRET') ?? '';
@@ -41,6 +47,8 @@ Deno.serve(async (req: Request) => {
   const d = ev.data ?? ev;
   const email = String(d.user?.email ?? d.email ?? d.member?.email ?? d.customer?.email ?? '').trim().toLowerCase();
   const planId = String(d.plan?.id ?? d.plan_id ?? d.plan ?? '');
+  const memId = d.id ? String(d.id) : null;
+  const isMembershipEvent = /membership/i.test(type);
   if (!email) return new Response('no email, ignored');
 
   let active: boolean | null = null;
@@ -50,17 +58,42 @@ Deno.serve(async (req: Request) => {
   if (typeof d.status === 'string') { if (/^(active|trialing|completed)$/i.test(d.status)) active = true; if (/^(expired|canceled|cancelled|past_due|unresolved|drafted)$/i.test(d.status)) active = false; }
   if (active === null) return new Response('event ignored');
 
+  const { data: cur } = await db.from('memberships').select('plan,status,note,whop_membership_id').eq('email', email).maybeSingle();
+
+  // Manual grants (founder, co-founder, free guests) are off-limits to the webhook.
+  // Webhook-written rows carry no note, or a 'needs plan: …' note, so those stay editable.
+  if (cur?.note && !cur.note.startsWith('needs plan')) return new Response('manual row, unchanged');
+
   const { data: map } = await db.from('whop_plans').select('plan').eq('whop_plan_id', planId).maybeSingle();
-  const { data: cur } = await db.from('memberships').select('plan,note').eq('email', email).maybeSingle();
-  if (cur?.note === 'founder') return new Response('founder, unchanged');
-  // A Whop plan we don't know is never turned into access: it used to default to Combined, which would give
-  // a Command-only or Wellness-only buyer both centres. Unknown plans are saved inactive and flagged for the founder.
-  const plan = map?.plan ?? cur?.plan ?? null;
-  const unmapped = !map?.plan && planId !== '';
-  const row: Record<string, unknown> = { email, plan: plan ?? 'command', status: active && plan ? 'active' : 'inactive', whop_membership_id: d.id ?? null, whop_plan_id: planId || null, updated_at: new Date().toISOString() };
-  if (!plan) row.note = `needs plan: Whop plan ${planId || '(none)'} is not in whop_plans`;
+  if (planId && !map?.plan) console.warn('whop-webhook: unmapped plan', planId);
+
+  // A plan id that is present but unmapped is a different product, so it never resolves a plan.
+  // With no plan id (e.g. a plain renewal) we keep the plan already on file.
+  const plan = planId ? (map?.plan ?? null) : (cur?.plan ?? null);
+  const now = new Date().toISOString();
+  const differentMembership = isMembershipEvent && memId && cur?.whop_membership_id && cur.whop_membership_id !== memId;
+
+  if (active === false) {
+    // Only let a cancellation lower access if it is the membership that currently grants it.
+    if (differentMembership) return new Response('other membership, unchanged');
+    const row: Record<string, unknown> = { email, plan: cur?.plan ?? plan ?? 'command', status: 'inactive', whop_membership_id: memId ?? cur?.whop_membership_id ?? null, whop_plan_id: planId || cur?.whop_plan_id || null, updated_at: now };
+    const { error } = await db.from('memberships').upsert(row);
+    if (error) return new Response(error.message, { status: 500 });
+    return new Response('ok');
+  }
+
+  // active === true
+  if (!plan) {
+    // Unknown plan. If access already comes from a different membership, leave it alone.
+    if (differentMembership) return new Response('unknown plan, existing membership untouched');
+    const row: Record<string, unknown> = { email, plan: cur?.plan ?? 'command', status: 'inactive', whop_membership_id: memId, whop_plan_id: planId || null, note: `needs plan: Whop plan ${planId || '(none)'} is not in whop_plans`, updated_at: now };
+    const { error } = await db.from('memberships').upsert(row);
+    if (error) return new Response(error.message, { status: 500 });
+    return new Response('event saved, needs plan mapping');
+  }
+
+  const row: Record<string, unknown> = { email, plan, status: 'active', whop_membership_id: memId, whop_plan_id: planId || null, note: null, updated_at: now };
   const { error } = await db.from('memberships').upsert(row);
-  if (unmapped) console.warn('whop-webhook: unmapped plan', planId);
   if (error) return new Response(error.message, { status: 500 });
   return new Response('ok');
 });
